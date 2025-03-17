@@ -16,7 +16,7 @@
     <div class="row">
 
         <!-- Pending Requests Card Example -->
-        <!--  <div class="col-xl-3 col-md-6 mb-4">
+        <!--<div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
@@ -25,7 +25,7 @@
                                 Number of Custom Orders
                             </div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= h($customCount) ?>
+                                <?php /*= h($customCount) */?>
                             </div>
                         </div>
                         <div class="col-auto">
@@ -35,35 +35,16 @@
                 </div>
             </div>
         </div>-->
-        <!--<div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Number of Inquiries
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= h($inquiryCount) ?>
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fa-solid fa-question fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>-->
-        <!--<div class="col-xl-3 col-md-6 mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-warning shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Number of Products
+                                Number of Pending Jobs
                             </div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= h($goodCount) ?>
+                                <?= h($pendingCount) ?>
                             </div>
                         </div>
                         <div class="col-auto">
@@ -72,7 +53,26 @@
                     </div>
                 </div>
             </div>
-        </div>-->
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Number of Completed Jobs
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <?= h($completedCount) ?>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-question fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <!--<div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-info shadow h-100 py-2">
                 <div class="card-body">
@@ -82,7 +82,7 @@
                                 Number of Users
                             </div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= h($userCount) ?>
+                                <?php /*= h($userCount) */?>
                             </div>
                         </div>
                         <div class="col-auto">
@@ -94,11 +94,11 @@
         </div>-->
     </div>
 
-    <!--<div class="row">
+    <div class="row">
         <div class="col-lg-6">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Latest Custom Orders</h6>
+                    <h6 class="m-0 font-weight-bold text-primary">Pending Jobs</h6>
                 </div>
                 <div class="card-body">
                     <?php if (!empty($latestCustomOrders)): ?>
@@ -111,7 +111,7 @@
                             <?php endforeach; ?>
                         </ul>
                     <?php else: ?>
-                        <p>No custom orders found.</p>
+                        <p>No pending jobs found.</p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -120,7 +120,7 @@
         <div class="col-lg-6">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Latest Inquiries</h6>
+                    <h6 class="m-0 font-weight-bold text-primary">Completed Job</h6>
                 </div>
                 <div class="card-body">
                     <?php if (!empty($latestInquiries)): ?>
@@ -133,13 +133,13 @@
                             <?php endforeach; ?>
                         </ul>
                     <?php else: ?>
-                        <p>No inquiries found.</p>
+                        <p>No completed jobs found.</p>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
 
-    </div>-->
+    </div>
 
 
     <div class="row">
