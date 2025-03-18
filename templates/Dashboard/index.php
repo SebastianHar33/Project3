@@ -77,11 +77,6 @@
                             <?= h(round($progress, 2)) ?>%
                         </div>
                     </div>
-                    <form method="post" action="<?= $this->Url->build(['action' => 'setTarget']) ?>">
-                        <label for="targetIncome">Set Your Target Income:</label>
-                        <input type="number" name="targetIncome" id="targetIncome" class="form-control mb-2" value="<?= h($targetIncome) ?>" required>
-                        <button type="submit" class="btn btn-primary">Update Target</button>
-                    </form>
                 </div>
             </div>
         </div>
