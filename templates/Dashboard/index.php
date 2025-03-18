@@ -29,7 +29,7 @@
                             </div>
                         </div>
                         <div class="col-auto">
-                            <i class="fas fa-fw fa-folder fa-2x text-gray-300"></i>
+                            <i class="fas fa-hourglass-half fa-2x text-gray-300"></i>
                         </div>
                     </div>
                 </div>
@@ -48,9 +48,40 @@
                             </div>
                         </div>
                         <div class="col-auto">
-                            <i class="fa-solid fa-question fa-2x text-gray-300"></i>
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Earnings Progress</h6>
+                </div>
+                <div class="card-body">
+                    <h4 class="small font-weight-bold">Total Earned: $<?= h(number_format($totalEarned, 2)) ?>
+                        <span class="float-right">$<?= h(number_format($targetIncome, 2)) ?> Goal</span>
+                    </h4>
+                    <div class="progress mb-4">
+                        <div class="progress-bar
+                        <?= $progress < 50 ? 'bg-danger' : ($progress < 80 ? 'bg-warning' : 'bg-success') ?>"
+                             role="progressbar"
+                             style="width: <?= h($progress) ?>%"
+                             aria-valuenow="<?= h($progress) ?>"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                            <?= h(round($progress, 2)) ?>%
+                        </div>
+                    </div>
+                    <form method="post" action="<?= $this->Url->build(['action' => 'setTarget']) ?>">
+                        <label for="targetIncome">Set Your Target Income:</label>
+                        <input type="number" name="targetIncome" id="targetIncome" class="form-control mb-2" value="<?= h($targetIncome) ?>" required>
+                        <button type="submit" class="btn btn-primary">Update Target</button>
+                    </form>
                 </div>
             </div>
         </div>

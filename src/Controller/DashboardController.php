@@ -38,6 +38,20 @@ class DashboardController extends AppController
             ->limit(5)
             ->all();
 
-        $this->set(compact('pendingCount', 'completedCount', 'latestPendingJobs', 'latestCompletedJobs'));
+        // Retrieve target income (User-defined or default)
+        $targetIncome = 2000; // Default, replace with DB fetch if needed
+
+        // Calculate total earned amount (sum of rate * duration)
+        $totalEarned = $jobsTable->find()
+            ->select(['total' => 'SUM(rate * duration)'])
+            ->where(['status' => 'completed'])
+            ->first()
+            ->total ?? 0;
+
+        // Calculate progress percentage
+        $progress = $targetIncome > 0 ? ($totalEarned / $targetIncome) * 100 : 0;
+        $progress = min($progress, 100); // Ensure it doesn't exceed 100%
+
+        $this->set(compact('pendingCount', 'completedCount', 'latestPendingJobs', 'latestCompletedJobs', 'totalEarned', 'targetIncome', 'progress'));
     }
 }
