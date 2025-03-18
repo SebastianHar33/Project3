@@ -10434,19 +10434,47 @@ a:focus {
 }
 
 .sidebar.toggled {
-  width: 0 !important;
-  overflow: hidden;
+    width: 80px !important; /* Collapses sidebar instead of hiding it */
+    overflow: hidden;
+    transition: width 0.3s ease-in-out;
 }
 
+.sidebar.toggled .nav-item {
+    text-align: center;
+}
+
+/* Hide text inside the sidebar when toggled */
+.sidebar.toggled .nav-item .collapse {
+    display: none !important;
+}
+.sidebar.toggled .nav-link span {
+    display: none !important;
+}
+
+/* Ensure icons remain visible when collapsed */
+.sidebar.toggled .nav-link i {
+    font-size: 1.2rem;
+    width: auto;
+}
+
+/* Sidebar Toggle Button Icon */
+.sidebar #sidebarToggle::after {
+    content: '\f104'; /* FontAwesome Left Arrow */
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    margin-left: 0.25rem;
+}
+
+/* Change toggle icon when sidebar is collapsed */
 .sidebar.toggled #sidebarToggle::after {
-  content: '\f105';
-  font-family: 'Font Awesome 5 Free';
-  margin-left: 0.25rem;
+    content: '\f105'; /* FontAwesome Right Arrow */
 }
 
+/* Hide the sidebar card when collapsed */
 .sidebar.toggled .sidebar-card {
-  display: none;
+    display: none;
 }
+
 
 .sidebar .sidebar-brand {
   height: 4.375rem;

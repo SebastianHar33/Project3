@@ -4,8 +4,8 @@
  * @var iterable<\App\Model\Entity\Dashboard> $dashboard
  */
 ?>
-<!DOCTYPE html>
-<html lang="en">
+
+
 <body>
 <!-- Page Content-->
 <div class="container-fluid">
@@ -140,8 +140,6 @@
         </div>
 
     </div>-->
-
-
     <div class="row">
         <div class="col-lg-6">
             <div class="card shadow mb-4">
@@ -157,5 +155,4 @@
     </div>
 </div>
 </body>
-</html>
 

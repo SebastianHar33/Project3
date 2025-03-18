@@ -72,8 +72,10 @@
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Jobs:</h6>
                     <?= $this->Html->link("List",["controller"=>"Jobs","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("Completed",["controller"=>"Jobs","action"=>"list"],["class"=>"collapse-item"]) ?>
                 </div>
             </div>
+
         </li>
 
         <!-- Nav Item - Utilities Collapse Menu -->
@@ -100,7 +102,7 @@
             <div id="collapseProducts" class="collapse" aria-labelledby="headingProducts" data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Agencies:</h6>
-                    <?= $this->Html->link("List",["controller"=>"Goods","action"=>"adminIndex"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("List",["controller"=>"Agencies","action"=>"index"],["class"=>"collapse-item"]) ?>
                 </div>
             </div>
         </li>
@@ -263,7 +265,20 @@
     </div>
 </div>
 
+
 <!-- Bootstrap core JavaScript-->
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- jQuery Easing -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
 
 
@@ -283,6 +298,8 @@
         $('#dataTable').DataTable();
     });
 </script>
+
+
 
 </body>
 </html>

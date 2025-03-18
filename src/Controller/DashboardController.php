@@ -10,7 +10,7 @@ class DashboardController extends AppController
 {
     public function index()
     {
-        $this->viewBuilder()->setLayout('default');
+        //$this->viewBuilder()->setLayout('default');
 
     }
 }
