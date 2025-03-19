@@ -4,26 +4,73 @@
  * @var \App\Model\Entity\Agency $agency
  */
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('List Agencies'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm mb-2 mb-sm-0">
+                <h1 class="page-header-title"><?= __('Add Agency') ?></h1>
+            </div>
         </div>
-    </aside>
-    <div class="column column-80">
-        <div class="agencies form content">
-            <?= $this->Form->create($agency) ?>
-            <fieldset>
-                <legend><?= __('Add Agency') ?></legend>
-                <?php
-                    echo $this->Form->control('name');
-                    echo $this->Form->control('email');
-                    echo $this->Form->control('phone');
-                ?>
-            </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
-            <?= $this->Form->end() ?>
+    </div>
+    <!-- End Page Header -->
+
+    <div class="row gx-3 gy-4">
+        <!-- Side Nav -->
+        <div class="col-12 col-md-3">
+            <aside class="card h-100">
+                <div class="card-header">
+                    <h4 class="card-title mb-0"><?= __('Actions') ?></h4>
+                </div>
+                <div class="card-body">
+                    <?= $this->Html->link(__('List Agencies'), ['action' => 'index'], [
+                        'class' => 'btn btn-outline-primary w-100'
+                    ]) ?>
+                </div>
+            </aside>
         </div>
+        <!-- End Side Nav -->
+
+        <!-- Main Form Column -->
+        <div class="col-12 col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0"><?= __('Add Agency') ?></h4>
+                </div>
+                <div class="card-body">
+                    <?= $this->Form->create($agency) ?>
+                    <fieldset>
+                        <legend><?= __('Agency Details') ?></legend>
+                        <div class="row gx-2 gy-3">
+                            <div class="col-12 col-sm-6">
+                                <?= $this->Form->control('name', [
+                                    'class' => 'form-control mb-2',
+                                    'label' => ['text' => __('Name'), 'class' => 'form-label']
+                                ]) ?>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <?= $this->Form->control('email', [
+                                    'class' => 'form-control mb-2',
+                                    'label' => ['text' => __('Email'), 'class' => 'form-label']
+                                ]) ?>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <?= $this->Form->control('phone', [
+                                    'class' => 'form-control mb-2',
+                                    'label' => ['text' => __('Phone'), 'class' => 'form-label']
+                                ]) ?>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="mt-4">
+                        <?= $this->Form->button(__('Submit'), [
+                            'class' => 'btn btn-primary w-100 w-sm-auto'
+                        ]) ?>
+                    </div>
+                    <?= $this->Form->end() ?>
+                </div>
+            </div>
+        </div>
+        <!-- End Main Form Column -->
     </div>
 </div>
