@@ -16,7 +16,7 @@ class DashboardController extends AppController
 {
     public function index()
     {
-        //$this->viewBuilder()->setLayout('default');
+        $this->viewBuilder()->setLayout('default');
 
         $jobsTable = $this->fetchTable('Jobs');
 
@@ -55,3 +55,4 @@ class DashboardController extends AppController
         $this->set(compact('pendingCount', 'completedCount', 'latestPendingJobs', 'latestCompletedJobs', 'totalEarned', 'targetIncome', 'progress'));
     }
 }
+
