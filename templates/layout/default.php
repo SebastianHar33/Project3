@@ -18,7 +18,9 @@
     <!-- DataTables CSS and JS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.7/css/dataTables.dataTables.min.css">
     <script src="https://cdn.datatables.net/2.1.7/js/dataTables.min.js"></script>
-
+    
+    <!-- Custom scripts for all pages-->
+    <?= $this->Html->script(['sb-admin-2.min.js',"Chart.origin.js"]); ?>
     <!-- Custom styles for this template -->
     <?= $this->Html->css('/css/sb-admin-2.min.css') ?>
     <style>
@@ -286,8 +288,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
 
 
-<!-- Custom scripts for all pages-->
-<?= $this->Html->script('sb-admin-2.min.js'); ?>
 
 
 <!-- SB Admin 2 JavaScript -->
