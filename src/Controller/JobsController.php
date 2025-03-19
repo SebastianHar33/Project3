@@ -20,8 +20,20 @@ class JobsController extends AppController
         $query = $this->Jobs->find()
             ->contain(['Agencies']);
         $jobs = $this->paginate($query);
+        $allJobs = $this->Jobs->find()->toArray();
+        $agencies = $this->Jobs->Agencies->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs'));
+        $this->set(compact('jobs', 'allJobs', 'agencies'));
+    }
+    public function list()
+    {
+        $query = $this->Jobs->find()
+            ->contain(['Agencies']);
+        $jobs = $this->paginate($query);
+        $allJobs = $this->Jobs->find()->toArray();
+        $agencies = $this->Jobs->Agencies->find('list', keyField: 'id', valueField: 'name')->toArray();
+
+        $this->set(compact('jobs', 'allJobs', 'agencies'));
     }
 
     /**
@@ -48,11 +60,8 @@ class JobsController extends AppController
         if ($this->request->is('post')) {
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
             if ($this->Jobs->save($job)) {
-                $this->Flash->success(__('The job has been saved.'));
-
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The job could not be saved. Please, try again.'));
         }
         $agencies = $this->Jobs->Agencies->find('list', limit: 200)->all();
         $this->set(compact('job', 'agencies'));
@@ -71,11 +80,9 @@ class JobsController extends AppController
         if ($this->request->is(['patch', 'post', 'put'])) {
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
             if ($this->Jobs->save($job)) {
-                $this->Flash->success(__('The job has been saved.'));
 
-                return $this->redirect(['action' => 'index']);
+                return $this->redirect(['action' => 'list']);
             }
-            $this->Flash->error(__('The job could not be saved. Please, try again.'));
         }
         $agencies = $this->Jobs->Agencies->find('list', limit: 200)->all();
         $this->set(compact('job', 'agencies'));
@@ -93,11 +100,52 @@ class JobsController extends AppController
         $this->request->allowMethod(['post', 'delete']);
         $job = $this->Jobs->get($id);
         if ($this->Jobs->delete($job)) {
-            $this->Flash->success(__('The job has been deleted.'));
+            //include flash
+
         } else {
-            $this->Flash->error(__('The job could not be deleted. Please, try again.'));
+            //include flash
+
+        }
+
+        return $this->redirect(['action' => 'list']);
+    }
+    public function markCompleted($id = null)
+    {
+        $this->request->allowMethod(['post']);
+        $job = $this->Jobs->get($id);
+        $job->status = 'Completed';
+        if ($this->Jobs->save($job)) {
+            //include flash
+        } else {
+            //include flash
+        }
+        return $this->redirect(['action' => 'index']);
+    }
+
+    public function updatePaymentStatus()
+    {
+        $this->request->allowMethod(['post']);
+
+        $jobId = $this->request->getData('job_id');
+        $newPaymentStatus = $this->request->getData('paymentStatus');
+
+        if (empty($jobId)) {
+            $this->Flash->error(__('Error: No job ID received.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $job = $this->Jobs->get($jobId);
+        $job->paymentStatus = $newPaymentStatus;
+
+        if ($this->Jobs->save($job)) {
+            //include flash
+        } else {
+            //include flash
         }
 
         return $this->redirect(['action' => 'index']);
     }
+
+
+
 }
