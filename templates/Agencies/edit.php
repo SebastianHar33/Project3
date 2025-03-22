@@ -13,7 +13,6 @@
             </div>
         </div>
     </div>
-    <!-- End Page Header -->
 
     <div class="row gx-3 gy-4">
         <!-- Side Navigation -->
@@ -37,7 +36,6 @@
                 </div>
             </aside>
         </div>
-        <!-- End Side Navigation -->
 
         <!-- Main Form -->
         <div class="col-12 col-md-9">
@@ -46,7 +44,7 @@
                     <h4 class="card-title mb-0"><?= __('Edit Agency') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Form->create($agency) ?>
+                    <?= $this->Form->create($agency, ['id' => 'agencyEditForm']) ?>
                     <fieldset>
                         <legend><?= __('Agency Details') ?></legend>
                         <div class="row gx-2 gy-3">
@@ -64,8 +62,14 @@
                             </div>
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('phone', [
-                                    'class' => 'form-control',
-                                    'label' => ['text' => __('Phone'), 'class' => 'form-label']
+                                    'type' => 'tel',
+                                    'id' => 'phoneInput',
+                                    'class' => 'form-control mb-2',
+                                    'label' => ['text' => __('Phone'), 'class' => 'form-label'],
+                                    'maxlength' => 15,
+                                    'minlength' => 8,
+                                    'pattern' => '[0-9]{8,15}',
+                                    'title' => __('Phone number must be 8–15 digits')
                                 ]) ?>
                             </div>
                         </div>
@@ -79,6 +83,17 @@
                 </div>
             </div>
         </div>
-        <!-- End Main Form -->
     </div>
 </div>
+
+<!-- JS: Restrict to digits only -->
+<?= $this->Html->scriptBlock("
+    document.addEventListener('DOMContentLoaded', function () {
+        const phoneInput = document.getElementById('phoneInput');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function () {
+                this.value = this.value.replace(/[^\\d]/g, '').slice(0, 15);
+            });
+        }
+    });
+") ?>

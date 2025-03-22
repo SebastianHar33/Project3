@@ -26,6 +26,9 @@
             font-size: 1rem;
         }
     </style>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
 </head>
 <body id="page-top">
 
@@ -101,6 +104,7 @@
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Agencies:</h6>
                     <?= $this->Html->link("List",["controller"=>"Agencies","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("Add", ["controller" => "Agencies", "action" => "add"], ["class" => "collapse-item"]) ?>
                 </div>
             </div>
         </li>
