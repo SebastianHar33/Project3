@@ -44,7 +44,7 @@ class DashboardController extends AppController
         // Calculate total earned amount (sum of rate * duration)
         $totalEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
-            ->where(['status' => 'Completed'])
+            ->where(['status' => 'Completed', 'paymentStatus' => 'Received'])
             ->first()
             ->total ?? 0;
 
