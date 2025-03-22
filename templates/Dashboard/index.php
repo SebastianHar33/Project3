@@ -21,10 +21,10 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            <div class="text-lg font-weight-bold text-warning text-uppercase mb-1">
                                 Number of Pending Jobs
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">
                                 <?= h($pendingCount) ?>
                             </div>
                         </div>
@@ -40,10 +40,10 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            <div class="text-lg font-weight-bold text-success text-uppercase mb-1">
                                 Number of Completed Jobs
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">
                                 <?= h($completedCount) ?>
                             </div>
                         </div>
@@ -57,11 +57,20 @@
         <div class="col-lg-6">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Welcome to the Dashboard! Here’s a quick guide to help you navigate!</h6>
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        🎨 Website Customization Guide
+                    </h6>
                 </div>
                 <div class="card-body">
-                    <h6><strong><?= $this->Html->link('Content Management', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>
-                            :</strong> Manage the content of the website. Change the title, name, logo, etc to your liking.</h6>
+                    <p>Customize and manage your website content easily:</p>
+                    <ul class="list-unstyled">
+                        <li>🖋 <strong>Title & Name:</strong> Update the website title and business name.</li>
+                        <li>🌟 <strong>Logo & Branding:</strong> Change the website logo for a fresh look.</li>
+                        <li>📄 <strong>Content Updates:</strong> Modify text and sections on your pages.</li>
+                    </ul>
+                    <a href="<?= $this->Url->build(['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>" class="btn btn-primary">
+                        Edit Website Content
+                    </a>
                 </div>
             </div>
         </div>
