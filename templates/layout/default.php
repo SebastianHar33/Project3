@@ -18,7 +18,7 @@
     <!-- DataTables CSS and JS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.7/css/dataTables.dataTables.min.css">
     <script src="https://cdn.datatables.net/2.1.7/js/dataTables.min.js"></script>
-    
+
     <!-- Custom scripts for all pages-->
     <?= $this->Html->script(['sb-admin-2.min.js',"Chart.origin.js"]); ?>
     <!-- Custom styles for this template -->
@@ -91,7 +91,7 @@
                  data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Payment:</h6>
-                    <?= $this->Html->link("List",["controller"=>"Agencies","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("List",["controller"=>"Payment","action"=>"index"],["class"=>"collapse-item"]) ?>
                 </div>
             </div>
         </li>
