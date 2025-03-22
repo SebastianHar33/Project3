@@ -23,27 +23,32 @@
     </div>
     <!-- End Page Header -->
 
-    <!-- Row: Search + New Agency Button -->
-    <div class="row mb-3 gx-2 gy-2">
-        <div class="col-12 col-sm-6">
-            <div class="input-group">
-                <span class="input-group-text">
-                    <i class="bi-search"></i>
-                </span>
+    <!-- Search and New Agency Button -->
+    <div class="row mb-4 gx-3 gy-3 align-items-stretch">
+        <div class="col-12 col-lg-9">
+            <?= $this->Form->create(null, ['type' => 'get']) ?>
+            <div class="input-group h-100 shadow-sm">
                 <input
                     type="search"
+                    name="search"
                     class="form-control"
                     placeholder="<?= __('Search Agencies') ?>"
+                    value="<?= h($this->request->getQuery('search')) ?>"
                     aria-label="<?= __('Search Agencies') ?>"
                 />
+                <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
+                    <i class="bi bi-search"></i>
+                </button>
             </div>
+            <?= $this->Form->end() ?>
         </div>
-        <div class="col-12 col-sm-6 text-sm-end">
-            <!-- Use w-100 on small devices to make the button full-width, and revert to auto width on larger screens -->
-            <?= $this->Html->link(__('New Agency'), ['action' => 'add'], ['class' => 'btn btn-primary w-100 w-sm-auto']) ?>
+        <div class="col-12 col-lg-3 text-lg-end">
+            <?= $this->Html->link(__('New Agency'), ['action' => 'add'], [
+                'class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm'
+            ]) ?>
         </div>
     </div>
-    <!-- End Row -->
+    <!-- End Search and New Agency Button -->
 
     <!-- Agencies Table -->
     <div class="card">
@@ -51,7 +56,6 @@
             <h5 class="card-title mb-0"><?= __('Agencies') ?></h5>
         </div>
         <div class="card-body p-0">
-            <!-- .table-responsive adds a horizontal scrollbar on smaller devices -->
             <div class="table-responsive">
                 <table class="table table-borderless table-thead-bordered table-nowrap table-align-middle mb-0">
                     <thead class="thead-light">
@@ -98,23 +102,51 @@
 
         <!-- Pagination -->
         <div class="card-footer">
-            <div class="row justify-content-center justify-content-sm-between align-items-sm-center">
-                <div class="col-sm mb-2 mb-sm-0">
-                    <div class="d-flex justify-content-center justify-content-sm-start align-items-center">
-                        <small class="me-2"><?= __('Showing:') ?></small>
-                        <small class="text-secondary me-2">
-                            <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} record(s) out of {{count}} total')) ?>
-                        </small>
+            <div class="row justify-content-between align-items-center">
+                <!-- Showing Info & Limit Dropdown -->
+                <div class="col-md-auto mb-3 mb-md-0">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span class="text-secondary"><?= __('Showing:') ?></span>
+
+                        <?= $this->Form->create(null, ['type' => 'get', 'id' => 'limitForm', 'class' => 'd-inline']) ?>
+                        <?= $this->Form->control('limit', [
+                            'type' => 'select',
+                            'label' => false,
+                            'value' => $this->request->getQuery('limit'),
+                            'options' => [10 => 10, 15 => 15, 20 => 20],
+                            'class' => 'form-select form-select-sm w-auto mx-1',
+                            'onchange' => 'document.getElementById("limitForm").submit();'
+                        ]) ?>
+                        <?= $this->Form->end() ?>
+
+                        <span class="text-secondary"><?= __('of') ?></span>
+                        <span class="fw-semibold"><?= $this->Paginator->counter('{{count}}') ?></span>
                     </div>
                 </div>
-                <div class="col-sm-auto">
-                    <ul class="pagination mb-0">
-                        <?= $this->Paginator->first('<< ' . __('first')) ?>
-                        <?= $this->Paginator->prev('< ' . __('previous')) ?>
-                        <?= $this->Paginator->numbers() ?>
-                        <?= $this->Paginator->next(__('next') . ' >') ?>
-                        <?= $this->Paginator->last(__('last') . ' >>') ?>
-                    </ul>
+
+                <!-- Pagination Navigation -->
+                <div class="col-md-auto">
+                    <nav aria-label="Pagination">
+                        <ul class="pagination mb-0">
+                            <li class="page-item">
+                                <?= $this->Paginator->prev('<span class="page-link">Prev</span>',
+                                ['escape' => false, 'tag' => 'li', 'class' => 'page-item']) ?>
+                            </li>
+
+                            <?= $this->Paginator->numbers([
+                                'modulus' => 3,
+                                'first' => 1,
+                                'last' => 1,
+                                'templates' => [
+                                    'number' => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+                                    'current' => '<li class="page-item active"><a class="page-link" href="#">{{text}}</a></li>'
+                                ]
+                            ]) ?>
+
+                            <?= $this->Paginator->next('<span class="page-link">Next</span>',
+                            ['escape' => false, 'tag' => 'li', 'class' => 'page-item']) ?>
+                        </ul>
+                    </nav>
                 </div>
             </div>
         </div>

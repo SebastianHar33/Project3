@@ -72,8 +72,14 @@ class AgenciesTable extends Table
 
         $validator
             ->scalar('phone')
-            ->maxLength('phone', 20)
-            ->allowEmptyString('phone');
+            ->maxLength('phone', 15)
+            ->minLength('phone', 8)
+            ->allowEmptyString('phone')
+            ->add('phone', 'validFormat', [
+                'rule' => ['custom', '/^\d{8,15}$/'],
+                'message' => 'Phone number must be 8–15 digits.'
+            ]);
+        
 
         return $validator;
     }

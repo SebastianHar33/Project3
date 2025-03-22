@@ -3,6 +3,8 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Agency $agency
  */
+$session = $this->getRequest()->getSession();
+$duplicates = $session->read('DuplicateFields');
 ?>
 <div class="container-fluid">
     <!-- Page Header -->
@@ -13,7 +15,6 @@
             </div>
         </div>
     </div>
-    <!-- End Page Header -->
 
     <div class="row gx-3 gy-4">
         <!-- Side Nav -->
@@ -29,7 +30,6 @@
                 </div>
             </aside>
         </div>
-        <!-- End Side Nav -->
 
         <!-- Main Form Column -->
         <div class="col-12 col-md-9">
@@ -38,7 +38,7 @@
                     <h4 class="card-title mb-0"><?= __('Add Agency') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Form->create($agency) ?>
+                    <?= $this->Form->create($agency, ['id' => 'agencyForm']) ?>
                     <fieldset>
                         <legend><?= __('Agency Details') ?></legend>
                         <div class="row gx-2 gy-3">
@@ -56,21 +56,83 @@
                             </div>
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('phone', [
+                                    'type' => 'text',
+                                    'id' => 'phoneInput',
                                     'class' => 'form-control mb-2',
-                                    'label' => ['text' => __('Phone'), 'class' => 'form-label']
+                                    'label' => ['text' => __('Phone'), 'class' => 'form-label'],
+                                    'maxlength' => 15,
+                                    'minlength' => 8,
+                                    'pattern' => '[0-9]{8,15}',
+                                    'title' => __('Phone number must be 8–15 digits')
                                 ]) ?>
                             </div>
                         </div>
                     </fieldset>
                     <div class="mt-4">
-                        <?= $this->Form->button(__('Submit'), [
-                            'class' => 'btn btn-primary w-100 w-sm-auto'
-                        ]) ?>
+                        <?= $this->Form->button(__('Submit'), ['class' => 'btn btn-primary w-100 w-sm-auto']) ?>
                     </div>
+                    <?= $this->Form->hidden('confirm_duplicate', ['value' => '0', 'id' => 'confirmDuplicate']) ?>
                     <?= $this->Form->end() ?>
                 </div>
             </div>
         </div>
-        <!-- End Main Form Column -->
     </div>
 </div>
+
+<!-- Modal for Duplicate Confirmation -->
+<?php if (!empty($duplicates)): ?>
+<div class="modal fade" id="duplicateModal" tabindex="-1" aria-labelledby="duplicateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header">
+                <h5 class="modal-title" id="duplicateModalLabel"><?= __('Duplicate Detected') ?></h5>
+            </div>
+            <div class="modal-body">
+                <p><?= __('The following field(s) already exist:') ?></p>
+                <ul>
+                    <?php foreach ($duplicates as $field => $value): ?>
+                        <li><strong><?= ucfirst($field) ?>:</strong> <?= h($value) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <p><?= __('Do you still want to add this agency?') ?></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelAddBtn"><?= __('Cancel') ?></button>
+                <button type="button" class="btn btn-primary" id="confirmAddBtn"><?= __('Yes, Add Anyway') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php $session->delete('DuplicateFields'); ?>
+<?php endif; ?>
+
+<!-- JS Section -->
+<?= $this->Html->scriptBlock("
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('agencyForm');
+        const phoneInput = document.getElementById('phoneInput');
+
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function () {
+                // Remove any non-digit characters and limit to 15
+                this.value = this.value.replace(/[^\\d]/g, '').slice(0, 15);
+            });
+        }
+
+        const modalEl = document.getElementById('duplicateModal');
+        if (modalEl) {
+            const bsModal = new bootstrap.Modal(modalEl);
+            bsModal.show();
+
+            document.getElementById('confirmAddBtn')?.addEventListener('click', function () {
+                document.getElementById('confirmDuplicate').value = '1';
+                bsModal.hide();
+                form.submit();
+            });
+
+            document.getElementById('cancelAddBtn')?.addEventListener('click', function () {
+                bsModal.hide();
+            });
+        }
+    });
+") ?>
