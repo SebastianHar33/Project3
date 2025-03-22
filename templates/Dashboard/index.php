@@ -54,6 +54,17 @@
                 </div>
             </div>
         </div>
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Welcome to the Dashboard! Here’s a quick guide to help you navigate!</h6>
+                </div>
+                <div class="card-body">
+                    <h6><strong><?= $this->Html->link('Content Management', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>
+                            :</strong> Manage the content of the website. Change the title, name, logo, etc to your liking.</h6>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="row">
@@ -130,21 +141,6 @@
         </div>
     </div>
 
-</div>
-
-
-<div class="row">
-    <div class="col-lg-6">
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Welcome to the Dashboard! Here’s a quick guide to help you navigate!</h6>
-            </div>
-            <div class="card-body">
-                <h6><strong><?= $this->Html->link('Content Management', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>
-                        :</strong> Manage the content of the website. Change the title, name, logo, etc to your liking.</h6>
-            </div>
-        </div>
-    </div>
 </div>
 </body>
 </html>
