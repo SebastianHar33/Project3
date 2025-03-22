@@ -15,7 +15,7 @@ class AgenciesController extends AppController
     protected array $paginate = [
         'limit' => 10,
         'order' => [
-            'Agencies.created' => 'desc'
+            'Agencies.name' => 'asc'
         ]
     ];    
 
