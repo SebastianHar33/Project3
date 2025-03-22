@@ -25,7 +25,7 @@
                                 Number of Pending Jobs
                             </div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?= h($pendingCount) ?>
+                                <?= h(!$completedCount) ?>
                             </div>
                         </div>
                         <div class="col-auto">
@@ -146,8 +146,7 @@
         </div>
     </div>
 </div>
-</div>
 </body>
-</html>
+
 
 

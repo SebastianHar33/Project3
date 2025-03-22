@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\I18n\DateTime;
+
 /**
  * Jobs Controller
  *
@@ -20,16 +22,37 @@ class JobsController extends AppController
         $query = $this->Jobs->find()
             ->contain(['Agencies']);
         $jobs = $this->paginate($query);
-        $allJobs = $this->Jobs->find()->toArray();
+        $allJobs = $this->Jobs
+            ->find()
+            ->orderBy(['dateStartTime' => 'ASC'])
+            ->toArray();
         $agencies = $this->Jobs->Agencies->find('list', keyField: 'id', valueField: 'name')->toArray();
 
         $this->set(compact('jobs', 'allJobs', 'agencies'));
+
+
+        foreach ($allJobs as $job) {
+            $startTime = new DateTime($job->dateStartTime);
+            $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
+            $job->status_class = $job->status_label === 'Upcoming' ? 'success' : 'secondary';
+
+            $job->type_class = $job->type === 'Agency' ? 'primary' : 'warning';
+        }
+
     }
     public function list()
     {
         $query = $this->Jobs->find()
             ->contain(['Agencies']);
-        $jobs = $this->paginate($query);
+
+        $this->paginate = [
+            'limit' => 5,
+            'order' => ['dateStartTime' => 'ASC']
+        ];
+
+        $jobs = $this->paginate($this->Jobs->find()->where(['status' => 'Completed']));
+
+
         $allJobs = $this->Jobs->find()->toArray();
         $agencies = $this->Jobs->Agencies->find('list', keyField: 'id', valueField: 'name')->toArray();
 
