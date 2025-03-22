@@ -26,7 +26,7 @@ class DashboardController extends AppController
 
         // Fetch latest pending jobs
         $latestPendingJobs = $jobsTable->find()
-            ->where(['status' => 'pending'])
+            ->where(['status !=' => 'completed'])
             ->order(['created' => 'DESC'])
             ->limit(5)
             ->all();
