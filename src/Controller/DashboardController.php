@@ -21,19 +21,19 @@ class DashboardController extends AppController
         $jobsTable = $this->fetchTable('Jobs');
 
         // Fetch pending and completed jobs count
-        $pendingCount = $jobsTable->find()->where(['status' => 'pending'])->count();
-        $completedCount = $jobsTable->find()->where(['status' => 'completed'])->count();
+        $pendingCount = $jobsTable->find()->where(['status IS NULL OR status !=' => 'Completed'])->count();
+        $completedCount = $jobsTable->find()->where(['status' => 'Completed'])->count();
 
         // Fetch latest pending jobs
         $latestPendingJobs = $jobsTable->find()
-            ->where(['status' => 'pending'])
+            ->where(['status IS NULL OR status !=' => 'Completed'])
             ->order(['created' => 'DESC'])
             ->limit(5)
             ->all();
 
         // Fetch latest completed jobs
         $latestCompletedJobs = $jobsTable->find()
-            ->where(['status' => 'completed'])
+            ->where(['status' => 'Completed'])
             ->order(['created' => 'DESC'])
             ->limit(5)
             ->all();
@@ -44,7 +44,7 @@ class DashboardController extends AppController
         // Calculate total earned amount (sum of rate * duration)
         $totalEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
-            ->where(['status' => 'completed'])
+            ->where(['status' => 'Completed', 'paymentStatus' => 'Received'])
             ->first()
             ->total ?? 0;
 
