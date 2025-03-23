@@ -26,7 +26,7 @@
                         __('Delete'),
                         ['action' => 'delete', $agency->id],
                         [
-                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->id),
+                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->name),
                             'class' => 'btn btn-outline-danger w-100 mb-2'
                         ]
                     ) ?>
@@ -66,10 +66,10 @@
                                     'id' => 'phoneInput',
                                     'class' => 'form-control mb-2',
                                     'label' => ['text' => __('Phone'), 'class' => 'form-label'],
-                                    'maxlength' => 15,
+                                    'maxlength' => 10,
                                     'minlength' => 8,
-                                    'pattern' => '[0-9]{8,15}',
-                                    'title' => __('Phone number must be 8–15 digits')
+                                    'pattern' => '[0-9]{8,10}',
+                                    'title' => __('Phone number must be 8–10 digits')
                                 ]) ?>
                             </div>
                         </div>
@@ -92,7 +92,7 @@
         const phoneInput = document.getElementById('phoneInput');
         if (phoneInput) {
             phoneInput.addEventListener('input', function () {
-                this.value = this.value.replace(/[^\\d]/g, '').slice(0, 15);
+                this.value = this.value.replace(/[^\\d]/g, '').slice(0, 10);
             });
         }
     });

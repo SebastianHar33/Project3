@@ -39,6 +39,7 @@
                 <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
                     <i class="bi bi-search"></i>
                 </button>
+                <?= $this->Html->link(__('Reset'), ['action' => 'index'], ['class' => 'btn btn-outline-secondary']) ?>
             </div>
             <?= $this->Form->end() ?>
         </div>
@@ -57,40 +58,36 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-borderless table-thead-bordered table-nowrap table-align-middle mb-0">
+                <table class="table table-borderless table-thead-bordered table-nowrap table-align-middle mb-0 text-center">
                     <thead class="thead-light">
                         <tr>
-                            <th><?= $this->Paginator->sort('id') ?></th>
-                            <th><?= $this->Paginator->sort('name') ?></th>
-                            <th><?= $this->Paginator->sort('email') ?></th>
-                            <th><?= $this->Paginator->sort('phone') ?></th>
-                            <th><?= $this->Paginator->sort('created') ?></th>
-                            <th><?= $this->Paginator->sort('modified') ?></th>
-                            <th class="actions"><?= __('Actions') ?></th>
+                            <th class="text-center"><?= $this->Paginator->sort('name') ?></th>
+                            <th class="text-center"><?= $this->Paginator->sort('email') ?></th>
+                            <th class="text-center"><?= $this->Paginator->sort('phone') ?></th>
+                            <th class="text-center"><?= __('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($agencies as $agency): ?>
                             <tr>
-                                <td><?= $this->Number->format($agency->id) ?></td>
                                 <td><?= h($agency->name) ?></td>
                                 <td><?= h($agency->email) ?></td>
                                 <td><?= h($agency->phone) ?></td>
-                                <td><?= h($agency->created) ?></td>
-                                <td><?= h($agency->modified) ?></td>
-                                <td class="actions">
-                                    <?= $this->Html->link(__('View'), ['action' => 'view', $agency->id], ['class' => 'btn btn-outline-primary btn-sm']) ?>
-                                    <?= $this->Html->link(__('Edit'), ['action' => 'edit', $agency->id], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
-                                    <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $agency->id], [
-                                        'class'   => 'btn btn-outline-danger btn-sm',
-                                        'confirm' => __('Are you sure you want to delete # {0}?', $agency->id)
-                                    ]) ?>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                        <?= $this->Html->link(__('View'), ['action' => 'view', $agency->id], ['class' => 'btn btn-outline-primary btn-sm px-3']) ?>
+                                        <?= $this->Html->link(__('Edit'), ['action' => 'edit', $agency->id], ['class' => 'btn btn-outline-secondary btn-sm px-3']) ?>
+                                        <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $agency->id], [
+                                            'class'   => 'btn btn-outline-danger btn-sm px-3',
+                                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->name)
+                                        ]) ?>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                         <?php if (empty($agencies)): ?>
                             <tr>
-                                <td colspan="7" class="text-center text-muted">
+                                <td colspan="4" class="text-center text-muted">
                                     <?= __('No agencies found.') ?>
                                 </td>
                             </tr>

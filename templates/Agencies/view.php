@@ -30,7 +30,7 @@
                         __('Delete Agency'),
                         ['action' => 'delete', $agency->id],
                         [
-                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->id),
+                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->name),
                             'class' => 'btn btn-outline-danger w-100 mb-2'
                         ]
                     ) ?>
