@@ -90,6 +90,7 @@
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Agencies:</h6>
                     <?= $this->Html->link("List",["controller"=>"Agencies","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("Add",["controller"=>"Agencies","action"=>"add"],["class"=>"collapse-item"]) ?>
                 </div>
             </div>
         </li>
