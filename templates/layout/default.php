@@ -84,17 +84,17 @@
             <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseProducts"
                aria-expanded="true" aria-controls="collapseProducts">
                 <i class="fas fa-fw fa-folder"></i>
-                <span>Agencies</span>
+                <span>Client</span>
             </a>
             <div id="collapseProducts" class="collapse" aria-labelledby="headingProducts" data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
-                    <h6 class="collapse-header">Agencies:</h6>
+                    <h6 class="collapse-header">Client:</h6>
                     <?= $this->Html->link("List",["controller"=>"Agencies","action"=>"index"],["class"=>"collapse-item"]) ?>
                     <?= $this->Html->link("Add", ["controller" => "Agencies", "action" => "add"], ["class" => "collapse-item"]) ?>
                 </div>
             </div>
         </li>
-        <hr class="sidebar-divider">
+<!--        <hr class="sidebar-divider">
         <div class="sidebar-heading">
             User Management
         </div>
@@ -108,10 +108,10 @@
             <div id="collapseUsers" class="collapse" aria-labelledby="headingUsers" data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Users:</h6>
-                    <?= $this->Html->link("List",["controller"=>"Users","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?php /*= $this->Html->link("List",["controller"=>"Users","action"=>"index"],["class"=>"collapse-item"]) */?>
                 </div>
             </div>
-        </li>
+        </li>-->
 
         <hr class="sidebar-divider d-none d-md-block">
 
