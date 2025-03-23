@@ -60,10 +60,10 @@ $duplicates = $session->read('DuplicateFields');
                                     'id' => 'phoneInput',
                                     'class' => 'form-control mb-2',
                                     'label' => ['text' => __('Phone'), 'class' => 'form-label'],
-                                    'maxlength' => 15,
+                                    'maxlength' => 10,
                                     'minlength' => 8,
-                                    'pattern' => '[0-9]{8,15}',
-                                    'title' => __('Phone number must be 8–15 digits')
+                                    'pattern' => '[0-9]{8,10}',
+                                    'title' => __('Phone number must be 8–10 digits')
                                 ]) ?>
                             </div>
                         </div>
@@ -115,7 +115,7 @@ $duplicates = $session->read('DuplicateFields');
         if (phoneInput) {
             phoneInput.addEventListener('input', function () {
                 // Remove any non-digit characters and limit to 15
-                this.value = this.value.replace(/[^\\d]/g, '').slice(0, 15);
+                this.value = this.value.replace(/[^\\d]/g, '').slice(0, 10);
             });
         }
 
