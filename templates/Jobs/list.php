@@ -51,6 +51,57 @@
                             <?php endforeach; ?>
                             </tbody>
                         </table>
+                        <nav>
+                            <ul class="pagination justify-content-center">
+
+                                <?= $this->Paginator->prev(
+                                    '<span aria-hidden="true">&laquo;</span><span class="sr-only">Previous</span>',
+                                    [
+                                        'escape' => false,
+                                        'class' => 'page-link',
+                                        'tag' => 'a',
+                                        'templates' => [
+                                            'prevActive' => '<li class="page-item"><a class="page-link" rel="prev" href="{{url}}">{{text}}</a></li>',
+                                            'prevDisabled' => '<li class="page-item disabled"><span class="page-link">{{text}}</span></li>',
+                                        ]
+                                    ]
+                                ) ?>
+
+                                <?= $this->Paginator->numbers([
+                                    'modulus' => 5,
+                                    'first' => 1,
+                                    'last' => 1,
+                                    'tag' => 'li',
+                                    'class' => 'page-link',
+                                    'currentClass' => 'active',
+                                    'templates' => [
+                                        'number' => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+                                        'current' => '<li class="page-item active"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+                                        'ellipsis' => '<li class="page-item disabled"><span class="page-link">...</span></li>',
+                                    ]
+                                ]) ?>
+
+                                <?= $this->Paginator->next(
+                                    '<span aria-hidden="true">&raquo;</span><span class="sr-only">Next</span>',
+                                    [
+                                        'escape' => false,
+                                        'class' => 'page-link',
+                                        'tag' => 'a',
+                                        'templates' => [
+                                            'nextActive' => '<li class="page-item"><a class="page-link" rel="next" href="{{url}}">{{text}}</a></li>',
+                                            'nextDisabled' => '<li class="page-item disabled"><span class="page-link">{{text}}</span></li>',
+                                        ]
+                                    ]
+                                ) ?>
+
+                            </ul>
+                        </nav>
+
+                        <p class="text-center">
+                            <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} record(s) out of {{count}} total')) ?>
+                        </p>
+
+
                     </div>
                 </div>
             </div>
@@ -58,3 +109,6 @@
     </section>
 </main>
 </body>
+
+
+
