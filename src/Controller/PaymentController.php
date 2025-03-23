@@ -20,17 +20,27 @@ class PaymentController extends AppController
         $paymentform = $this->Payment->newEmptyEntity();
         $payment = array();
         if ($this->request->is('post')) {
-            $date = $this->request->getData("createDate");
+            $date = $this->request->getData("created");
             if($date){
                 list($year, $month) = explode("-", $date);
-                $payment = $this->Payment->find()->where([
-                    'YEAR(createDate)' => $year,
-                    'MONTH(createDate)' => $month
+                $payment = $this->fetchTable("Jobs")->find()->where([
+                    'YEAR(created)' => $year,
+                    'MONTH(created)' => $month
                 ])->all();
             }
         }
-
-        $this->set(compact('payment', "paymentform"));
+        $targetIncome = 2000; // Default, replace with DB fetch if needed
+        $totalEarned = $this->fetchTable("Jobs")->find()
+        ->select(['total' => 'SUM(rate * duration)'])
+        ->where(['status' => 'completed'])
+        ->first()
+        ->total ?? 0;
+      
+        $progress = $targetIncome > 0 ? ($totalEarned / $targetIncome) * 100 : 0;
+        $progress = min($progress, 100); // Ensure it doesn't exceed 100%
+        //$payment = $this->fetchTable("Jobs")->find()->all();
+      
+        $this->set(compact('targetIncome','totalEarned','progress','payment', "paymentform"));
     }
 
     /**

@@ -3,7 +3,7 @@
         <?= $this->Form->create($paymentform) ?>
         <fieldset>
             <?php
-                echo $this->Form->control('createDate',[
+                echo $this->Form->control('created',[
                     "type"=>"month"
                 ]);
             ?>
@@ -12,8 +12,33 @@
         <?= $this->Form->end() ?>
     </div>
 </div>
+<div class="row">
+        <div class="col-lg-12 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Earnings Progress</h6>
+                </div>
+                <div class="card-body">
+                    <h4 class="small font-weight-bold">Total Earned: $<?= h(number_format($totalEarned, 2)) ?>
+                        <span class="float-right">$<?= h(number_format($targetIncome, 2)) ?> Goal</span>
+                    </h4>
+                    <div class="progress mb-4">
+                        <div class="progress-bar
+                        <?= $progress < 50 ? 'bg-danger' : ($progress < 80 ? 'bg-warning' : 'bg-success') ?>"
+                             role="progressbar"
+                             style="width: <?= h($progress) ?>%"
+                             aria-valuenow="<?= h($progress) ?>"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                            <?= h(round($progress, 2)) ?>%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 <div class="row" style="margin-top:20px;">
-
+                
     <!-- Area Chart -->
     <div class="col-xl-8 col-lg-7">
         <div class="card shadow mb-4">
@@ -50,11 +75,12 @@
 const paymentData = <?php echo json_encode($payment); ?>;
 const paymentJson = {}
 for(let i = 0; i< paymentData.length; i++){
-    const key = paymentData[i].createDate;
+    let key = paymentData[i].created;
+    key = key.split("T")[0];
     if(paymentJson[key]){
-        paymentJson[key] += paymentData[i].cost;
+        paymentJson[key] += paymentData[i].rate;
     }else{
-        paymentJson[key] = paymentData[i].cost
+        paymentJson[key] = paymentData[i].rate
     }
 }
 const sortedData = Object.fromEntries(
@@ -68,7 +94,7 @@ xAxisData = xAxisData.map(item=>{
 })
 let yAxisData = Object.values(sortedData)
 
-console.log(sortedData)
+
 
 // Set new default font family and font color to mimic Bootstrap's default styling
 Chart.defaults.global.defaultFontFamily = 'Nunito', '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
