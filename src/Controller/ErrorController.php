@@ -55,6 +55,19 @@ class ErrorController extends AppController
     {
         parent::beforeRender($event);
 
+        $statusCode = $this->response->getStatusCode();
+
+        if ($statusCode === 404) {
+            $this->viewBuilder()->setTemplate('error404');
+
+        } elseif ($statusCode === 500) {
+
+            $this->viewBuilder()->setTemplate('error500');
+        } else {
+
+            $this->viewBuilder()->setTemplate('error');
+        }
+
         $this->viewBuilder()->setTemplatePath('Error');
     }
 

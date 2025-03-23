@@ -7,6 +7,7 @@ use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use Cake\I18n\DateTime;
 
 /**
  * Jobs Model
@@ -90,10 +91,16 @@ class JobsTable extends Table
 
         $validator
             ->decimal('rate')
+            ->numeric('rate', 'Pay rate must be a number.')
+            ->greaterThanOrEqual('rate', 0, 'Pay rate must be 0 or more.')
+            ->lessThanOrEqual('rate', 9999, 'Rate must be under $9999.')
             ->allowEmptyString('rate');
 
         $validator
             ->decimal('duration')
+            ->numeric('duration', 'Duration must be a number.')
+            ->greaterThan('duration', 0, 'Duration must be greater than 0.')
+            ->lessThanOrEqual('duration', 12, 'Duration cannot exceed 12 hours.')
             ->allowEmptyString('duration');
 
         $validator

@@ -15,7 +15,8 @@ $slugify = function($text) {
 }
 
 ?>
-<div class="contentBlocks index content">
+
+<div class="contentBlocks index content container-fluid">
 
     <?php
     /*

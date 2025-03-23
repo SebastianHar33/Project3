@@ -13,13 +13,15 @@ $this->Html->script('ContentBlocks.ckeditor/ckeditor', ['block' => true]);
 $this->Html->css('ContentBlocks.content-blocks', ['block' => true]);
 ?>
 
+
+
 <style>
     .ck-editor__editable_inline {
         min-height: 25rem; /* CKEditor field minimal height */
     }
 </style>
 
-<div class="row">
+<div class="row container-fluid">
     <div class="column-responsive">
 
         <div class="contentBlocks form content">

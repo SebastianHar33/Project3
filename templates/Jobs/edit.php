@@ -1,44 +1,77 @@
-<?php
-/**
- * @var \App\View\AppView $this
- * @var \App\Model\Entity\Job $job
- * @var string[]|\Cake\Collection\CollectionInterface $agencies
- */
-?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Form->postLink(
-                __('Delete'),
-                ['action' => 'delete', $job->id],
-                ['confirm' => __('Are you sure you want to delete # {0}?', $job->id), 'class' => 'side-nav-item']
-            ) ?>
-            <?= $this->Html->link(__('List Jobs'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="jobs form content">
-            <?= $this->Form->create($job) ?>
-            <fieldset>
-                <legend><?= __('Edit Job') ?></legend>
-                <?php
-                    echo $this->Form->control('agency_id', ['options' => $agencies, 'empty' => true]);
-                    echo $this->Form->control('title');
-                    echo $this->Form->control('type');
-                    echo $this->Form->control('location');
-                    echo $this->Form->control('dateStartTime', ['empty' => true]);
-                    echo $this->Form->control('dateEndTime', ['empty' => true]);
-                    echo $this->Form->control('rate');
-                    echo $this->Form->control('duration');
-                    echo $this->Form->control('status');
-                    echo $this->Form->control('estimate');
-                    echo $this->Form->control('notes');
-                    echo $this->Form->control('paymentStatus');
-                ?>
-            </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
-            <?= $this->Form->end() ?>
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Edit Job Details</h5>
+        <div>
+            <?= $this->Html->link(__('Current Jobs'), ['action' => 'index'], ['class' => 'btn btn-outline-primary btn-sm mr-2']) ?>
+            <?= $this->Html->link(__('✅ Completed Jobs'), ['action' => 'list'], ['class' => 'btn btn-outline-success btn-sm']) ?>
         </div>
     </div>
+
+    <div class="card-body">
+        <?= $this->Form->create($job, ['class' => 'needs-validation']) ?>
+
+        <div class="form-group mb-4">
+            <label class="form-label text-muted">Start Date & Time</label>
+            <?= $this->Form->control('dateStartTime', [
+                'label' => false,
+                'type' => 'datetime-local',
+                'class' => 'form-control rounded',
+                'value' => $job->dateStartTime ? $job->dateStartTime->format('Y-m-d\TH:i') : null,
+                'placeholder' => 'Choose start date and time',
+                'templates' => [
+                    'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Required field: Select Date</div></div>'
+                ]
+            ]) ?>
+        </div>
+
+        <div class="form-group mb-4">
+            <label class="form-label text-muted">Payment Status</label>
+            <?= $this->Form->control('paymentStatus', [
+                'label' => false,
+                'options' => ['Received' => 'Received', 'Invoiced' => 'Invoiced', 'Billable' => 'Billable'],
+                'empty' => 'Select Payment Status',
+                'class' => 'form-control rounded'
+            ]) ?>
+        </div>
+
+        <div class="form-group mb-4">
+            <label class="form-label text-muted">Pay Rate ($)</label>
+            <?= $this->Form->control('rate', [
+                'label' => false,
+                'type' => 'number',
+                'step' => '0.01',
+                'min' => 1,
+                'max' => 9999,
+                'class' => 'form-control rounded',
+                'placeholder' => 'Enter hourly rate',
+                'required' => true,
+                'templates' => [
+                    'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Required field: Enter Appropriate Pay Rate</div></div>'
+                ]
+            ]) ?>
+        </div>
+
+        <div class="form-group mb-4">
+            <label class="form-label text-muted">Duration (Hours)</label>
+            <?= $this->Form->control('duration', [
+                'label' => false,
+                'type' => 'number',
+                'min' => 1,
+                'max' => 12,
+                'class' => 'form-control rounded',
+                'placeholder' => 'Enter job duration',
+                'required' => true,
+                'templates' => [
+                    'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Required field: Enter Appropriate Duration</div></div>'
+                ]
+            ]) ?>
+        </div>
+
+        <div class="text-right mt-4">
+            <?= $this->Form->button(__('Save Changes'), ['class' => 'btn btn-primary px-4']) ?>
+        </div>
+
+        <?= $this->Form->end() ?>
+    </div>
 </div>
+
