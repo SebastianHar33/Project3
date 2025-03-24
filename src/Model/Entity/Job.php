@@ -24,7 +24,7 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
  *
- * @property \App\Model\Entity\Agency $agency
+ * @property \App\Model\Entity\Client $agency
  */
 class Job extends Entity
 {

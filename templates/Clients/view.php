@@ -1,7 +1,7 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\Agency $agency
+ * @var \App\Model\Entity\Client $client
  */
 ?>
 <div class="container-fluid">
@@ -9,7 +9,7 @@
     <div class="page-header mb-4">
         <div class="row align-items-end">
             <div class="col-sm">
-                <h1 class="page-header-title"><?= h($agency->name) ?></h1>
+                <h1 class="page-header-title"><?= h($client->name) ?></h1>
             </div>
         </div>
     </div>
@@ -23,21 +23,21 @@
                     <h4 class="card-title mb-0"><?= __('Actions') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Html->link(__('Edit Agency'), ['action' => 'edit', $agency->id], [
+                    <?= $this->Html->link(__('Edit Client'), ['action' => 'edit', $client->id], [
                         'class' => 'btn btn-outline-primary w-100 mb-2'
                     ]) ?>
                     <?= $this->Form->postLink(
-                        __('Delete Agency'),
-                        ['action' => 'delete', $agency->id],
+                        __('Delete Client'),
+                        ['action' => 'delete', $client->id],
                         [
-                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->name),
+                            'confirm' => __('Are you sure you want to delete # {0}?', $client->name),
                             'class' => 'btn btn-outline-danger w-100 mb-2'
                         ]
                     ) ?>
-                    <?= $this->Html->link(__('List Agencies'), ['action' => 'index'], [
+                    <?= $this->Html->link(__('List Clients'), ['action' => 'index'], [
                         'class' => 'btn btn-outline-primary w-100 mb-2'
                     ]) ?>
-                    <?= $this->Html->link(__('New Agency'), ['action' => 'add'], [
+                    <?= $this->Html->link(__('New Client'), ['action' => 'add'], [
                         'class' => 'btn btn-outline-success w-100'
                     ]) ?>
                 </div>
@@ -49,37 +49,37 @@
         <div class="col-12 col-md-9">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0"><?= __('Agency Details') ?></h4>
+                    <h4 class="card-title mb-0"><?= __('Client Details') ?></h4>
                 </div>
                 <div class="card-body">
                     <table class="table">
                         <tr>
                             <th><?= __('Name') ?></th>
-                            <td><?= h($agency->name) ?></td>
+                            <td><?= h($client->name) ?></td>
                         </tr>
                         <tr>
                             <th><?= __('Email') ?></th>
-                            <td><?= h($agency->email) ?></td>
+                            <td><?= h($client->email) ?></td>
                         </tr>
                         <tr>
                             <th><?= __('Phone') ?></th>
-                            <td><?= h($agency->phone) ?></td>
+                            <td><?= h($client->phone) ?></td>
                         </tr>
                         <tr>
                             <th><?= __('Id') ?></th>
-                            <td><?= $this->Number->format($agency->id) ?></td>
+                            <td><?= $this->Number->format($client->id) ?></td>
                         </tr>
                         <tr>
                             <th><?= __('Created') ?></th>
-                            <td><?= h($agency->created) ?></td>
+                            <td><?= h($client->created) ?></td>
                         </tr>
                         <tr>
                             <th><?= __('Modified') ?></th>
-                            <td><?= h($agency->modified) ?></td>
+                            <td><?= h($client->modified) ?></td>
                         </tr>
                     </table>
 
-                    <?php if (!empty($agency->jobs)): ?>
+                    <?php if (!empty($client->jobs)): ?>
                         <div class="related mt-4">
                             <h4><?= __('Related Jobs') ?></h4>
                             <div class="table-responsive">
@@ -98,7 +98,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($agency->jobs as $job): ?>
+                                        <?php foreach ($client->jobs as $job): ?>
                                             <tr>
                                                 <td><?= h($job->id) ?></td>
                                                 <td><?= h($job->title) ?></td>

@@ -2,7 +2,7 @@
 /**
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Job> $jobs
- * @var \Cake\Collection\CollectionInterface|string[] $agencies
+ * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
 <body class="d-flex flex-column h-100">
@@ -36,7 +36,7 @@
                                 <?php if ($job->status === 'Completed'): ?>
                                     <tr>
                                         <td><?= h($job->title) ?></td>
-                                        <td><?= h($agencies[$job->agency_id]) ?></td>
+                                        <td><?= h($clients[$job->agency_id]) ?></td>
                                         <td>$<?= h($job->rate) ?></td>
                                         <td><?= h($job->duration) ?></td>
                                         <td><?= h($job->dateStartTime) ?></td>

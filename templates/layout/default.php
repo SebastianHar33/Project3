@@ -89,8 +89,8 @@
             <div id="collapseProducts" class="collapse" aria-labelledby="headingProducts" data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Client:</h6>
-                    <?= $this->Html->link("List",["controller"=>"Agencies","action"=>"index"],["class"=>"collapse-item"]) ?>
-                    <?= $this->Html->link("Add", ["controller" => "Agencies", "action" => "add"], ["class" => "collapse-item"]) ?>
+                    <?= $this->Html->link("List",["controller"=>"Clients","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("Add", ["controller" => "Clients", "action" => "add"], ["class" => "collapse-item"]) ?>
                 </div>
             </div>
         </li>

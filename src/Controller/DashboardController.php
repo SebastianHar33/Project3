@@ -16,6 +16,9 @@ class DashboardController extends AppController
 {
     public function index()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
         $this->viewBuilder()->setLayout('default');
 
         $jobsTable = $this->fetchTable('Jobs');

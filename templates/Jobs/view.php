@@ -19,8 +19,8 @@
             <h3><?= h($job->title) ?></h3>
             <table>
                 <tr>
-                    <th><?= __('Agency') ?></th>
-                    <td><?= $job->hasValue('agency') ? $this->Html->link($job->agency->name, ['controller' => 'Agencies', 'action' => 'view', $job->agency->id]) : '' ?></td>
+                    <th><?= __('Client') ?></th>
+                    <td><?= $job->hasValue('agency') ? $this->Html->link($job->agency->name, ['controller' => 'Clients', 'action' => 'view', $job->agency->id]) : '' ?></td>
                 </tr>
                 <tr>
                     <th><?= __('Title') ?></th>

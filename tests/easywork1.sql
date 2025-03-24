@@ -149,9 +149,9 @@ INSERT INTO `jobs` (`id`, `agency_id`, `title`, `type`, `location`, `dateStartTi
 (5, 3, 'On Site', NULL, 'Monash Hospital', '2025-03-28 23:12:00', NULL, 50, 4, 'Completed', NULL, 'Interpretation of service for patient', '', '2025-03-17 23:12:11', '2025-03-18 13:17:41'),
 (6, 3, 'On Site', NULL, 'Monash Hospital', '2025-03-28 10:11:00', NULL, 50, 4, NULL, NULL, 'Interpretation of service for patient', '', '2025-03-18 19:11:41', '2025-03-18 19:11:41'),
 (7, 3, 'Phone', 'Private', 'Melbourne Court', '2025-03-29 13:00:00', NULL, 50, 4, NULL, NULL, 'Interpretation of service for judge', '', '2025-03-18 21:01:07', '2025-03-18 21:01:07'),
-(8, 3, 'On Site', 'Agency', 'Melbourne Zoo', '2025-03-22 10:53:00', NULL, 60, 4, NULL, NULL, 'https://www.google.com/', NULL, '2025-03-18 22:53:39', '2025-03-18 22:53:39'),
-(9, 3, 'On Site', 'Agency', 'Monash Hospital', '2025-03-27 10:53:00', NULL, 50, 4, NULL, NULL, 'Website: https://www.google.com/', NULL, '2025-03-18 22:54:05', '2025-03-18 22:54:05'),
-(10, 3, 'Phone', 'Agency', 'Melbourne Court', '2025-03-22 11:00:00', NULL, 50, 3, NULL, NULL, '', NULL, '2025-03-18 23:00:10', '2025-03-18 23:00:10');
+(8, 3, 'On Site', 'Client', 'Melbourne Zoo', '2025-03-22 10:53:00', NULL, 60, 4, NULL, NULL, 'https://www.google.com/', NULL, '2025-03-18 22:53:39', '2025-03-18 22:53:39'),
+(9, 3, 'On Site', 'Client', 'Monash Hospital', '2025-03-27 10:53:00', NULL, 50, 4, NULL, NULL, 'Website: https://www.google.com/', NULL, '2025-03-18 22:54:05', '2025-03-18 22:54:05'),
+(10, 3, 'Phone', 'Client', 'Melbourne Court', '2025-03-22 11:00:00', NULL, 50, 3, NULL, NULL, '', NULL, '2025-03-18 23:00:10', '2025-03-18 23:00:10');
 
 -- --------------------------------------------------------
 

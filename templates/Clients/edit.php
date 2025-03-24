@@ -1,7 +1,7 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\Agency $agency
+ * @var \App\Model\Entity\Client $client
  */
 ?>
 <div class="container-fluid">
@@ -9,7 +9,7 @@
     <div class="page-header mb-4">
         <div class="row align-items-end">
             <div class="col-sm">
-                <h1 class="page-header-title"><?= __('Edit Agency') ?></h1>
+                <h1 class="page-header-title"><?= __('Edit Client') ?></h1>
             </div>
         </div>
     </div>
@@ -24,13 +24,13 @@
                 <div class="card-body">
                     <?= $this->Form->postLink(
                         __('Delete'),
-                        ['action' => 'delete', $agency->id],
+                        ['action' => 'delete', $client->id],
                         [
-                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->name),
+                            'confirm' => __('Are you sure you want to delete # {0}?', $client->name),
                             'class' => 'btn btn-outline-danger w-100 mb-2'
                         ]
                     ) ?>
-                    <?= $this->Html->link(__('List Agencies'), ['action' => 'index'], [
+                    <?= $this->Html->link(__('List Clients'), ['action' => 'index'], [
                         'class' => 'btn btn-outline-primary w-100'
                     ]) ?>
                 </div>
@@ -41,12 +41,12 @@
         <div class="col-12 col-md-9">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0"><?= __('Edit Agency') ?></h4>
+                    <h4 class="card-title mb-0"><?= __('Edit Client') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Form->create($agency, ['id' => 'agencyEditForm']) ?>
+                    <?= $this->Form->create($client, ['id' => 'agencyEditForm']) ?>
                     <fieldset>
-                        <legend><?= __('Agency Details') ?></legend>
+                        <legend><?= __('Client Details') ?></legend>
                         <div class="row gx-2 gy-3">
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('name', [

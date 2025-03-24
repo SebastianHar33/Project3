@@ -6,7 +6,7 @@ namespace App\Model\Entity;
 use Cake\ORM\Entity;
 
 /**
- * Agency Entity
+ * Client Entity
  *
  * @property int $id
  * @property string $name
@@ -17,7 +17,7 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\Job[] $jobs
  */
-class Agency extends Entity
+class Client extends Entity
 {
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
