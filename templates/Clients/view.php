@@ -1,15 +1,15 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\Agency $agency
+ * @var \App\Model\Entity\Client $client
  */
-$agencies = $agencies ?? []; // make sure $agencies is available for modal data
+$clients = $clients ?? []; // make sure $clients is available for modal data
 ?>
 <div class="container-fluid">
     <div class="page-header mb-4">
         <div class="row align-items-end">
             <div class="col-sm">
-                <h1 class="page-header-title"><?= h($agency->name) ?></h1>
+                <h1 class="page-header-title"><?= h($client->name) ?></h1>
             </div>
         </div>
     </div>
@@ -21,9 +21,9 @@ $agencies = $agencies ?? []; // make sure $agencies is available for modal data
                     <h4 class="card-title mb-0">Actions</h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Html->link(__('Edit Client'), ['action' => 'edit', $agency->id], ['class' => 'btn btn-outline-primary w-100 mb-2']) ?>
-                    <?= $this->Form->postLink(__('Delete Client'), ['action' => 'delete', $agency->id], [
-                        'confirm' => __('Are you sure you want to delete {0}?', $agency->name),
+                    <?= $this->Html->link(__('Edit Client'), ['action' => 'edit', $client->id], ['class' => 'btn btn-outline-primary w-100 mb-2']) ?>
+                    <?= $this->Form->postLink(__('Delete Client'), ['action' => 'delete', $client->id], [
+                        'confirm' => __('Are you sure you want to delete {0}?', $client->name),
                         'class' => 'btn btn-outline-danger w-100 mb-2'
                     ]) ?>
                     <?= $this->Html->link(__('List Clients'), ['action' => 'index'], ['class' => 'btn btn-outline-primary w-100 mb-2']) ?>
@@ -39,15 +39,15 @@ $agencies = $agencies ?? []; // make sure $agencies is available for modal data
                 </div>
                 <div class="card-body">
                     <table class="table">
-                        <tr><th>Name</th><td><?= h($agency->name) ?></td></tr>
-                        <tr><th>Email</th><td><?= h($agency->email) ?></td></tr>
-                        <tr><th>Phone</th><td><?= h($agency->phone) ?></td></tr>
-                        <tr><th>Id</th><td><?= $this->Number->format($agency->id) ?></td></tr>
-                        <tr><th>Created</th><td><?= h($agency->created) ?></td></tr>
-                        <tr><th>Modified</th><td><?= h($agency->modified) ?></td></tr>
+                        <tr><th>Name</th><td><?= h($client->name) ?></td></tr>
+                        <tr><th>Email</th><td><?= h($client->email) ?></td></tr>
+                        <tr><th>Phone</th><td><?= h($client->phone) ?></td></tr>
+                        <tr><th>Id</th><td><?= $this->Number->format($client->id) ?></td></tr>
+                        <tr><th>Created</th><td><?= h($client->created) ?></td></tr>
+                        <tr><th>Modified</th><td><?= h($client->modified) ?></td></tr>
                     </table>
 
-                    <?php if (!empty($agency->jobs)): ?>
+                    <?php if (!empty($client->jobs)): ?>
                         <div class="related mt-4">
                             <h4>Related Jobs</h4>
                             <div class="table-responsive">
@@ -64,7 +64,7 @@ $agencies = $agencies ?? []; // make sure $agencies is available for modal data
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($agency->jobs as $job): ?>
+                                        <?php foreach ($client->jobs as $job): ?>
                                             <tr>
                                                 <td><?= h($job->title) ?></td>
                                                 <td><?= h($job->type) ?></td>
@@ -77,7 +77,7 @@ $agencies = $agencies ?? []; // make sure $agencies is available for modal data
                                                             data-toggle="modal"
                                                             data-target="#jobDetailsModal"
                                                             data-title="<?= h($job->title) ?>"
-                                                            data-agency="<?= h($agency->name) ?>"
+                                                            data-client="<?= h($client->name) ?>"
                                                             data-duration="<?= h($job->duration) ?>"
                                                             data-address="<?= h($job->location) ?>"
                                                             data-starttime="<?= h($job->dateStartTime) ?>"
@@ -134,7 +134,7 @@ $agencies = $agencies ?? []; // make sure $agencies is available for modal data
     $('#jobDetailsModal').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget);
         $('#jobDetailsLabel').text(button.data('title'));
-        $('#jobAgency').text(button.data('agency'));
+        $('#jobAgency').text(button.data('client'));
         $('#jobDuration').text(button.data('duration'));
         $('#jobStartTime').text(button.data('starttime'));
         $('#jobAddress').text(button.data('address'));
