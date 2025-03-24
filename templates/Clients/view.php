@@ -73,7 +73,7 @@ $clients = $clients ?? []; // make sure $clients is available for modal data
                                                 <td><?= h($job->dateStartTime) ?></td>
                                                 <td><?= h($job->status ?? 'Pending') ?></td>
                                                 <td>
-                                                    <button class="btn btn-secondary"
+                                                    <button class="btn btn-primary"
                                                             data-toggle="modal"
                                                             data-target="#jobDetailsModal"
                                                             data-title="<?= h($job->title) ?>"
