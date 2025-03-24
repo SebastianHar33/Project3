@@ -51,7 +51,8 @@ $duplicates = $session->read('DuplicateFields');
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('email', [
                                     'class' => 'form-control mb-2',
-                                    'label' => ['text' => __('Email'), 'class' => 'form-label']
+                                    'label' => ['text' => __('Email'), 'class' => 'form-label'],
+                                    'placeholder' => 'example@gmail.com'
                                 ]) ?>
                             </div>
                             <div class="col-12 col-sm-6">
@@ -63,7 +64,8 @@ $duplicates = $session->read('DuplicateFields');
                                     'maxlength' => 10,
                                     'minlength' => 8,
                                     'pattern' => '[0-9]{8,10}',
-                                    'title' => __('Phone number must be 8–10 digits')
+                                    'title' => __('Phone number must be 8–10 digits'),
+                                    'placeholder' => '04xxxxxxxx'
                                 ]) ?>
                             </div>
                         </div>
