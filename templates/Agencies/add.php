@@ -11,7 +11,7 @@ $duplicates = $session->read('DuplicateFields');
     <div class="page-header mb-4">
         <div class="row align-items-end">
             <div class="col-sm mb-2 mb-sm-0">
-                <h1 class="page-header-title"><?= __('Add Agency') ?></h1>
+                <h1 class="page-header-title"><?= __('Add Client') ?></h1>
             </div>
         </div>
     </div>
@@ -24,7 +24,7 @@ $duplicates = $session->read('DuplicateFields');
                     <h4 class="card-title mb-0"><?= __('Actions') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Html->link(__('List Agencies'), ['action' => 'index'], [
+                    <?= $this->Html->link(__('List Clients'), ['action' => 'index'], [
                         'class' => 'btn btn-outline-primary w-100'
                     ]) ?>
                 </div>
@@ -35,12 +35,12 @@ $duplicates = $session->read('DuplicateFields');
         <div class="col-12 col-md-9">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0"><?= __('Add Agency') ?></h4>
+                    <h4 class="card-title mb-0"><?= __('Add Client') ?></h4>
                 </div>
                 <div class="card-body">
                     <?= $this->Form->create($agency, ['id' => 'agencyForm']) ?>
                     <fieldset>
-                        <legend><?= __('Agency Details') ?></legend>
+                        <legend><?= __('Client Details') ?></legend>
                         <div class="row gx-2 gy-3">
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('name', [
@@ -94,7 +94,7 @@ $duplicates = $session->read('DuplicateFields');
                         <li><strong><?= ucfirst($field) ?>:</strong> <?= h($value) ?></li>
                     <?php endforeach; ?>
                 </ul>
-                <p><?= __('Do you still want to add this agency?') ?></p>
+                <p><?= __('Do you still want to add this client?') ?></p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" id="cancelAddBtn"><?= __('Cancel') ?></button>

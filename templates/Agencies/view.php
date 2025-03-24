@@ -23,21 +23,21 @@
                     <h4 class="card-title mb-0"><?= __('Actions') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Html->link(__('Edit Agency'), ['action' => 'edit', $agency->id], [
+                    <?= $this->Html->link(__('Edit Client'), ['action' => 'edit', $agency->id], [
                         'class' => 'btn btn-outline-primary w-100 mb-2'
                     ]) ?>
                     <?= $this->Form->postLink(
-                        __('Delete Agency'),
+                        __('Delete Client'),
                         ['action' => 'delete', $agency->id],
                         [
                             'confirm' => __('Are you sure you want to delete # {0}?', $agency->name),
                             'class' => 'btn btn-outline-danger w-100 mb-2'
                         ]
                     ) ?>
-                    <?= $this->Html->link(__('List Agencies'), ['action' => 'index'], [
+                    <?= $this->Html->link(__('List Clients'), ['action' => 'index'], [
                         'class' => 'btn btn-outline-primary w-100 mb-2'
                     ]) ?>
-                    <?= $this->Html->link(__('New Agency'), ['action' => 'add'], [
+                    <?= $this->Html->link(__('New Client'), ['action' => 'add'], [
                         'class' => 'btn btn-outline-success w-100'
                     ]) ?>
                 </div>
@@ -49,7 +49,7 @@
         <div class="col-12 col-md-9">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0"><?= __('Agency Details') ?></h4>
+                    <h4 class="card-title mb-0"><?= __('Client Details') ?></h4>
                 </div>
                 <div class="card-body">
                     <table class="table">

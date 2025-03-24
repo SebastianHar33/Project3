@@ -14,16 +14,16 @@
                         <li class="breadcrumb-item">
                             <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
                         </li>
-                        <li class="breadcrumb-item active" aria-current="page"><?= __('Agencies') ?></li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Clients') ?></li>
                     </ol>
                 </nav>
-                <h1 class="page-header-title"><?= __('Agencies') ?></h1>
+                <h1 class="page-header-title"><?= __('Clients') ?></h1>
             </div>
         </div>
     </div>
     <!-- End Page Header -->
 
-    <!-- Search and New Agency Button -->
+    <!-- Search and New Client Button -->
     <div class="row mb-4 gx-3 gy-3 align-items-stretch">
         <div class="col-12 col-lg-9">
             <?= $this->Form->create(null, ['type' => 'get']) ?>
@@ -32,9 +32,9 @@
                     type="search"
                     name="search"
                     class="form-control"
-                    placeholder="<?= __('Search Agencies') ?>"
+                    placeholder="<?= __('Search Clients') ?>"
                     value="<?= h($this->request->getQuery('search')) ?>"
-                    aria-label="<?= __('Search Agencies') ?>"
+                    aria-label="<?= __('Search Clients') ?>"
                 />
                 <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
                     <i class="bi bi-search"></i>
@@ -44,17 +44,17 @@
             <?= $this->Form->end() ?>
         </div>
         <div class="col-12 col-lg-3 text-lg-end">
-            <?= $this->Html->link(__('New Agency'), ['action' => 'add'], [
+            <?= $this->Html->link(__('New Client'), ['action' => 'add'], [
                 'class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm'
             ]) ?>
         </div>
     </div>
-    <!-- End Search and New Agency Button -->
+    <!-- End Search and New Client Button -->
 
-    <!-- Agencies Table -->
+    <!-- Clients Table -->
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0"><?= __('Agencies') ?></h5>
+            <h5 class="card-title mb-0"><?= __('Clients') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -88,7 +88,7 @@
                         <?php if (empty($agencies)): ?>
                             <tr>
                                 <td colspan="4" class="text-center text-muted">
-                                    <?= __('No agencies found.') ?>
+                                    <?= __('No clients found.') ?>
                                 </td>
                             </tr>
                         <?php endif; ?>
