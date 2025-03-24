@@ -1,7 +1,7 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\Agency $agency
+ * @var \App\Model\Entity\Client $client
  */
 ?>
 <div class="container-fluid">
@@ -24,9 +24,9 @@
                 <div class="card-body">
                     <?= $this->Form->postLink(
                         __('Delete'),
-                        ['action' => 'delete', $agency->id],
+                        ['action' => 'delete', $client->id],
                         [
-                            'confirm' => __('Are you sure you want to delete # {0}?', $agency->name),
+                            'confirm' => __('Are you sure you want to delete # {0}?', $client->name),
                             'class' => 'btn btn-outline-danger w-100 mb-2'
                         ]
                     ) ?>
@@ -44,7 +44,7 @@
                     <h4 class="card-title mb-0"><?= __('Edit Client') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Form->create($agency, ['id' => 'agencyEditForm']) ?>
+                    <?= $this->Form->create($client, ['id' => 'agencyEditForm']) ?>
                     <fieldset>
                         <legend><?= __('Client Details') ?></legend>
                         <div class="row gx-2 gy-3">

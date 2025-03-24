@@ -12,7 +12,7 @@ use Cake\I18n\DateTime;
 /**
  * Jobs Model
  *
- * @property \App\Model\Table\AgenciesTable&\Cake\ORM\Association\BelongsTo $Agencies
+ * @property \App\Model\Table\ClientsTable&\Cake\ORM\Association\BelongsTo $Clients
  *
  * @method \App\Model\Entity\Job newEmptyEntity()
  * @method \App\Model\Entity\Job newEntity(array $data, array $options = [])
@@ -48,7 +48,7 @@ class JobsTable extends Table
 
         $this->addBehavior('Timestamp');
 
-        $this->belongsTo('Agencies', [
+        $this->belongsTo('Clients', [
             'foreignKey' => 'agency_id',
         ]);
     }
@@ -133,7 +133,7 @@ class JobsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['agency_id'], 'Agencies'), ['errorField' => 'agency_id']);
+        $rules->add($rules->existsIn(['agency_id'], 'Clients'), ['errorField' => 'agency_id']);
 
         return $rules;
     }

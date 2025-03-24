@@ -23,7 +23,7 @@ class JobsControllerTest extends TestCase
      */
     protected array $fixtures = [
         'app.Jobs',
-        'app.Agencies',
+        'app.Clients',
     ];
 
     /**

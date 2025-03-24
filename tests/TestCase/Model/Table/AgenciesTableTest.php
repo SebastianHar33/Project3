@@ -3,18 +3,18 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Model\Table;
 
-use App\Model\Table\AgenciesTable;
+use App\Model\Table\ClientsTable;
 use Cake\TestSuite\TestCase;
 
 /**
- * App\Model\Table\AgenciesTable Test Case
+ * App\Model\Table\ClientsTable Test Case
  */
 class AgenciesTableTest extends TestCase
 {
     /**
      * Test subject
      *
-     * @var \App\Model\Table\AgenciesTable
+     * @var \App\Model\Table\ClientsTable
      */
     protected $Agencies;
 
@@ -24,7 +24,7 @@ class AgenciesTableTest extends TestCase
      * @var list<string>
      */
     protected array $fixtures = [
-        'app.Agencies',
+        'app.Clients',
         'app.Jobs',
     ];
 
@@ -36,8 +36,8 @@ class AgenciesTableTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $config = $this->getTableLocator()->exists('Agencies') ? [] : ['className' => AgenciesTable::class];
-        $this->Agencies = $this->getTableLocator()->get('Agencies', $config);
+        $config = $this->getTableLocator()->exists('Clients') ? [] : ['className' => ClientsTable::class];
+        $this->Agencies = $this->getTableLocator()->get('Clients', $config);
     }
 
     /**
@@ -56,7 +56,7 @@ class AgenciesTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\AgenciesTable::validationDefault()
+     * @uses \App\Model\Table\ClientsTable::validationDefault()
      */
     public function testValidationDefault(): void
     {

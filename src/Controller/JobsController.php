@@ -19,16 +19,20 @@ class JobsController extends AppController
      */
     public function index()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         $query = $this->Jobs->find()
-            ->contain(['Agencies']);
+            ->contain(['Clients']);
         $jobs = $this->paginate($query);
         $allJobs = $this->Jobs
             ->find()
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
-        $agencies = $this->Jobs->Agencies->find('list', keyField: 'id', valueField: 'name')->toArray();
+        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs', 'allJobs', 'agencies'));
+        $this->set(compact('jobs', 'allJobs', 'clients'));
 
 
         foreach ($allJobs as $job) {
@@ -36,14 +40,18 @@ class JobsController extends AppController
             $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
             $job->status_class = $job->status_label === 'Upcoming' ? 'success' : 'secondary';
 
-            $job->type_class = $job->type === 'Agency' ? 'primary' : 'warning';
+            $job->type_class = $job->type === 'Client' ? 'primary' : 'warning';
         }
 
     }
     public function list()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         $query = $this->Jobs->find()
-            ->contain(['Agencies']);
+            ->contain(['Clients']);
 
         $this->paginate = [
             'limit' => 5,
@@ -54,9 +62,9 @@ class JobsController extends AppController
 
 
         $allJobs = $this->Jobs->find()->toArray();
-        $agencies = $this->Jobs->Agencies->find('list', keyField: 'id', valueField: 'name')->toArray();
+        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs', 'allJobs', 'agencies'));
+        $this->set(compact('jobs', 'allJobs', 'clients'));
     }
 
     /**
@@ -68,7 +76,10 @@ class JobsController extends AppController
      */
     public function view($id = null)
     {
-        $job = $this->Jobs->get($id, contain: ['Agencies']);
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+        $job = $this->Jobs->get($id, contain: ['Clients']);
         $this->set(compact('job'));
     }
 
@@ -79,6 +90,10 @@ class JobsController extends AppController
      */
     public function add()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         $job = $this->Jobs->newEmptyEntity();
         if ($this->request->is('post')) {
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
@@ -86,8 +101,8 @@ class JobsController extends AppController
                 return $this->redirect(['action' => 'index']);
             }
         }
-        $agencies = $this->Jobs->Agencies->find('list', limit: 200)->all();
-        $this->set(compact('job', 'agencies'));
+        $clients = $this->Jobs->Clients->find('list', limit: 200)->all();
+        $this->set(compact('job', 'clients'));
     }
 
     /**
@@ -99,6 +114,10 @@ class JobsController extends AppController
      */
     public function edit($id = null)
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         $job = $this->Jobs->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
@@ -107,8 +126,8 @@ class JobsController extends AppController
                 return $this->redirect(['action' => 'list']);
             }
         }
-        $agencies = $this->Jobs->Agencies->find('list', limit: 200)->all();
-        $this->set(compact('job', 'agencies'));
+        $clients = $this->Jobs->Clients->find('list', limit: 200)->all();
+        $this->set(compact('job', 'clients'));
     }
 
     /**
@@ -120,6 +139,10 @@ class JobsController extends AppController
      */
     public function delete($id = null)
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         $this->request->allowMethod(['post', 'delete']);
         $job = $this->Jobs->get($id);
         if ($this->Jobs->delete($job)) {
@@ -134,6 +157,10 @@ class JobsController extends AppController
     }
     public function markCompleted($id = null)
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         $this->request->allowMethod(['post']);
         $job = $this->Jobs->get($id);
         $job->status = 'Completed';
@@ -147,6 +174,9 @@ class JobsController extends AppController
 
     public function updatePaymentStatus()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
         $this->request->allowMethod(['post']);
 
         $jobId = $this->request->getData('job_id');

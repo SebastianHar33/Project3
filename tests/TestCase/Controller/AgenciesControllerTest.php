@@ -3,14 +3,14 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
-use App\Controller\AgenciesController;
+use App\Controller\ClientsController;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 
 /**
- * App\Controller\AgenciesController Test Case
+ * App\Controller\ClientsController Test Case
  *
- * @uses \App\Controller\AgenciesController
+ * @uses \App\Controller\ClientsController
  */
 class AgenciesControllerTest extends TestCase
 {
@@ -22,7 +22,7 @@ class AgenciesControllerTest extends TestCase
      * @var list<string>
      */
     protected array $fixtures = [
-        'app.Agencies',
+        'app.Clients',
         'app.Jobs',
     ];
 
@@ -30,7 +30,7 @@ class AgenciesControllerTest extends TestCase
      * Test index method
      *
      * @return void
-     * @uses \App\Controller\AgenciesController::index()
+     * @uses \App\Controller\ClientsController::index()
      */
     public function testIndex(): void
     {
@@ -41,7 +41,7 @@ class AgenciesControllerTest extends TestCase
      * Test view method
      *
      * @return void
-     * @uses \App\Controller\AgenciesController::view()
+     * @uses \App\Controller\ClientsController::view()
      */
     public function testView(): void
     {
@@ -52,7 +52,7 @@ class AgenciesControllerTest extends TestCase
      * Test add method
      *
      * @return void
-     * @uses \App\Controller\AgenciesController::add()
+     * @uses \App\Controller\ClientsController::add()
      */
     public function testAdd(): void
     {
@@ -63,7 +63,7 @@ class AgenciesControllerTest extends TestCase
      * Test edit method
      *
      * @return void
-     * @uses \App\Controller\AgenciesController::edit()
+     * @uses \App\Controller\ClientsController::edit()
      */
     public function testEdit(): void
     {
@@ -74,7 +74,7 @@ class AgenciesControllerTest extends TestCase
      * Test delete method
      *
      * @return void
-     * @uses \App\Controller\AgenciesController::delete()
+     * @uses \App\Controller\ClientsController::delete()
      */
     public function testDelete(): void
     {

@@ -3,7 +3,7 @@
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Job> $jobs
  * @var iterable<\App\Model\Entity\Job> $jobspag
- * @var \Cake\Collection\CollectionInterface|string[] $agencies
+ * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
 
@@ -35,7 +35,7 @@
                                     <ul class="list-unstyled small text-muted mb-4">
                                         <li class="mb-1">
                                             <i class="fas fa-user mr-1 text-secondary"></i>
-                                            <strong>Client:</strong> <?= h($agencies[$job->agency_id] ?? 'Unknown') ?>
+                                            <strong>Client:</strong> <?= h($clients[$job->agency_id] ?? 'Unknown') ?>
                                         </li>
                                         <li class="mb-1">
                                             <i class="fas fa-dollar-sign mr-1 text-secondary"></i>
@@ -65,7 +65,7 @@
                                                 data-toggle="modal"
                                                 data-target="#jobDetailsModal"
                                                 data-title="<?= h($job->title) ?>"
-                                                data-agency="<?= h($agencies[$job->agency_id]) ?>"
+                                                data-agency="<?= h($clients[$job->agency_id]) ?>"
                                                 data-duration="<?= h($job->duration) ?>"
                                                 data-address="<?= h($job->location) ?>"
                                                 data-starttime="<?= h($job->dateStartTime) ?>"
@@ -205,7 +205,7 @@
                     <div class="form-group">
                         <?= $this->Form->control('agency_id', [
                             'label' => 'Client',
-                            'options' => $agencies,
+                            'options' => $clients,
                             'class' => 'form-control',
                             'empty' => 'Select a client',
                             'required' => true,
@@ -217,7 +217,7 @@
                     <div class="form-group">
                         <?= $this->Form->control('type', [
                             'label' => 'Job Type',
-                            'options' => ['Agency' => 'Agency', 'Private' => 'Private'],
+                            'options' => ['Client' => 'Client', 'Private' => 'Private'],
                             'class' => 'form-control',
                             'empty' => 'Select type',
                             'required' => true,

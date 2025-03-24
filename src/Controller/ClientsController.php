@@ -6,53 +6,62 @@ namespace App\Controller;
 use Cake\Http\Exception\MethodNotAllowedException;
 
 /**
- * Agencies Controller
+ * Clients Controller
  *
- * @property \App\Model\Table\AgenciesTable $Agencies
+ * @property \App\Model\Table\ClientsTable $Clients
  */
-class AgenciesController extends AppController
+class ClientsController extends AppController
 {
     protected array $paginate = [
         'limit' => 10,
         'order' => [
-            'Agencies.name' => 'asc'
+            'Clients.name' => 'asc'
         ]
-    ];    
+    ];
 
     public function index()
     {
-        $query = $this->Agencies->find();
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+        $query = $this->Clients->find();
 
         $search = $this->request->getQuery('search');
 
         if (!empty($search)) {
             $query->where([
                 'OR' => [
-                    'Agencies.name LIKE' => '%' . $search . '%',
+                    'Clients.name LIKE' => '%' . $search . '%',
                 ]
             ]);
         }
 
-        $agencies = $this->paginate($query);
-        $this->set(compact('agencies'));
+        $clients = $this->paginate($query);
+        $this->set(compact('clients'));
     }
 
     public function view($id = null)
     {
-        $agency = $this->Agencies->get($id, contain: ['Jobs']);
-        $this->set(compact('agency'));
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+        $client = $this->Clients->get($id, contain: ['Jobs']);
+        $this->set(compact('client'));
     }
 
     public function add()
     {
-        $agency = $this->Agencies->newEmptyEntity();
-    
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+        $client = $this->Clients->newEmptyEntity();
+
         if ($this->request->is('post')) {
             $data = $this->request->getData();
             $confirm = $data['confirm_duplicate'] ?? false;
-    
+
             // Get all duplicates that match any of the fields
-            $duplicates = $this->Agencies->find()
+            $duplicates = $this->Clients->find()
                 ->where([
                     'OR' => [
                         'name' => $data['name'] ?? '',
@@ -61,9 +70,9 @@ class AgenciesController extends AppController
                     ]
                 ])
                 ->toArray();
-    
+
             $duplicateFields = [];
-    
+
             foreach ($duplicates as $dup) {
                 if (($data['name'] ?? '') === $dup->name) {
                     $duplicateFields['name'] = $dup->name;
@@ -75,32 +84,36 @@ class AgenciesController extends AppController
                     $duplicateFields['phone'] = $dup->phone;
                 }
             }
-    
+
             if (!empty($duplicateFields) && !$confirm) {
                 // Store duplicates in session and return to trigger modal
                 $this->request->getSession()->write('DuplicateFields', $duplicateFields);
-                $this->set(compact('agency'));
+                $this->set(compact('client'));
                 return;
             }
-    
+
             // Either no duplicates, or user confirmed to proceed
-            $agency = $this->Agencies->patchEntity($agency, $data);
-            if ($this->Agencies->save($agency)) {
-                $this->Flash->success(__('The agency has been saved.'));
+            $client = $this->Clients->patchEntity($client, $data);
+            if ($this->Clients->save($client)) {
+                $this->Flash->success(__('The client has been saved.'));
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The agency could not be saved. Please, try again.'));
+            $this->Flash->error(__('The client could not be saved. Please, try again.'));
         }
-    
-        $this->set(compact('agency'));
+
+        $this->set(compact('client'));
     }
-    
+
 
     /**
      * AJAX endpoint for checking duplicates before showing modal
      */
     public function checkDuplicate()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         if (!$this->request->is('ajax')) {
             throw new MethodNotAllowedException();
         }
@@ -112,7 +125,7 @@ class AgenciesController extends AppController
         $data = $this->request->getData();
         $duplicateFields = [];
 
-        $query = $this->Agencies->find()->where([
+        $query = $this->Clients->find()->where([
             'OR' => [
                 'name' => $data['name'] ?? '',
                 'email' => $data['email'] ?? '',
@@ -141,27 +154,35 @@ class AgenciesController extends AppController
 
     public function edit($id = null)
     {
-        $agency = $this->Agencies->get($id, contain: []);
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
+        $client = $this->Clients->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $agency = $this->Agencies->patchEntity($agency, $this->request->getData());
-            if ($this->Agencies->save($agency)) {
-                $this->Flash->success(__('The agency has been saved.'));
+            $client = $this->Clients->patchEntity($client, $this->request->getData());
+            if ($this->Clients->save($client)) {
+                $this->Flash->success(__('The client has been saved.'));
                 return $this->redirect(['action' => 'index']);
             }
 
-            $this->Flash->error(__('The agency could not be saved. Please, try again.'));
+            $this->Flash->error(__('The client could not be saved. Please, try again.'));
         }
-        $this->set(compact('agency'));
+        $this->set(compact('client'));
     }
 
     public function delete($id = null)
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
         $this->request->allowMethod(['post', 'delete']);
-        $agency = $this->Agencies->get($id);
-        if ($this->Agencies->delete($agency)) {
-            $this->Flash->success(__('The agency has been deleted.'));
+        $client = $this->Clients->get($id);
+        if ($this->Clients->delete($client)) {
+            $this->Flash->success(__('The client has been deleted.'));
         } else {
-            $this->Flash->error(__('The agency could not be deleted. Please, try again.'));
+            $this->Flash->error(__('The client could not be deleted. Please, try again.'));
         }
 
         return $this->redirect(['action' => 'index']);

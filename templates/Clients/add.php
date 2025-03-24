@@ -1,7 +1,7 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\Agency $agency
+ * @var \App\Model\Entity\Client $client
  */
 $session = $this->getRequest()->getSession();
 $duplicates = $session->read('DuplicateFields');
@@ -38,7 +38,7 @@ $duplicates = $session->read('DuplicateFields');
                     <h4 class="card-title mb-0"><?= __('Add Client') ?></h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Form->create($agency, ['id' => 'agencyForm']) ?>
+                    <?= $this->Form->create($client, ['id' => 'agencyForm']) ?>
                     <fieldset>
                         <legend><?= __('Client Details') ?></legend>
                         <div class="row gx-2 gy-3">
