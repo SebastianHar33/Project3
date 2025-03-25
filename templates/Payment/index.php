@@ -1,6 +1,6 @@
 <div class="index payment">
     <div class="payment form content">
-        <?= $this->Form->create($paymentform) ?>
+        <?= $this->Form->create($paymentform,["style"=>"display: flex;align-items: center;margin-bottom: 20px;"]) ?>
         <fieldset>
             <?php
                 echo $this->Form->control('created',[
@@ -8,7 +8,7 @@
                 ]);
             ?>
         </fieldset>
-        <?= $this->Form->button(__('Submit')) ?>
+        <?= $this->Form->button(__('Search'),["class"=>"btn btn-primary","style"=>"margin-left: 20px;height: 32px;line-height: 18px;"]) ?>
         <?= $this->Form->end() ?>
     </div>
 </div>
@@ -70,12 +70,12 @@
         </div>
     </div>
 </div>
-
 <script>
 const paymentData = <?php echo json_encode($payment); ?>;
+console.log(paymentData)
 const paymentJson = {}
 for(let i = 0; i< paymentData.length; i++){
-    let key = paymentData[i].created;
+    let key = paymentData[i].dateStartTime;
     key = key.split("T")[0];
     if(paymentJson[key]){
         paymentJson[key] += paymentData[i].rate;
@@ -86,6 +86,7 @@ for(let i = 0; i< paymentData.length; i++){
 const sortedData = Object.fromEntries(
     Object.entries(paymentJson).sort(([a], [b]) => new Date(a) - new Date(b))
 );
+console.log(paymentJson);
 
 
 let xAxisData = Object.keys(sortedData)
@@ -93,7 +94,6 @@ xAxisData = xAxisData.map(item=>{
     return item.split("-")[2]
 })
 let yAxisData = Object.values(sortedData)
-
 
 
 // Set new default font family and font color to mimic Bootstrap's default styling

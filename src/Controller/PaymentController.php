@@ -19,20 +19,29 @@ class PaymentController extends AppController
     {
         $paymentform = $this->Payment->newEmptyEntity();
         $payment = array();
+        $queryData = array('status' => 'completed');
         if ($this->request->is('post')) {
             $date = $this->request->getData("created");
             if($date){
                 list($year, $month) = explode("-", $date);
+                $queryData = [
+                    'status' => 'completed',
+                    'YEAR(dateStartTime)' => $year,
+                    'MONTH(dateStartTime)' => $month,
+                ];
                 $payment = $this->fetchTable("Jobs")->find()->where([
-                    'YEAR(created)' => $year,
-                    'MONTH(created)' => $month
+                    'YEAR(dateStartTime)' => $year,
+                    'MONTH(dateStartTime)' => $month,
                 ])->all();
             }
         }
         $targetIncome = 2000; // Default, replace with DB fetch if needed
         $totalEarned = $this->fetchTable("Jobs")->find()
+
+
+
         ->select(['total' => 'SUM(rate * duration)'])
-        ->where(['status' => 'completed'])
+        ->where($queryData)
         ->first()
         ->total ?? 0;
       
