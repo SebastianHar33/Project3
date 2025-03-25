@@ -79,7 +79,7 @@
                                         <?= $this->Html->link(__('Edit'), ['action' => 'edit', $client->id], ['class' => 'btn btn-outline-secondary btn-sm px-3']) ?>
                                         <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $client->id], [
                                             'class'   => 'btn btn-outline-danger btn-sm px-3',
-                                            'confirm' => __('Are you sure you want to delete # {0}?', $client->name)
+                                            'confirm' => __('Are you sure you want to delete {0}?', $client->name)
                                         ]) ?>
                                     </div>
                                 </td>

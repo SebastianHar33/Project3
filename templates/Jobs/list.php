@@ -44,7 +44,7 @@
                                         <td><?= h($job->paymentStatus) ?></td>
                                         <td class="actions">
                                             <?= $this->Html->link(__('Edit'), ['action' => 'edit', $job->id], ['class' => 'btn btn-warning']) ?>
-                                            <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $job->id], ['confirm' => __('Are you sure you want to delete # {0}?', $job->id),  'class' => 'btn btn-danger btn']) ?>
+                                            <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $job->id], ['confirm' => __('Are you sure you want to delete {0}?', $job->dateStartTime),  'class' => 'btn btn-danger btn']) ?>
                                         </td>
                                     </tr>
                                 <?php endif; ?>

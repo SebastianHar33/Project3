@@ -146,10 +146,10 @@ class JobsController extends AppController
         $this->request->allowMethod(['post', 'delete']);
         $job = $this->Jobs->get($id);
         if ($this->Jobs->delete($job)) {
-            //include flash
+            $this->Flash->success(__('The job has been deleted.'));
 
         } else {
-            //include flash
+            $this->Flash->error(__('The job could not be deleted. Please try again.'));
 
         }
 

@@ -26,7 +26,7 @@
                         __('Delete'),
                         ['action' => 'delete', $client->id],
                         [
-                            'confirm' => __('Are you sure you want to delete # {0}?', $client->name),
+                            'confirm' => __('Are you sure you want to delete {0}?', $client->name),
                             'class' => 'btn btn-outline-danger w-100 mb-2'
                         ]
                     ) ?>

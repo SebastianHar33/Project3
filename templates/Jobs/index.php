@@ -247,6 +247,7 @@
                             'label' => 'Duration (hours)',
                             'class' => 'form-control',
                             'type' => 'number',
+                            'placeholder' => 'Enter Duration in Hours',
                             'min' => 1,
                             'max' => 12,
                             'required' => true,
@@ -260,6 +261,7 @@
                             'label' => 'Pay Rate ($)',
                             'class' => 'form-control',
                             'type' => 'number',
+                            'placeholder' => 'Enter Pay Rate',
                             'min' => 1,
                             'max' => 9999,
                             'step' => '0.01',
@@ -276,6 +278,7 @@
                         <?= $this->Form->control('location', [
                             'label' => 'Address',
                             'class' => 'form-control',
+                            'placeholder' => 'Enter Address',
                             'required' => true,
                             'templates' => [
                                 'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Required field: Enter Appropriate Address</div></div>'
@@ -283,7 +286,10 @@
                         ]) ?>
                     </div>
                     <div class="form-group">
-                        <?= $this->Form->control('notes', ['label' => 'Notes', 'class' => 'form-control']) ?>
+                        <?= $this->Form->control('notes', [
+                            'label' => 'Notes',
+                            'placeholder' => 'Enter any additional information',
+                            'class' => 'form-control']) ?>
                     </div>
                 </div>
             </div>

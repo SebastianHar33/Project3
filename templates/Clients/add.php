@@ -45,14 +45,15 @@ $duplicates = $session->read('DuplicateFields');
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('name', [
                                     'class' => 'form-control mb-2',
-                                    'label' => ['text' => __('Name'), 'class' => 'form-label']
+                                    'label' => ['text' => __('Name'), 'class' => 'form-label'],
+                                    'placeholder' => 'Name of Client/Agency'
                                 ]) ?>
                             </div>
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('email', [
                                     'class' => 'form-control mb-2',
                                     'label' => ['text' => __('Email'), 'class' => 'form-label'],
-                                    'placeholder' => 'example@gmail.com'
+                                    'placeholder' => 'example@example.com'
                                 ]) ?>
                             </div>
                             <div class="col-12 col-sm-6">

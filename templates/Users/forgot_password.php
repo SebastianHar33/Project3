@@ -26,7 +26,7 @@
                         <div class="form-group">
                             <?= $this->Form->control('username', [
                                 'class' => 'form-control form-control-user',
-                                'placeholder' => 'Enter Username...',
+                                'placeholder' => 'Enter your Name...',
                                 'label' => false,
                                 'required' => true
                             ]) ?>
