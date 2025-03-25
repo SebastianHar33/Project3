@@ -247,7 +247,7 @@
 <div class="modal fade" id="setDailyTargetModal" tabindex="-1" role="dialog" aria-labelledby="setDailyTargetLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content shadow border-0">
-            <div class="modal-header bg-info text-white">
+            <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="setDailyTargetLabel">Set Daily Target</h5>
                 <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
             </div>
@@ -257,7 +257,7 @@
                     <?= $this->Form->control('dailyTarget', ['label' => 'New Daily Target ($)', 'class' => 'form-control', 'type' => 'number', 'step' => '0.01', 'min' => 0]) ?>
                 </div>
                 <div class="text-end">
-                    <?= $this->Form->button('Save Target', ['class' => 'btn btn-info']) ?>
+                    <?= $this->Form->button('Save Target', ['class' => 'btn btn-primary']) ?>
                 </div>
                 <?= $this->Form->end() ?>
             </div>
