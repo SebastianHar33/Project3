@@ -20,6 +20,9 @@ class PaymentController extends AppController
 
     public function index()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
         $paymentform = $this->Payment->newEmptyEntity();
         $selectedDate = DateTime::now();
 
@@ -102,6 +105,9 @@ class PaymentController extends AppController
 
     public function setTarget()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
         $this->request->allowMethod(['post']);
         $data = $this->request->getData();
 
