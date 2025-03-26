@@ -122,9 +122,12 @@ class JobsController extends AppController
         if ($this->request->is(['patch', 'post', 'put'])) {
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
             if ($this->Jobs->save($job)) {
+                $this->Flash->success(__('The job has been updated.'));
 
                 return $this->redirect(['action' => 'list']);
             }
+            $this->Flash->error(__('The job could not be updated. Please try again.'));
+
         }
         $clients = $this->Jobs->Clients->find('list', limit: 200)->all();
         $this->set(compact('job', 'clients'));
@@ -165,9 +168,9 @@ class JobsController extends AppController
         $job = $this->Jobs->get($id);
         $job->status = 'Completed';
         if ($this->Jobs->save($job)) {
-            //include flash
+            $this->Flash->success(__('The job has been marked as completed.'));
         } else {
-            //include flash
+            $this->Flash->error(__('The job could not be marked as completed. Please try again.'));
         }
         return $this->redirect(['action' => 'index']);
     }
@@ -191,9 +194,9 @@ class JobsController extends AppController
         $job->paymentStatus = $newPaymentStatus;
 
         if ($this->Jobs->save($job)) {
-            //include flash
+            $this->Flash->success(__('Payment status updated successfully.'));
         } else {
-            //include flash
+            $this->Flash->error(__('Failed to update payment status. Please try again.'));
         }
 
         return $this->redirect(['action' => 'index']);

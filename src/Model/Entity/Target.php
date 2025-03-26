@@ -26,5 +26,6 @@ class Target extends Entity
     protected array $_accessible = [
         'target' => true,
         'month' => true,
+        'type' => true,
     ];
 }

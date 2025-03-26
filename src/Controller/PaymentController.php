@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 namespace App\Controller;
+use Cake\I18n\DateTime;
+
 
 /**
  * Payment Controller
@@ -15,42 +17,122 @@ class PaymentController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+
     public function index()
     {
         $paymentform = $this->Payment->newEmptyEntity();
-        $payment = array();
-        $queryData = array('status' => 'completed');
+        $payment = [];
+        $selectedDate = DateTime::now();
+
+        // Handle selected month
         if ($this->request->is('post')) {
-            $date = $this->request->getData("created");
-            if($date){
-                list($year, $month) = explode("-", $date);
-                $queryData = [
-                    'status' => 'completed',
-                    'YEAR(dateStartTime)' => $year,
-                    'MONTH(dateStartTime)' => $month,
-                ];
-                $payment = $this->fetchTable("Jobs")->find()->where([
-                    'YEAR(dateStartTime)' => $year,
-                    'MONTH(dateStartTime)' => $month,
-                ])->all();
+            $dateInput = $this->request->getData("created");
+            if ($dateInput) {
+                [$year, $month] = explode("-", $dateInput);
+                $selectedDate = DateTime::createFromFormat('Y-m', "$year-$month");
             }
         }
-        $targetIncome = 2000; // Default, replace with DB fetch if needed
-        $totalEarned = $this->fetchTable("Jobs")->find()
 
+        $year = $selectedDate->format('Y');
+        $month = $selectedDate->format('m');
 
+        // Get pending jobs (not completed) for selected month
+        $payment = $this->fetchTable("Jobs")->find()
+            ->where([
+                'status !=' => 'Completed',
+                'YEAR(dateStartTime)' => $year,
+                'MONTH(dateStartTime)' => $month
+            ])
+            ->all();
 
-        ->select(['total' => 'SUM(rate * duration)'])
-        ->where($queryData)
-        ->first()
-        ->total ?? 0;
-      
-        $progress = $targetIncome > 0 ? ($totalEarned / $targetIncome) * 100 : 0;
-        $progress = min($progress, 100); // Ensure it doesn't exceed 100%
-        //$payment = $this->fetchTable("Jobs")->find()->all();
-      
-        $this->set(compact('targetIncome','totalEarned','progress','payment', "paymentform"));
+        // Current month's target
+        $targetRecord = $this->fetchTable('Target')->find()
+            ->where([
+                'type' => 'monthly',
+                'month' => $selectedDate->format('Y-m-01')
+            ])
+            ->first();
+        $targetIncome = $targetRecord->target ?? 0;
+
+        // Calculate total estimated income
+        $totalEarned = array_reduce($payment->toList(), function ($sum, $job) {
+            return $sum + ($job->rate * $job->duration);
+        }, 0);
+
+        // Previous month comparison
+        $prevDate = (clone $selectedDate)->modify('-1 month');
+        $prevEarned = $this->fetchTable("Jobs")->find()
+            ->select(['total' => 'SUM(rate * duration)'])
+            ->where([
+                'status !=' => 'Completed',
+                'YEAR(dateStartTime)' => $prevDate->format('Y'),
+                'MONTH(dateStartTime)' => $prevDate->format('m')
+            ])
+            ->first()
+            ->total ?? 0;
+
+        $progress = $targetIncome > 0 ? min(100, ($totalEarned / $targetIncome) * 100) : 0;
+
+        // Clients for breakdown
+        $clients = $this->fetchTable('Clients')->find('list')->toArray();
+
+        $this->set(compact(
+            'targetIncome',
+            'totalEarned',
+            'progress',
+            'payment',
+            'prevEarned',
+            'paymentform',
+            'selectedDate',
+            'clients'
+        ));
+
     }
+
+    public function setTarget()
+    {
+        $this->request->allowMethod(['post']);
+        $data = $this->request->getData();
+
+        $month = $data['month'] ?? null;
+        $targetValue = $data['target'] ?? null;
+        $type = $data['type'] ?? 'monthly';
+
+        if (!$month || !is_numeric($targetValue) || $targetValue < 0) {
+            $this->Flash->error('Invalid target input.');
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $targetTable = $this->fetchTable('Target');
+
+        $existing = $targetTable->find()
+            ->where(['type' => $type, 'month' => $month])
+            ->first();
+
+        if ($existing) {
+            $target = $targetTable->patchEntity($existing, [
+                'target' => $targetValue,
+                'type' => $type, // just to be safe
+            ]);
+        } else {
+            $target = $targetTable->newEntity([
+                'month' => $month,
+                'target' => $targetValue,
+                'type' => $type
+            ]);
+        }
+
+        if ($targetTable->save($target)) {
+            $this->Flash->success("Target for " . (new \DateTime($month))->format('F Y') . " has been saved.");
+        } else {
+            $this->Flash->error('Failed to save target.');
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+
+
 
     /**
      * View method
