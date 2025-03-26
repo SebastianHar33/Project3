@@ -191,6 +191,7 @@ class UsersController extends AppController
             // 验证两次密码是否一致
             if ($data['password'] !== $data['confirm_password']) {
                 $this->Flash->error(__('Passwords do not match.'));
+                $this->set(compact('user'));
                 return;
             }
 
