@@ -83,17 +83,26 @@ class DashboardController extends AppController
 
 
         $completedCount = $jobsTable->find()
-            ->where(['status' => 'Completed'])
+            ->where(['status' => 'Completed',
+                'dateStartTime >=' => $startOfMonth,
+                'dateStartTime <=' => $endOfMonth
+            ])
             ->count();
 
         $latestPendingJobs = $jobsTable->find()
-            ->where(['status IS NULL OR status !=' => 'Completed'])
+            ->where(['status IS NULL OR status !=' => 'Completed',
+                'dateStartTime >=' => $startOfMonth,
+                'dateStartTime <=' => $endOfMonth
+            ])
             ->order(['created' => 'DESC'])
             ->limit(5)
             ->all();
 
         $latestCompletedJobs = $jobsTable->find()
-            ->where(['status' => 'Completed'])
+            ->where(['status' => 'Completed',
+                'dateStartTime >=' => $startOfMonth,
+                'dateStartTime <=' => $endOfMonth
+            ])
             ->order(['created' => 'DESC'])
             ->limit(5)
             ->all();
