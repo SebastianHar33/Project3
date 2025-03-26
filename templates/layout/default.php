@@ -6,6 +6,17 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
+    <?php
+    $logoImageTag = $this->ContentBlock->image('logo');
+    preg_match('/src="([^"]+)"/', $logoImageTag, $matches);
+    $faviconUrl = $matches[1] ?? null;
+    ?>
+    <?php if ($faviconUrl): ?>
+        <link rel="icon" type="image/png" href="<?= $faviconUrl ?>?v=<?= time() ?>">
+    <?php endif; ?>
+
+
+
     <title>EasyWorks</title>
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -31,7 +42,7 @@
 <body id="page-top">
 <div id="wrapper">
     <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/') ?>">
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/', ['fullBase' => true]) ?>">
             <div class="sidebar-brand-icon">
                 <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto; justify-content: center;']); ?>
             </div>
@@ -40,7 +51,7 @@
 
         <hr class="sidebar-divider my-0">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build('/') ?>">
+            <a class="nav-link" href="<?= $this->Url->build('/', ['fullBase' => true]) ?>">
                 <i class="fas fa-fw fa-tachometer-alt"></i>
                 <span>Dashboard</span></a>
         </li>
@@ -59,8 +70,8 @@
             <div id="collapseCustom" class="collapse" aria-labelledby="headingCustom" data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Jobs:</h6>
-                    <?= $this->Html->link("List",["controller"=>"Jobs","action"=>"index"],["class"=>"collapse-item"]) ?>
-                    <?= $this->Html->link("Completed",["controller"=>"Jobs","action"=>"list"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("List",["plugin" => false,"controller"=>"Jobs","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("Completed",["plugin" => false,"controller"=>"Jobs","action"=>"list"],["class"=>"collapse-item"]) ?>
                 </div>
             </div>
 
@@ -76,7 +87,7 @@
                  data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Payment:</h6>
-                    <?= $this->Html->link("List",["controller"=>"Payment","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("List",["plugin" => false,"controller"=>"Payment","action"=>"index"],["class"=>"collapse-item"]) ?>
                 </div>
             </div>
         </li>
@@ -89,8 +100,8 @@
             <div id="collapseProducts" class="collapse" aria-labelledby="headingProducts" data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Client:</h6>
-                    <?= $this->Html->link("List",["controller"=>"Clients","action"=>"index"],["class"=>"collapse-item"]) ?>
-                    <?= $this->Html->link("Add", ["controller" => "Clients", "action" => "add"], ["class" => "collapse-item"]) ?>
+                    <?= $this->Html->link("List",["plugin" => false,"controller"=>"Clients","action"=>"index"],["class"=>"collapse-item"]) ?>
+                    <?= $this->Html->link("Add", ["plugin" => false,"controller" => "Clients", "action" => "add"], ["class" => "collapse-item"]) ?>
                 </div>
             </div>
         </li>
@@ -169,7 +180,7 @@
                             </a>
                             <!-- Dropdown - User Information -->
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
-                                <a class="dropdown-item" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile'], ["class"=>"nav-link"]) ?>">
+                                <a class="dropdown-item" href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'profile'], ["class"=>"nav-link"]) ?>">
                                     <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Profile
                                 </a>
@@ -181,8 +192,8 @@
                             </div>
                         <?php else: ?>
                             <!-- If not logged in, show login/register links -->
-                            <a href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'login', 'class' => "nav-link"]) ?>">Login</a>
-                            <!--<a href="<?= $this->Url->build(['controller' => 'User', 'action' => 'register', 'class' => "nav-link"]) ?>">Register</a>-->
+                            <a href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'login', 'class' => "nav-link"]) ?>">Login</a>
+                            <!--<a href="<?= $this->Url->build(["plugin" => false,'controller' => 'User', 'action' => 'register', 'class' => "nav-link"]) ?>">Register</a>-->
                         <?php endif; ?>
                     </li>
                 </ul>
@@ -217,7 +228,7 @@
             <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                <a class="btn btn-primary" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'logout']) ?>">Logout</a>
+                <a class="btn btn-primary" href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'logout']) ?>">Logout</a>
             </div>
         </div>
     </div>
