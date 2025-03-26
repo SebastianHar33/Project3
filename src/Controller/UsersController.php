@@ -322,50 +322,57 @@ class UsersController extends AppController
      */
     public function profile()
     {
-        // 检查用户是否登录
         if (!$this->request->getSession()->check('Admin.User')) {
             $this->Flash->error(__('You must be logged in to view your profile.'));
             return $this->redirect(['action' => 'login']);
         }
 
-        // 获取当前登录用户的ID
         $userId = $this->request->getSession()->read('Admin.User.id');
-        $user = $this->Users->get($userId);
+
+        if (!$userId) {
+            $this->Flash->error(__('User ID is missing from session.'));
+            return $this->redirect(['action' => 'login']);
+        }
+
+        try {
+            $user = $this->Users->get($userId);
+        } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
+            $this->Flash->error(__('User not found.'));
+            return $this->redirect(['action' => 'login']);
+        }
 
         if ($this->request->is(['post', 'put'])) {
-            // 不允许修改邮箱，因为它是登录凭证
             $data = $this->request->getData();
 
-            // 如果提供了新密码，则更新密码
+            $passwordsMatch = true;
+
             if (!empty($data['password'])) {
                 if ($data['password'] !== $data['confirm_password']) {
                     $this->Flash->error(__('Passwords do not match.'));
-                    return;
+                    $passwordsMatch = false;
+                } else {
+                    $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
                 }
-
-                // 哈希新密码
-                $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
             } else {
-                // 如果没有提供新密码，保留原密码
                 unset($data['password']);
             }
 
-            // 移除确认密码字段
             unset($data['confirm_password']);
 
             $user = $this->Users->patchEntity($user, $data);
 
-            if ($this->Users->save($user)) {
-                // 更新会话中的用户信息
+            if ($passwordsMatch && $this->Users->save($user)) {
                 $this->request->getSession()->write('Admin.User.name', $user->name);
 
                 $this->Flash->success(__('Your profile has been updated.'));
                 return $this->redirect(['action' => 'profile']);
-            } else {
+            } elseif ($passwordsMatch) {
                 $this->Flash->error(__('Unable to update your profile. Please try again.'));
             }
         }
 
         $this->set(compact('user'));
     }
+
+
 }
