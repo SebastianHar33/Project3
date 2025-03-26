@@ -152,32 +152,32 @@ class PaymentController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function view($id = null)
-    {
-        $payment = $this->Payment->get($id, contain: ['Users']);
-        $this->set(compact('payment'));
-    }
+//    public function view($id = null)
+//    {
+//        $payment = $this->Payment->get($id, contain: ['Users']);
+//        $this->set(compact('payment'));
+//    }
 
     /**
      * Add method
      *
      * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
      */
-    public function add()
-    {
-        $payment = $this->Payment->newEmptyEntity();
-        if ($this->request->is('post')) {
-            $payment = $this->Payment->patchEntity($payment, $this->request->getData());
-            if ($this->Payment->save($payment)) {
-                $this->Flash->success(__('The payment has been saved.'));
-
-                return $this->redirect(['action' => 'index']);
-            }
-            $this->Flash->error(__('The payment could not be saved. Please, try again.'));
-        }
-        $users = $this->Payment->Users->find('list', limit: 200)->all();
-        $this->set(compact('payment', 'users'));
-    }
+//    public function add()
+//    {
+//        $payment = $this->Payment->newEmptyEntity();
+//        if ($this->request->is('post')) {
+//            $payment = $this->Payment->patchEntity($payment, $this->request->getData());
+//            if ($this->Payment->save($payment)) {
+//                $this->Flash->success(__('The payment has been saved.'));
+//
+//                return $this->redirect(['action' => 'index']);
+//            }
+//            $this->Flash->error(__('The payment could not be saved. Please, try again.'));
+//        }
+//        $users = $this->Payment->Users->find('list', limit: 200)->all();
+//        $this->set(compact('payment', 'users'));
+//    }
 
     /**
      * Edit method
@@ -186,21 +186,21 @@ class PaymentController extends AppController
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit($id = null)
-    {
-        $payment = $this->Payment->get($id, contain: []);
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $payment = $this->Payment->patchEntity($payment, $this->request->getData());
-            if ($this->Payment->save($payment)) {
-                $this->Flash->success(__('The payment has been saved.'));
-
-                return $this->redirect(['action' => 'index']);
-            }
-            $this->Flash->error(__('The payment could not be saved. Please, try again.'));
-        }
-        $users = $this->Payment->Users->find('list', limit: 200)->all();
-        $this->set(compact('payment', 'users'));
-    }
+//    public function edit($id = null)
+//    {
+//        $payment = $this->Payment->get($id, contain: []);
+//        if ($this->request->is(['patch', 'post', 'put'])) {
+//            $payment = $this->Payment->patchEntity($payment, $this->request->getData());
+//            if ($this->Payment->save($payment)) {
+//                $this->Flash->success(__('The payment has been saved.'));
+//
+//                return $this->redirect(['action' => 'index']);
+//            }
+//            $this->Flash->error(__('The payment could not be saved. Please, try again.'));
+//        }
+//        $users = $this->Payment->Users->find('list', limit: 200)->all();
+//        $this->set(compact('payment', 'users'));
+//    }
 
     /**
      * Delete method
@@ -209,16 +209,16 @@ class PaymentController extends AppController
      * @return \Cake\Http\Response|null Redirects to index.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function delete($id = null)
-    {
-        $this->request->allowMethod(['post', 'delete']);
-        $payment = $this->Payment->get($id);
-        if ($this->Payment->delete($payment)) {
-            $this->Flash->success(__('The payment has been deleted.'));
-        } else {
-            $this->Flash->error(__('The payment could not be deleted. Please, try again.'));
-        }
-
-        return $this->redirect(['action' => 'index']);
-    }
+//    public function delete($id = null)
+//    {
+//        $this->request->allowMethod(['post', 'delete']);
+//        $payment = $this->Payment->get($id);
+//        if ($this->Payment->delete($payment)) {
+//            $this->Flash->success(__('The payment has been deleted.'));
+//        } else {
+//            $this->Flash->error(__('The payment could not be deleted. Please, try again.'));
+//        }
+//
+//        return $this->redirect(['action' => 'index']);
+//    }
 }

@@ -88,22 +88,22 @@ class JobsController extends AppController
      *
      * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
      */
-    public function add()
-    {
-        if (!$this->request->getSession()->read('Admin.User')) {
-            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
-        }
-
-        $job = $this->Jobs->newEmptyEntity();
-        if ($this->request->is('post')) {
-            $job = $this->Jobs->patchEntity($job, $this->request->getData());
-            if ($this->Jobs->save($job)) {
-                return $this->redirect(['action' => 'index']);
-            }
-        }
-        $clients = $this->Jobs->Clients->find('list', limit: 200)->all();
-        $this->set(compact('job', 'clients'));
-    }
+//    public function add()
+//    {
+//        if (!$this->request->getSession()->read('Admin.User')) {
+//            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+//        }
+//
+//        $job = $this->Jobs->newEmptyEntity();
+//        if ($this->request->is('post')) {
+//            $job = $this->Jobs->patchEntity($job, $this->request->getData());
+//            if ($this->Jobs->save($job)) {
+//                return $this->redirect(['action' => 'index']);
+//            }
+//        }
+//        $clients = $this->Jobs->Clients->find('list', limit: 200)->all();
+//        $this->set(compact('job', 'clients'));
+//    }
 
     /**
      * Edit method
