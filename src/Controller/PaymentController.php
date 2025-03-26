@@ -21,7 +21,6 @@ class PaymentController extends AppController
     public function index()
     {
         $paymentform = $this->Payment->newEmptyEntity();
-        $payment = [];
         $selectedDate = DateTime::now();
 
         // Handle selected month
@@ -36,8 +35,17 @@ class PaymentController extends AppController
         $year = $selectedDate->format('Y');
         $month = $selectedDate->format('m');
 
-        // Get pending jobs (not completed) for selected month
-        $payment = $this->fetchTable("Jobs")->find()
+        $jobsTable = $this->fetchTable("Jobs");
+
+        $completedJobs = $jobsTable->find()
+            ->where([
+                'status' => 'Completed',
+                'YEAR(dateStartTime)' => $year,
+                'MONTH(dateStartTime)' => $month
+            ])
+            ->all();
+
+        $pendingJobs = $jobsTable->find()
             ->where([
                 'status !=' => 'Completed',
                 'YEAR(dateStartTime)' => $year,
@@ -45,23 +53,25 @@ class PaymentController extends AppController
             ])
             ->all();
 
-        // Current month's target
+        // Display pending by default
+        $payment = $pendingJobs;
+
         $targetRecord = $this->fetchTable('Target')->find()
             ->where([
                 'type' => 'monthly',
                 'month' => $selectedDate->format('Y-m-01')
             ])
             ->first();
+
         $targetIncome = $targetRecord->target ?? 0;
 
-        // Calculate total estimated income
         $totalEarned = array_reduce($payment->toList(), function ($sum, $job) {
             return $sum + ($job->rate * $job->duration);
         }, 0);
 
-        // Previous month comparison
         $prevDate = (clone $selectedDate)->modify('-1 month');
-        $prevEarned = $this->fetchTable("Jobs")->find()
+
+        $prevEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
             ->where([
                 'status !=' => 'Completed',
@@ -73,7 +83,6 @@ class PaymentController extends AppController
 
         $progress = $targetIncome > 0 ? min(100, ($totalEarned / $targetIncome) * 100) : 0;
 
-        // Clients for breakdown
         $clients = $this->fetchTable('Clients')->find('list')->toArray();
 
         $this->set(compact(
@@ -84,10 +93,12 @@ class PaymentController extends AppController
             'prevEarned',
             'paymentform',
             'selectedDate',
-            'clients'
+            'clients',
+            'completedJobs',
+            'pendingJobs'
         ));
-
     }
+
 
     public function setTarget()
     {

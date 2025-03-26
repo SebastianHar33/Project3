@@ -41,6 +41,18 @@
             </div>
         </div>
     </div>
+    <div class="d-flex justify-content-end align-items-center mb-2">
+        <label class="mr-2 mb-0 font-weight-bold">Show:</label>
+        <div class="custom-control custom-switch mr-3">
+            <input type="checkbox" class="custom-control-input" id="toggleCompleted" checked>
+            <label class="custom-control-label" for="toggleCompleted">Completed</label>
+        </div>
+        <div class="custom-control custom-switch">
+            <input type="checkbox" class="custom-control-input" id="togglePending" checked>
+            <label class="custom-control-label" for="togglePending">Pending</label>
+        </div>
+    </div>
+
 
     <!-- Chart Section -->
     <div class="card shadow mb-4">
@@ -77,7 +89,7 @@
             </ul>
         </div>
 
-        <div class="col-lg-4">
+        <!--<div class="col-lg-4">
             <div class="alert alert-<?= $totalEarned >= $prevEarned ? 'success' : 'warning' ?> shadow-sm mt-4">
                 <h6 class="mb-1">📅 Last Month’s Earnings</h6>
                 <p class="mb-0">
@@ -87,7 +99,7 @@
                         : '📉 You earned less than last month.' ?>
                 </p>
             </div>
-        </div>
+        </div>-->
     </div>
 </div>
 
@@ -150,80 +162,78 @@
             $('#targetReachedModal').modal('show');
         }
 
-        const paymentData = <?= json_encode($payment) ?>;
-        const dailyTotals = {};
+        const completedData = <?= json_encode($completedJobs) ?>;
+        const pendingData = <?= json_encode($pendingJobs) ?>;
 
-        for (let job of paymentData) {
-            const date = new Date(job.dateStartTime);
-            const day = date.getDate();
-            const earnings = job.rate * job.duration;
-            dailyTotals[day] = (dailyTotals[day] || 0) + earnings;
+        function summarizeJobs(jobs) {
+            const summary = {};
+            for (let job of jobs) {
+                const date = new Date(job.dateStartTime);
+                const day = date.getDate();
+                const earnings = job.rate * job.duration;
+                summary[day] = (summary[day] || 0) + earnings;
+            }
+            return summary;
         }
 
-        const sortedDays = Object.keys(dailyTotals).sort((a, b) => a - b);
-        const xAxisData = sortedDays.map(day => `Day ${day}`);
-        const yAxisData = sortedDays.map(day => dailyTotals[day]);
+        const completedTotals = summarizeJobs(completedData);
+        const pendingTotals = summarizeJobs(pendingData);
+
+        const allDays = [...new Set([...Object.keys(pendingTotals), ...Object.keys(completedTotals)].map(Number))].sort((a, b) => a - b);
+        const xAxisData = allDays.map(day => `Day ${day}`);
+        const completedY = allDays.map(day => completedTotals[day] || 0);
+        const pendingY = allDays.map(day => pendingTotals[day] || 0);
 
         const ctx = document.getElementById("myBarChart");
         const myBarChart = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: xAxisData,
-                datasets: [{
-                    label: "Daily Earnings ($)",
-                    backgroundColor: "#4e73df",
-                    hoverBackgroundColor: "#2e59d9",
-                    borderColor: "#4e73df",
-                    data: yAxisData,
-                }],
+                datasets: [
+                    {
+                        label: "Pending Earnings",
+                        backgroundColor: "#f6c23e",
+                        data: pendingY
+                    },
+                    {
+                        label: "Completed Earnings",
+                        backgroundColor: "#1cc88a",
+                        data: completedY
+                    }
+                ]
             },
             options: {
                 maintainAspectRatio: false,
-                layout: { padding: { left: 10, right: 25, top: 25, bottom: 0 }},
                 scales: {
-                    xAxes: [{
-                        gridLines: { display: false },
-                        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 15 },
-                        maxBarThickness: 20
-                    }],
+                    xAxes: [{ stacked: true }],
                     yAxes: [{
+                        stacked: true,
                         ticks: {
                             beginAtZero: true,
-                            callback: function(value) {
-                                return '$' + number_format(value);
-                            }
-                        },
-                        gridLines: {
-                            color: "rgb(234, 236, 244)",
-                            drawBorder: false,
-                            borderDash: [2],
-                            zeroLineBorderDash: [2]
+                            callback: value => '$' + value.toLocaleString()
                         }
                     }]
                 },
                 tooltips: {
-                    backgroundColor: "rgb(255,255,255)",
-                    bodyFontColor: "#858796",
-                    borderColor: '#dddfeb',
-                    borderWidth: 1,
-                    xPadding: 15,
-                    yPadding: 15,
-                    displayColors: false,
+                    mode: 'index',
+                    intersect: false,
                     callbacks: {
-                        label: function(tooltipItem) {
-                            return 'Total: $' + number_format(tooltipItem.yLabel);
+                        label: (tooltipItem, data) => {
+                            return `${data.datasets[tooltipItem.datasetIndex].label}: $${tooltipItem.yLabel.toFixed(2)}`;
                         }
                     }
-                },
-                legend: { display: false }
+                }
             }
         });
 
-        function number_format(number, decimals = 2, dec_point = '.', thousands_sep = ',') {
-            const n = Number(number).toFixed(decimals);
-            const parts = n.split('.');
-            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousands_sep);
-            return parts.join(dec_point);
-        }
+        document.getElementById('toggleCompleted').addEventListener('change', function () {
+            myBarChart.getDatasetMeta(1).hidden = !this.checked;
+            myBarChart.update();
+        });
+
+        document.getElementById('togglePending').addEventListener('change', function () {
+            myBarChart.getDatasetMeta(0).hidden = !this.checked;
+            myBarChart.update();
+        });
     });
 </script>
