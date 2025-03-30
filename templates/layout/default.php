@@ -24,6 +24,11 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.7/css/dataTables.dataTables.min.css">
     <script src="https://cdn.datatables.net/2.1.7/js/dataTables.min.js"></script>
 
@@ -42,95 +47,75 @@
 <body id="page-top">
 <div id="wrapper">
     <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/', ['fullBase' => true]) ?>">
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/') ?>">
             <div class="sidebar-brand-icon">
-                <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto; justify-content: center;']); ?>
+                <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']); ?>
             </div>
             <div class="sidebar-brand-text mx-3"><?= $this->ContentBlock->text('website-title'); ?></div>
         </a>
 
         <hr class="sidebar-divider my-0">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build('/', ['fullBase' => true]) ?>">
+            <a class="nav-link" href="<?= $this->Url->build('/') ?>">
                 <i class="fas fa-fw fa-tachometer-alt"></i>
-                <span>Dashboard</span></a>
+                <span>Dashboard</span>
+            </a>
         </li>
 
         <hr class="sidebar-divider">
-        <div class="sidebar-heading">
-            Manage
-        </div>
-
         <li class="nav-item">
-            <a class="nav-link collapsed" href="" data-toggle="collapse" data-target="#collapseCustom"
-               aria-expanded="true" aria-controls="collapseCustom">
-                <i class="fa-solid fa-pen-to-square"></i>
-                <span>Jobs</span>
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'index']) ?>">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>Upcoming Jobs</span>
             </a>
-            <div id="collapseCustom" class="collapse" aria-labelledby="headingCustom" data-parent="#accordionSidebar">
-                <div class="bg-white py-2 collapse-inner rounded">
-                    <h6 class="collapse-header">Jobs:</h6>
-                    <?= $this->Html->link("List",["plugin" => false,"controller"=>"Jobs","action"=>"index"],["class"=>"collapse-item"]) ?>
-                    <?= $this->Html->link("Completed",["plugin" => false,"controller"=>"Jobs","action"=>"list"],["class"=>"collapse-item"]) ?>
-                </div>
-            </div>
-
-        </li>
-
-        <li class="nav-item">
-            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseInquiry"
-               aria-expanded="true" aria-controls="collapseInquiry">
-                <i class="fa-solid fa-question"></i>
-                <span>Payment</span>
-            </a>
-            <div id="collapseInquiry" class="collapse" aria-labelledby="headingInquiry"
-                 data-parent="#accordionSidebar">
-                <div class="bg-white py-2 collapse-inner rounded">
-                    <h6 class="collapse-header">Payment:</h6>
-                    <?= $this->Html->link("List",["plugin" => false,"controller"=>"Payment","action"=>"index"],["class"=>"collapse-item"]) ?>
-                </div>
-            </div>
         </li>
         <li class="nav-item">
-            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseProducts"
-               aria-expanded="true" aria-controls="collapseProducts">
-                <i class="fas fa-fw fa-folder"></i>
-                <span>Client</span>
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list']) ?>">
+                <i class="fa-solid fa-check-circle"></i>
+                <span>Completed Jobs</span>
             </a>
-            <div id="collapseProducts" class="collapse" aria-labelledby="headingProducts" data-parent="#accordionSidebar">
-                <div class="bg-white py-2 collapse-inner rounded">
-                    <h6 class="collapse-header">Client:</h6>
-                    <?= $this->Html->link("List",["plugin" => false,"controller"=>"Clients","action"=>"index"],["class"=>"collapse-item"]) ?>
-                    <?= $this->Html->link("Add", ["plugin" => false,"controller" => "Clients", "action" => "add"], ["class" => "collapse-item"]) ?>
-                </div>
-            </div>
         </li>
-<!--        <hr class="sidebar-divider">
-        <div class="sidebar-heading">
-            User Management
-        </div>
-
+        <hr class="sidebar-divider">
         <li class="nav-item">
-            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseUsers"
-               aria-expanded="true" aria-controls="collapseUsers">
-                <i class="fa-solid fa-user"></i>
-                <span>Users</span>
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Payment', 'action' => 'index']) ?>">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <span>Payments</span>
             </a>
-            <div id="collapseUsers" class="collapse" aria-labelledby="headingUsers" data-parent="#accordionSidebar">
-                <div class="bg-white py-2 collapse-inner rounded">
-                    <h6 class="collapse-header">Users:</h6>
-                    <?php /*= $this->Html->link("List",["controller"=>"Users","action"=>"index"],["class"=>"collapse-item"]) */?>
-                </div>
-            </div>
-        </li>-->
+        </li>
+        <hr class="sidebar-divider">
+        <li class="nav-item">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index']) ?>">
+                <i class="fa-solid fa-users"></i>
+                <span>Clients</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'add']) ?>">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Add Client</span>
+            </a>
+        </li>
+        <hr class="sidebar-divider">
+        <?php if ($this->request->getSession()->read('Admin.User')): ?>
+            <li class="nav-item">
+                <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile']) ?>">
+                    <i class="fas fa-user-circle"></i>
+                    <span>My Profile</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="modal" data-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        <?php endif; ?>
 
         <hr class="sidebar-divider d-none d-md-block">
 
         <div class="text-center d-none d-md-inline">
             <button class="rounded-circle border-0" id="sidebarToggle"></button>
         </div>
-
-
     </ul>
 
     <div id="content-wrapper" class="d-flex flex-column">
@@ -234,7 +219,49 @@
     </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<div class="modal fade" id="globalConfirmModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header bg-white">
+                <h5 class="modal-title ">
+                    <i class="text-success"></i> Please Confirm
+                </h5>
+                <button type="button" class="close text-muted" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-dark">
+                <p id="globalConfirmMessage">Are you sure?</p>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button id="globalConfirmYes" class="btn btn-success">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="globalDeleteModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header bg-white">
+                <h5 class="modal-title ">
+                    <i class="fas fa-exclamation-triangle mr-2 text-danger"></i> Please Confirm
+                </h5>
+                <button type="button" class="close text-muted" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-dark">
+                <p id="globalDeleteMessage">Are you sure?</p>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button id="globalDeleteYes" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -263,6 +290,55 @@
         $('body').toggleClass('sidebar-toggled');
         $('.sidebar').toggleClass('toggled');
     });
+
+    let confirmElement = null;
+
+    // ✅ Show Global Confirm Modal (for success actions like "Mark as Complete")
+    $(document).on('click', 'button.confirm-action[data-confirm]', function (e) {
+        e.preventDefault();
+
+        confirmElement = $(this);
+        const message = confirmElement.data('confirm') || 'Are you sure?';
+        $('#globalConfirmMessage').text(message);
+        $('#globalConfirmModal').modal('show');
+    });
+
+    // ✅ Confirm Global Success
+    $('#globalConfirmYes').on('click', function () {
+        $('#globalConfirmModal').modal('hide');
+
+        if (confirmElement) {
+            confirmElement.closest('form').submit();
+        }
+
+        confirmElement = null;
+    });
+
+    // 🛑 Show Global Delete Modal
+    $(document).on('click', 'button.delete-job[data-confirm]', function (e) {
+        e.preventDefault();
+
+        confirmElement = $(this);
+        const message = confirmElement.data('confirm') || 'Are you sure you want to delete this job?';
+        $('#globalDeleteMessage').text(message);
+        $('#globalDeleteModal').modal('show');
+    });
+
+    // 🛑 Confirm Global Delete
+    $('#globalDeleteYes').on('click', function () {
+        $('#globalDeleteModal').modal('hide');
+
+        if (confirmElement) {
+            confirmElement.closest('form').submit();
+        }
+
+        confirmElement = null;
+    });
+
+
+
+
+
 </script>
 </body>
 </html>

@@ -5,110 +5,349 @@
  * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
-<body class="d-flex flex-column h-100">
-<main class="flex-shrink-0">
-    <section class="py-5">
 
-        <div class="jobs index content container-fluid">
-            <div class="container px-5 my-5">
-            </div>
-            <div class="card shadow mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">List of Completed Jobs</h6>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                            <thead>
-                            <tr>
-                                <th><?= $this->Paginator->sort('title', 'Job Mode') ?></th>
-                                <th><?= $this->Paginator->sort('agency_id', 'Client') ?></th>
-                                <th><?= $this->Paginator->sort('rate', 'Pay') ?></th>
-                                <th><?= $this->Paginator->sort('duration', 'Duration (hrs)') ?></th>
-                                <th><?= $this->Paginator->sort('dateStartTime', 'Start Time') ?></th>
-                                <th><?= $this->Paginator->sort('status', 'Status') ?></th>
-                                <th><?= $this->Paginator->sort('paymentStatus', 'Payment Status') ?></th>
-                                <th class="actions"><?= __('Actions') ?></th>
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 text-gray-800">
+            <i class="fas fa-check-circle text-success mr-2"></i> Completed Jobs
+        </h1>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+            <h6 class="m-0 font-weight-bold text-dark">
+                <i class="fas fa-clipboard-list mr-2 text-muted"></i> Completed Jobs
+            </h6>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="dataTable">
+                    <thead class="thead-light">
+                    <tr>
+                        <th><?= $this->Paginator->sort('title', 'Job Mode') ?></th>
+                        <th><?= $this->Paginator->sort('agency_id', 'Client') ?></th>
+                        <th><?= $this->Paginator->sort('rate', '($) Pay per hour') ?></th>
+                        <th><?= $this->Paginator->sort('duration', 'Duration (hrs)') ?></th>
+                        <th><?= $this->Paginator->sort('dateStartTime', 'Start Time') ?></th>
+                        <th><?= $this->Paginator->sort('status', 'Status') ?></th>
+                        <th><?= $this->Paginator->sort('paymentStatus', 'Payment') ?></th>
+                        <th class="text-center"><?= __('Actions') ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($jobs as $job): ?>
+                        <?php if ($job->status === 'Completed'): ?>
+                            <?php
+                            $isUpdated = false;
+                            if (!empty($job->modified)) {
+                                try {
+                                    $now = new \DateTime();
+                                    $modified = $job->modified;
+                                    $interval = $modified->diff($now);
+                                    $isUpdated = $interval->i < 5 && $interval->h === 0 && $interval->days === 0;
+                                } catch (\Exception $e) {
+                                    $isUpdated = false;
+                                }
+                            }
+                            ?>
+                            <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">
+                                <td><?= h($job->title) ?></td>
+                                <td><?= h($clients[$job->agency_id]) ?></td>
+                                <td>$<?= h($job->rate) ?></td>
+                                <td><?= h($job->duration) ?></td>
+                                <td><?= h($job->dateStartTime->format('d/m/y, g:i a')) ?></td>
+                                <td><span class="badge badge-pill badge-success"><?= h($job->status) ?></span></td>
+                                <td><span class="badge badge-pill badge-info"><?= h($job->paymentStatus) ?></span></td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-secondary mr-1"
+                                            data-toggle="modal"
+                                            data-target="#jobDetailsModal"
+                                            data-id="<?= $job->id ?>"
+                                            data-title="<?= h($job->title) ?>"
+                                            data-agency="<?= h($clients[$job->agency_id]) ?>"
+                                            data-agencyid="<?= $job->agency_id ?>"
+                                            data-duration="<?= h($job->duration) ?>"
+                                            data-address="<?= h($job->location) ?>"
+                                            data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
+                                            data-notes="<?= h($job->notes) ?>"
+                                            data-type="<?= h($job->type) ?>"
+                                            data-rate="<?= h($job->rate) ?>"
+                                            data-paymentstatus="<?= h($job->paymentStatus ?? '') ?>"
+                                            title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+
+                                    <?= $this->Form->create(null, [
+                                        'url' => ['action' => 'delete', $job->id],
+                                        'method' => 'post',
+                                        'style' => 'display:inline-block;',
+                                        'id' => 'delete-form-' . $job->id
+                                    ]) ?>
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger ml-1 delete-job"
+                                            data-toggle="tooltip"
+                                            title="Delete Job"
+                                            data-confirm="Deleting a job for <?= h($clients[$job->agency_id]) ?> is permanent. Are you sure?">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                    <?= $this->Form->end() ?>
+                                </td>
                             </tr>
-                            </thead>
-                            <tbody>
-                            <?php foreach ($jobs as $job): ?>
-                                <?php if ($job->status === 'Completed'): ?>
-                                    <tr>
-                                        <td><?= h($job->title) ?></td>
-                                        <td><?= h($clients[$job->agency_id]) ?></td>
-                                        <td>$<?= h($job->rate) ?></td>
-                                        <td><?= h($job->duration) ?></td>
-                                        <td><?= h($job->dateStartTime) ?></td>
-                                        <td><span class="badge badge-success"><?= h($job->status) ?></span></td>
-                                        <td><?= h($job->paymentStatus) ?></td>
-                                        <td class="actions">
-                                            <?= $this->Html->link(__('Edit'), ['action' => 'edit', $job->id], ['class' => 'btn btn-warning']) ?>
-                                            <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $job->id], ['confirm' => __('Are you sure you want to delete {0}?', $job->dateStartTime),  'class' => 'btn btn-danger btn']) ?>
-                                        </td>
-                                    </tr>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                        <nav>
-                            <ul class="pagination justify-content-center">
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
 
-                                <?= $this->Paginator->prev(
-                                    '<span aria-hidden="true">&laquo;</span><span class="sr-only">Previous</span>',
-                                    [
-                                        'escape' => false,
-                                        'class' => 'page-link',
-                                        'tag' => 'a',
-                                        'templates' => [
-                                            'prevActive' => '<li class="page-item"><a class="page-link" rel="prev" href="{{url}}">{{text}}</a></li>',
-                                            'prevDisabled' => '<li class="page-item disabled"><span class="page-link">{{text}}</span></li>',
-                                        ]
-                                    ]
-                                ) ?>
-
-                                <?= $this->Paginator->numbers([
-                                    'modulus' => 5,
-                                    'first' => 1,
-                                    'last' => 1,
-                                    'tag' => 'li',
-                                    'class' => 'page-link',
-                                    'currentClass' => 'active',
-                                    'templates' => [
-                                        'number' => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
-                                        'current' => '<li class="page-item active"><a class="page-link" href="{{url}}">{{text}}</a></li>',
-                                        'ellipsis' => '<li class="page-item disabled"><span class="page-link">...</span></li>',
-                                    ]
-                                ]) ?>
-
-                                <?= $this->Paginator->next(
-                                    '<span aria-hidden="true">&raquo;</span><span class="sr-only">Next</span>',
-                                    [
-                                        'escape' => false,
-                                        'class' => 'page-link',
-                                        'tag' => 'a',
-                                        'templates' => [
-                                            'nextActive' => '<li class="page-item"><a class="page-link" rel="next" href="{{url}}">{{text}}</a></li>',
-                                            'nextDisabled' => '<li class="page-item disabled"><span class="page-link">{{text}}</span></li>',
-                                        ]
-                                    ]
-                                ) ?>
-
-                            </ul>
-                        </nav>
-
-                        <p class="text-center">
-                            <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} record(s) out of {{count}} total')) ?>
-                        </p>
-
-
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div>
+                        <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} job(s) out of {{count}} total')) ?>
                     </div>
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <?= $this->Paginator->prev('«', ['class' => 'page-link'], null, ['class' => 'page-item disabled']) ?>
+                            <?= $this->Paginator->numbers(['modulus' => 5, 'class' => 'page-link']) ?>
+                            <?= $this->Paginator->next('»', ['class' => 'page-link'], null, ['class' => 'page-item disabled']) ?>
+                        </ul>
+                    </nav>
                 </div>
             </div>
         </div>
-    </section>
-</main>
-</body>
+    </div>
+</div>
+<div class="modal fade" id="jobDetailsModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow rounded-lg">
+            <div class="modal-header bg-white border-bottom-0 d-flex justify-content-between align-items-center">
+                <h5 class="modal-title font-weight-bold d-flex align-items-center" id="jobDetailsLabel">
+                    <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
+                </h5>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-light" id="toggleEditBtn"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+
+            <?= $this->Form->create(null, ['url' => ['action' => 'edit'], 'id' => 'quickEditForm']) ?>
+            <?= $this->Form->control('id', ['type' => 'hidden', 'id' => 'editJobIdQuick']) ?>
+
+            <div class="modal-body py-4 px-5">
+
+                <h6 class="text-primary font-weight-bold mb-3">Basic Information</h6>
+                <div class="row">
+
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Job Mode</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobTitle"></p>
+                            <select class="form-control d-none editable-input" id="editTitleQuick" name="title">
+                                <option value="Phone">Phone</option>
+                                <option value="On Site">On Site</option>
+                                <option value="Video">Video</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Client</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobAgency"></p>
+                            <select class="form-control d-none editable-input" id="editClientQuick" name="agency_id">
+                                <?php foreach ($clients as $id => $name): ?>
+                                    <option value="<?= h($id) ?>"><?= h($name) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Type</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0 " id="jobType"></p>
+                            <select class="form-control d-none editable-input" id="editTypeQuick" name="type">
+                                <option value="Client">Client</option>
+                                <option value="Private">Private</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+
+                <hr>
+                <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
+                <div class="row">
+
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Start Time</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobStartTime"></p>
+                            <input type="datetime-local" class="form-control d-none editable-input" id="editStartTimeQuick" name="dateStartTime" />
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Duration</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobDuration"></p>
+                            <input type="number" class="form-control d-none editable-input" id="editDurationQuick" name="duration" min="1" max="12" />
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Pay Rate</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobRate"></p>
+                            <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
+                        </div>
+                    </div>
 
 
 
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Payment Status</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobPaymentStatus">Not set</p>
+                            <select class="form-control d-none editable-input" id="editPaymentStatusQuick" name="paymentStatus">
+                                <option value="Received">Received</option>
+                                <option value="Invoiced">Invoiced</option>
+                                <option value="Billable">Billable</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                </div>
+
+
+                <hr>
+                <h6 class="text-primary font-weight-bold mb-3">Location & Notes</h6>
+                <div class="form-group mb-4">
+                    <label class="text-muted small">Address</label>
+                    <div class="position-relative">
+                        <p class="form-display h6 mb-0" id="jobAddress"></p>
+                        <input type="text" class="form-control d-none editable-input" id="editLocationQuick" name="location" />
+                    </div>
+                </div>
+
+                <div class="form-group mb-0">
+                    <label class="text-muted small d-block mb-2">Notes</label>
+                    <div class="position-relative">
+                        <div class="p-3 bg-light rounded border-left border-primary form-display" id="jobNotes" style="white-space: pre-wrap;"></div>
+                        <textarea class="form-control d-none editable-input" id="editNotesQuick" name="notes" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-white border-top-0">
+                <button type="submit" class="btn btn-success d-none" id="saveQuickEditBtn">
+                    <i class="fas fa-save mr-1"></i> Save Changes
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+                    <i class="fas fa-times mr-1"></i> Close
+                </button>
+            </div>
+
+            <?= $this->Form->end() ?>
+        </div>
+    </div>
+</div>
+
+<style>
+    .recently-updated-row {
+        position: relative;
+        z-index: 1;
+        animation: pulseUpdate 2s ease-in-out infinite;
+        box-shadow: 0 0 6px rgba(255, 193, 7, 0.25);
+    }
+
+    @keyframes pulseUpdate {
+        0% { box-shadow: 0 0 10px 2px rgba(255, 193, 7, 0.2); }
+        50% { box-shadow: 0 0 14px 4px rgba(255, 193, 7, 0.4); }
+        100% { box-shadow: 0 0 10px 2px rgba(255, 193, 7, 0.2); }
+    }
+</style>
+
+
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+</script>
+
+
+<script>
+    $(document).ready(function () {
+        $('.toggle-edit').on('click', function () {
+            const target = $(this).data('target');
+            $('#saveQuickEditBtn').removeClass('d-none');
+            $('#job' + target).toggleClass('d-none');
+            $('#edit' + target + 'Quick').toggleClass('d-none');
+        });
+
+        $('#jobDetailsModal').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const modal = $(this);
+
+            const jobId = button.data('id');
+            const title = button.data('title');
+            const agency = button.data('agency');
+            const agencyId = button.data('agencyid');
+            const type = button.data('type');
+            const startTime = button.data('starttime');
+            const duration = button.data('duration');
+            const rate = button.data('rate');
+            const address = button.data('address');
+            const notes = button.data('notes');
+            const paymentStatus = button.data('paymentstatus');
+
+            modal.find('#editJobIdQuick').val(jobId);
+            modal.find('#jobTitle').text(title);
+            modal.find('#editTitleQuick').val(title);
+            modal.find('#jobAgency').text(agency);
+            modal.find('#editClientQuick').val(agencyId);
+            modal.find('#jobType').text(type);
+            modal.find('#editTypeQuick').val(type);
+            modal.find('#editStartTimeQuick').val(startTime);
+            const formatted = new Date(startTime).toLocaleString('en-AU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true,
+            });
+            modal.find('#jobStartTime').text(formatted);
+
+            modal.find('#jobDuration').text(duration + ' hrs');
+            modal.find('#editDurationQuick').val(duration);
+            modal.find('#jobRate').text('$' + rate);
+            modal.find('#editRateQuick').val(rate);
+            modal.find('#jobAddress').text(address);
+            modal.find('#editLocationQuick').val(address);
+            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
+            modal.find('#editNotesQuick').val(notes);
+            modal.find('#jobPaymentStatus').text(paymentStatus ? paymentStatus : 'Not set');
+            modal.find('#editPaymentStatusQuick').val(paymentStatus || '');
+
+            $('.editable-input').addClass('d-none');
+            $('.editable-view').removeClass('d-none');
+            $('#saveQuickEditBtn').addClass('d-none');
+        });
+    });
+    $('#toggleEditBtn').on('click', function () {
+        $('.form-display').toggleClass('d-none');
+        $('.editable-input').toggleClass('d-none');
+        $('#saveQuickEditBtn').toggleClass('d-none');
+    });
+    $('#jobDetailsModal').on('hidden.bs.modal', function () {
+
+        $('.form-display').removeClass('d-none');
+        $('.editable-input').addClass('d-none');
+        $('#saveQuickEditBtn').addClass('d-none');
+    });
+
+</script>

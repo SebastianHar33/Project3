@@ -23,11 +23,45 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
+        $query = $this->request->getQueryParams();
+        $conditions = ['Jobs.status !=' => 'Completed'];
+
+        if (!empty($query['month'])) {
+            $monthStart = new \DateTime($query['month'] . '-01');
+            $monthEnd = clone $monthStart;
+            $monthEnd->modify('last day of this month');
+            $conditions['Jobs.dateStartTime >='] = $monthStart->format('Y-m-d 00:00:00');
+            $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
+        }
+
+        if (!empty($query['agency_id'])) {
+            $conditions['Jobs.agency_id'] = $query['agency_id'];
+        }
+        if (!empty($query['title'])) {
+            $conditions['Jobs.title'] = $query['title'];
+        }
+        if (!empty($query['type'])) {
+            $conditions['Jobs.type'] = $query['type'];
+        }
+        if (!empty($query['duration_min'])) {
+            $conditions['Jobs.duration >='] = $query['duration_min'];
+        }
+        if (!empty($query['duration_max'])) {
+            $conditions['Jobs.duration <='] = $query['duration_max'];
+        }
+        if (!empty($query['pay_min'])) {
+            $conditions['Jobs.rate >='] = $query['pay_min'];
+        }
+        if (!empty($query['pay_max'])) {
+            $conditions['Jobs.rate <='] = $query['pay_max'];
+        }
         $query = $this->Jobs->find()
             ->contain(['Clients']);
         $jobs = $this->paginate($query);
         $allJobs = $this->Jobs
             ->find()
+            ->where($conditions)
+            ->contain(['Clients'])
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
         $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
@@ -54,7 +88,7 @@ class JobsController extends AppController
             ->contain(['Clients']);
 
         $this->paginate = [
-            'limit' => 5,
+            'limit' => 10,
             'order' => ['dateStartTime' => 'ASC']
         ];
 
@@ -98,10 +132,14 @@ class JobsController extends AppController
         if ($this->request->is('post')) {
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
             if ($this->Jobs->save($job)) {
+                $this->Flash->success(__('The job has been saved.'));
+
                 return $this->redirect(['action' => 'index']);
             }
+            $this->Flash->error(__('The job could not be saved. Please, try again.'));
         }
-        $clients = $this->Jobs->Clients->find('list', limit: 200)->all();
+
+        $clients = $this->Jobs->Clients->find('list')->toArray();
         $this->set(compact('job', 'clients'));
     }
 
@@ -117,21 +155,29 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+        if ($id === null) {
+            $id = $this->request->getData('id');
+        }
 
-        $job = $this->Jobs->get($id, contain: []);
+        if ($id === null) {
+            $this->Flash->error(__('Invalid job ID.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $job = $this->Jobs->get($id);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been updated.'));
-
-                return $this->redirect(['action' => 'list']);
+                return $this->redirect($this->referer() ?: ['action' => 'index']);
             }
             $this->Flash->error(__('The job could not be updated. Please try again.'));
-
         }
-        $clients = $this->Jobs->Clients->find('list', limit: 200)->all();
+
+        $clients = $this->Jobs->Clients->find('list')->all()->toArray();
         $this->set(compact('job', 'clients'));
     }
+
 
     /**
      * Delete method
