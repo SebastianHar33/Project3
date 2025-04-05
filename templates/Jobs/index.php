@@ -11,28 +11,41 @@
     <div class="card-body">
         <h1 class="h3 text-gray-800">Jobs</h1>
 
-        <button class="btn btn-outline-primary mb-3" type="button" data-toggle="collapse" data-target="#advancedFilterCollapse" aria-expanded="false" aria-controls="advancedFilterCollapse">
-            <i class="fas fa-filter mr-1"></i> Advanced Search
+        <button id="fabAddJob"
+                class="fab-add-job animate-pulse"
+                data-toggle="modal"
+                data-target="#addJobModal"
+                aria-label="Create New Job"
+                title="Create New Job">
+            <i class="fas fa-plus"></i>
         </button>
 
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0 font-weight-bold text-primary"><i class="fas fa-filter mr-2"></i> Filter Results</h5>
+            <button class="btn btn-outline-primary" type="button" data-toggle="collapse" data-target="#advancedFilterCollapse" aria-expanded="false" aria-controls="advancedFilterCollapse">
+                <i class="fas fa-sliders-h mr-1"></i> Show/Hide
+            </button>
+        </div>
+
+
         <div class="collapse" id="advancedFilterCollapse">
-            <?= $this->Form->create(null, ['type' => 'get', 'class' => 'card card-body shadow-sm mb-4']) ?>
+            <?= $this->Form->create(null, ['type' => 'get', 'class' => 'card card-body shadow-sm border-left border-primary mb-4']) ?>
             <div class="form-row">
 
-
                 <div class="form-group col-md-3">
+                    <label><i class="fas fa-calendar-alt mr-1 text-secondary"></i> Month</label>
                     <?= $this->Form->control('month', [
-                        'label' => 'Month',
+                        'label' => false,
                         'type' => 'month',
                         'class' => 'form-control',
                         'value' => $this->request->getQuery('month')
                     ]) ?>
                 </div>
 
-
                 <div class="form-group col-md-3">
+                    <label><i class="fas fa-user mr-1 text-secondary"></i> Client</label>
                     <?= $this->Form->control('agency_id', [
-                        'label' => 'Client',
+                        'label' => false,
                         'options' => $clients,
                         'empty' => 'All',
                         'class' => 'form-control select2',
@@ -40,10 +53,10 @@
                     ]) ?>
                 </div>
 
-
                 <div class="form-group col-md-3">
+                    <label><i class="fas fa-briefcase mr-1 text-secondary"></i> Job Mode</label>
                     <?= $this->Form->control('title', [
-                        'label' => 'Job Mode',
+                        'label' => false,
                         'options' => ['Phone' => 'Phone', 'On Site' => 'On Site', 'Video' => 'Video'],
                         'empty' => 'All',
                         'class' => 'form-control',
@@ -51,10 +64,10 @@
                     ]) ?>
                 </div>
 
-
                 <div class="form-group col-md-3">
+                    <label><i class="fas fa-tag mr-1 text-secondary"></i> Job Type</label>
                     <?= $this->Form->control('type', [
-                        'label' => 'Job Type',
+                        'label' => false,
                         'options' => ['Client' => 'Client', 'Private' => 'Private'],
                         'empty' => 'All',
                         'class' => 'form-control',
@@ -62,52 +75,33 @@
                     ]) ?>
                 </div>
 
-
                 <div class="form-group col-md-3">
-                    <label>Duration (hrs)</label>
+                    <label><i class="fas fa-clock mr-1 text-secondary"></i> Duration (hrs)</label>
                     <div class="input-group">
-                        <?= $this->Form->text('duration_min', [
-                            'class' => 'form-control',
-                            'placeholder' => 'Min',
-                            'value' => $this->request->getQuery('duration_min')
-                        ]) ?>
+                        <?= $this->Form->text('duration_min', ['class' => 'form-control', 'placeholder' => 'Min', 'value' => $this->request->getQuery('duration_min')]) ?>
                         <div class="input-group-append input-group-prepend">
                             <span class="input-group-text">–</span>
                         </div>
-                        <?= $this->Form->text('duration_max', [
-                            'class' => 'form-control',
-                            'placeholder' => 'Max',
-                            'value' => $this->request->getQuery('duration_max')
-                        ]) ?>
+                        <?= $this->Form->text('duration_max', ['class' => 'form-control', 'placeholder' => 'Max', 'value' => $this->request->getQuery('duration_max')]) ?>
                     </div>
                 </div>
 
-
                 <div class="form-group col-md-3">
-                    <label>Pay ($)</label>
+                    <label><i class="fas fa-dollar-sign mr-1 text-secondary"></i> Pay ($)</label>
                     <div class="input-group">
-                        <?= $this->Form->text('pay_min', [
-                            'class' => 'form-control',
-                            'placeholder' => 'Min',
-                            'value' => $this->request->getQuery('pay_min')
-                        ]) ?>
+                        <?= $this->Form->text('pay_min', ['class' => 'form-control', 'placeholder' => 'Min', 'value' => $this->request->getQuery('pay_min')]) ?>
                         <div class="input-group-append input-group-prepend">
                             <span class="input-group-text">–</span>
                         </div>
-                        <?= $this->Form->text('pay_max', [
-                            'class' => 'form-control',
-                            'placeholder' => 'Max',
-                            'value' => $this->request->getQuery('pay_max')
-                        ]) ?>
+                        <?= $this->Form->text('pay_max', ['class' => 'form-control', 'placeholder' => 'Max', 'value' => $this->request->getQuery('pay_max')]) ?>
                     </div>
                 </div>
-
 
                 <div class="form-group col-md-3 align-self-end">
-                    <?= $this->Form->button('Filter', [
-                        'class' => 'btn btn-primary btn-block',
-                        'escape' => false
-                    ]) ?>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-search mr-1"></i> Filter
+                    </button>
+
                 </div>
 
                 <div class="form-group col-md-3 align-self-end">
@@ -118,6 +112,7 @@
 
             </div>
             <?= $this->Form->end() ?>
+
         </div>
         <div class="row">
             <?php if (!empty($allJobs)): ?>
@@ -125,73 +120,81 @@
                     <?php if ($job->status !== 'Completed'): ?>
                         <?php
                         $isNew = false;
+                        $isReverted = isset($justRevertedId) && $job->id == $justRevertedId;
+                        $isJustAdded = isset($justAddedId) && $job->id == $justAddedId;
+
                         if (!empty($job->created)) {
                             try {
                                 $now = new \DateTime();
                                 $created = $job->created;
                                 $interval = $created->diff($now);
-                                $isNew = $interval->h < 1 && $interval->days === 0;
+                                $isNew = ($interval->h < 1 && $interval->days === 0) || $isJustAdded;
                             } catch (\Exception $e) {
-                                $isNew = false;
+                                $isNew = $isJustAdded;
                             }
                         }
+
                         ?>
 
                         <div class="col-sm-12 col-md-6 col-lg-4 mb-4">
-                            <div class="card border-0 shadow-sm h-100 job-card <?= $isNew ? 'new-job' : '' ?>">
+                            <div class="card job-card job-card-modern h-100 <?= ($isNew || $isReverted) ? 'new-job' : '' ?>">
                                 <div class="card-body d-flex flex-column justify-content-between">
 
-                                    <h5 class="card-title font-weight-bold mb-3">
+                                    <h5 class="font-weight-bold text-dark d-flex align-items-center mb-2">
                                         <i class="fas fa-user text-primary mr-2"></i><?= h($clients[$job->agency_id] ?? 'Unknown') ?>
-                                        <?php if ($isNew): ?>
-                                            <span class="badge badge-success ml-2" data-toggle="tooltip" title="Added recently!">New</span>
-                                        <?php endif; ?>
-
                                     </h5>
 
+                                    <div class="d-flex flex-wrap gap-2 align-items-center mb-3 pb-1">
+                                        <div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+                                            <span class="badge badge-pill badge-client-type"><?= h($job->type) ?></span>
+                                            <span class="badge badge-pill badge-status"><?= h($job->status_label) ?></span>
 
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="badge badge-<?= h($job->type_class) ?>">
-                                            <?= h($job->type) ?>
-                                        </span>
-                                        <span class="badge badge-<?= h($job->status_class) ?>">
-                                            <?= h($job->status_label) ?>
-                                        </span>
+                                            <?php if ($isReverted): ?>
+                                                <span class="badge badge-info ml-2" data-toggle="tooltip" title="Recently reverted from Completed">Reverted</span>
+                                            <?php elseif ($isNew): ?>
+                                                <span class="badge badge-success ml-2" data-toggle="tooltip" title="Added recently!">New</span>
+                                            <?php endif; ?>
+                                        </div>
+
                                     </div>
 
-                                    <ul class="list-unstyled small text-muted mb-4">
-                                        <li class="mb-1">
-                                            <i class="fas fa-briefcase mr-1 text-secondary"></i>
-                                            <strong>Job Mode:</strong> <?= h($job->title) ?>
-                                        </li>
-                                        <li class="mb-1">
-                                            <i class="fas fa-dollar-sign mr-1 text-secondary"></i>
-                                            <strong>Pay:</strong> $<?= h($job->rate) ?>
-                                        </li>
-                                        <li class="mb-1">
-                                            <i class="fas fa-clock mr-1 text-secondary"></i>
-                                            <strong>Duration:</strong> <?= h($job->duration) ?> hrs
-                                        </li>
-                                        <li>
-                                            <i class="fas fa-calendar-alt mr-1 text-secondary"></i>
-                                            <strong>Start:</strong> <?= h($job->dateStartTime) ?>
-                                        </li>
-                                    </ul>
+                                    <div class="job-details-list mb-4">
+                                        <div class="detail-item">
+                                            <i class="fas fa-briefcase text-secondary"></i>
+                                            <span class="label">Job Mode:</span>
+                                            <span class="value"><?= h($job->title) ?></span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-dollar-sign text-secondary"></i>
+                                            <span class="label">Pay:</span>
+                                            <span class="value">$<?= h($job->rate) ?></span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-clock text-secondary"></i>
+                                            <span class="label">Duration:</span>
+                                            <span class="value"><?= h($job->duration) ?> hrs</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-calendar-alt text-secondary"></i>
+                                            <span class="label">Start:</span>
+                                            <span class="value"><?= h($job->dateStartTime) ?></span>
+                                        </div>
+                                    </div>
 
-                                    <div class="d-flex flex-wrap justify-content-between">
+                                    <div class="d-flex justify-content-between">
                                         <?= $this->Form->create(null, [
                                             'url' => ['action' => 'markCompleted', $job->id],
                                             'method' => 'post',
                                             'style' => 'display:inline;'
                                         ]) ?>
                                         <button type="submit"
-                                                class="btn btn-outline-success btn-sm confirm-action"
+                                                class="btn btn-success btn-sm px-3 mr-2"
                                                 data-confirm="Are you sure you want to mark the job for <?= h($clients[$job->agency_id]) ?> as complete?">
                                             Mark as Complete
                                         </button>
                                         <?= $this->Form->end() ?>
 
-                                        <button class="btn btn-outline-primary btn-sm mb-2"
+                                        <button class="btn btn-outline-primary btn-sm px-3"
                                                 data-toggle="modal"
                                                 data-target="#jobDetailsModal"
                                                 data-id="<?= $job->id ?>"
@@ -204,7 +207,7 @@
                                                 data-notes="<?= h($job->notes) ?>"
                                                 data-type="<?= h($job->type) ?>"
                                                 data-rate="<?= h($job->rate) ?>">
-                                            <i class="fa fa-eye mr-1"></i> Details
+                                            <i class="fas fa-eye mr-1"></i> Details
                                         </button>
                                     </div>
                                 </div>
@@ -213,22 +216,6 @@
                     <?php endif; ?>
                 <?php endforeach; ?>
             <?php endif; ?>
-
-            <div class="col-sm-12 col-md-6 col-lg-4 mb-4">
-                <div class="card shadow-sm border-0 job-card h-100 d-flex flex-column justify-content-between">
-                    <div class="card-body text-center d-flex flex-column justify-content-center align-items-center">
-
-                        <h5 class="card-title font-weight-bold text-success mb-3 d-flex align-items-center">
-                            <i class="fas fa-plus-circle fa-lg mr-2"></i> Add New Job
-                        </h5>
-
-                        <button class="btn btn-outline-success mt-2" data-toggle="modal" data-target="#addJobModal">
-                            <i class="fas fa-plus mr-1"></i> Create Job
-                        </button>
-
-                    </div>
-                </div>
-            </div>
 
         </div>
     </div>
@@ -320,8 +307,6 @@
                             <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
                         </div>
                     </div>
-
-
                 </div>
 
                 <hr>
@@ -411,14 +396,13 @@
                             <label class="d-block mb-2 font-weight-bold">Job Type</label>
                             <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
                                 <label class="btn btn-outline-secondary w-50">
-                                    <?= $this->Form->radio('type', [['value' => 'Client', 'text' => '', 'hiddenField' => false]], ['label' => false]) ?>
-                                    Client
+                                    <input type="radio" name="type" value="Client" autocomplete="off" required> Client
                                 </label>
                                 <label class="btn btn-outline-secondary w-50">
-                                    <?= $this->Form->radio('type', [['value' => 'Private', 'text' => '', 'hiddenField' => false]], ['label' => false]) ?>
-                                    Private
+                                    <input type="radio" name="type" value="Private" autocomplete="off" required> Private
                                 </label>
                             </div>
+
 
                         </div>
 
@@ -503,24 +487,194 @@
 </div>
 
 <style>
-    .badge-job-type {
-        background: #f3f3f3;
-        color: #333;
-        border-radius: 999px;
+    .reverted-job {
+        animation: pulseRevert 2s ease-in-out;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3);
+        background-color: #e8f5e9 !important;
+        transition: background-color 0.5s ease;
+    }
+
+    @keyframes pulseRevert {
+        0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+    }
+    .fab-add-job {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        font-size: 1.5rem;
+        box-shadow: 0 8px 16px rgba(40, 167, 69, 0.3);
+        z-index: 1050;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .fab-add-job:hover {
+        transform: scale(1.08);
+        box-shadow: 0 10px 20px rgba(40, 167, 69, 0.4);
+    }
+
+    .fab-add-job:focus {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.2);
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4);
+        }
+        70% {
+            box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+        }
+    }
+
+    .fab-add-job.animate-pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @media (max-width: 576px) {
+        .fab-add-job {
+            width: 48px;
+            height: 48px;
+            font-size: 1.3rem;
+            bottom: 1rem;
+            right: 1rem;
+        }
+    }
+
+    .job-card-modern {
+        background: #fff;
+        border-radius: 0.75rem;
+        box-shadow: 0 0 0 1px #ececec, 0 8px 16px rgba(0, 0, 0, 0.03);
+        transition: all 0.2s ease;
+        padding: 1.5rem;
+    }
+
+    .job-card-modern:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .badge-client-type {
+        background-color: #e0f0ff;
+        color: #1d4ed8;
         font-weight: 600;
-        padding: 0.35em 0.75em;
+        padding: 0.4em 0.8em;
         font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
+        margin-right: 0.3rem;
+        margin-bottom: 0.2rem;
     }
 
     .badge-status {
-        background: #e8ecf1;
-        color: #555;
+        background-color: #f3f4f6;
+        color: #6b7280;
         font-weight: 600;
-        padding: 0.35em 0.75em;
-        border-radius: 8px;
+        padding: 0.4em 0.8em;
         font-size: 0.75rem;
+        margin-right: 0.3rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .job-card-modern .btn {
+        border-radius: 0.5rem;
+        font-weight: 500;
+        font-size: 0.85rem;
+    }
+
+    .job-card-modern .btn-outline-primary {
+        border: 1px solid #3b82f6;
+        color: #3b82f6;
+    }
+
+    .job-card-modern .btn-outline-primary:hover {
+        background-color: #3b82f6;
+        color: #fff;
+    }
+
+    .job-card-modern .btn-success {
+        background-color: #10b981;
+        border: none;
+        color: white;
+    }
+
+    .job-card-modern .btn-success:hover {
+        background-color: #059669;
+    }
+
+    .job-details-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        font-size: 0.95rem;
+        color: #111827;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
+    .detail-item i {
+        min-width: 20px;
+        text-align: center;
+        font-size: 1rem;
+        color: #6b7280;
+    }
+
+    .detail-item .label {
+        font-weight: 600;
+        margin-right: 0.25rem;
+        white-space: nowrap;
+    }
+
+    .detail-item .value {
+        font-weight: 500;
+        color: #374151;
+        flex: 1;
+    }
+
+
+    @media (max-width: 576px) {
+        .job-card-modern {
+            padding: 1rem;
+        }
+    }
+
+    .job-card-modern ul li {
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .job-card-modern ul li i {
+        font-size: 1rem;
+        color: #6b7280;
+        margin-right: 0.5rem;
+    }
+
+
+    #advancedFilterCollapse .form-group label {
+        font-weight: 500;
+        font-size: 0.95rem;
+        color: #495057;
+    }
+    #advancedFilterCollapse .input-group-text {
+        background-color: #f1f3f5;
     }
 
     .modal-content {
@@ -560,9 +714,9 @@
         from {opacity: 0; transform: translateY(10px);}
         to {opacity: 1; transform: translateY(0);}
     }
+
     .job-card {
         transition: transform 0.2s ease-in-out;
-        border-left: 4px solid #007bff;
     }
 
     .job-card:hover {
@@ -586,11 +740,11 @@
     .job-card .btn-sm i {
         margin-right: 4px;
     }
-     .add-job-card {
-         border-left: 4px solid #28a745;
-         background: #f8f9fa;
-         transition: background 0.3s ease;
-     }
+    .add-job-card {
+        border-left: 4px solid #28a745;
+        background: #f8f9fa;
+        transition: background 0.3s ease;
+    }
 
     .add-job-card:hover {
         background: #e9f7ef;
@@ -623,7 +777,7 @@
         }
     }
     .job-card.new-job {
-        box-shadow: 0 0 6px rgba(40, 167, 69, 0.25); /* reduced intensity */
+        box-shadow: 0 0 6px rgba(40, 167, 69, 0.25);
         position: relative;
         z-index: 1;
     }
@@ -633,7 +787,7 @@
         position: absolute;
         inset: 0;
         border-radius: 0.5rem;
-        box-shadow: 0 0 10px 2px rgba(40, 167, 69, 0.2); /* softer shadow */
+        box-shadow: 0 0 10px 2px rgba(40, 167, 69, 0.2);
         animation: pulseGlow 2s infinite;
         z-index: -1;
     }
@@ -842,7 +996,15 @@
             allowClear: true,
             theme: 'default'
         });
+        $('input[name="type"]').each(function () {
+            if ($(this).is(':checked')) {
+                $(this).closest('label').addClass('active');
+            } else {
+                $(this).closest('label').removeClass('active');
+            }
+        });
     });
+
     $('input[name="type"]').each(function () {
         if ($(this).is(':checked')) {
             $(this).closest('label').addClass('active');

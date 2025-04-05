@@ -92,6 +92,21 @@
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
                                     <?= $this->Form->end() ?>
+                                    <?= $this->Form->create(null, [
+                                        'url' => ['action' => 'revert', $job->id],
+                                        'method' => 'post',
+                                        'style' => 'display:inline-block;',
+                                        'id' => 'revert-form-' . $job->id
+                                    ]) ?>
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-warning ml-1 revert-job"
+                                            data-toggle="tooltip"
+                                            title="Revert to upcoming"
+                                            data-confirm="Are you sure you want to move <?= h($clients[$job->agency_id]) ?> back to upcoming jobs?">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                    <?= $this->Form->end() ?>
+
                                 </td>
                             </tr>
                         <?php endif; ?>
@@ -257,6 +272,21 @@
 </div>
 
 <style>
+
+    .reverted-job {
+        animation: pulseRevert 2s ease-in-out;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3);
+        background-color: #e8f5e9 !important;
+        transition: background-color 0.5s ease;
+    }
+
+    @keyframes pulseRevert {
+        0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+    }
+
+
     .recently-updated-row {
         position: relative;
         z-index: 1;
@@ -265,9 +295,10 @@
     }
 
     @keyframes pulseUpdate {
-        0% { box-shadow: 0 0 10px 2px rgba(255, 193, 7, 0.2); }
-        50% { box-shadow: 0 0 14px 4px rgba(255, 193, 7, 0.4); }
-        100% { box-shadow: 0 0 10px 2px rgba(255, 193, 7, 0.2); }
+        0% { box-shadow: 0 0 8px rgba(40, 167, 69, 0.4); }
+        50% { box-shadow: 0 0 14px rgba(40, 167, 69, 0.6); }
+        100% { box-shadow: 0 0 8px rgba(40, 167, 69, 0.4);
+        ); }
     }
 </style>
 
