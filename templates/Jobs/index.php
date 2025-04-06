@@ -29,7 +29,7 @@
 
 
         <div class="collapse" id="advancedFilterCollapse">
-            <?= $this->Form->create(null, ['type' => 'get', 'class' => 'card card-body shadow-sm border-left border-primary mb-4']) ?>
+            <?= $this->Form->create(null, ['type' => 'get', 'class' => 'card card-body shadow-sm mb-4']) ?>
             <div class="form-row">
 
                 <div class="form-group col-md-3">
@@ -322,7 +322,7 @@
                 <div class="form-group mb-0">
                     <label class="text-muted small d-block mb-2">Notes</label>
                     <div class="position-relative">
-                        <div class="p-3 bg-light rounded border-left border-primary form-display" id="jobNotes" style="white-space: pre-wrap;"></div>
+                        <div class="p-3 bg-light rounded form-display" id="jobNotes" style="white-space: pre-wrap;"></div>
                         <textarea class="form-control d-none editable-input" id="editNotesQuick" name="notes" rows="3"></textarea>
                     </div>
                 </div>
