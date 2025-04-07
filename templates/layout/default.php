@@ -49,7 +49,7 @@
     <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
         <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/') ?>">
             <div class="sidebar-brand-icon">
-                <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']); ?>
+                <?= $this->html->image('logo-6.png', ['style' => 'max-width: 50px; height: auto;']); ?>
             </div>
             <div class="sidebar-brand-text mx-3"><?= $this->ContentBlock->text('website-title'); ?></div>
         </a>
