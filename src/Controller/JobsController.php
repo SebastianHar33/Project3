@@ -252,18 +252,4 @@ class JobsController extends AppController
         return $this->redirect($this->referer(['action' => 'completed']));
     }
 
-    /**
-     * Dummy cordClip method.
-     *
-     * This method is added to handle unexpected requests for the "cordClip" asset,
-     * which might occur if an inline SVG reference is missing its hash.
-     *
-     * @return \Cake\Http\Response|null Returns an empty response.
-     */
-    public function cordClip()
-    {
-        $this->autoRender = false;
-        // Return an empty response to prevent missing action errors.
-        return $this->response->withStringBody('');
-    }
 }
