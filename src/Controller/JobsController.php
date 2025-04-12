@@ -232,6 +232,7 @@ class JobsController extends AppController
             ])
             ->all();
         $this->set(compact('jobs', 'startOfWeek', 'endOfWeek', 'refDate'));
+    }
         
     public function revert($id = null)
     {
