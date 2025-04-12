@@ -40,7 +40,7 @@
     <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
         <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/') ?>">
             <div class="sidebar-brand-icon">
-                <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']); ?>
+                <?= $this->html->image('logo-6.png', ['style' => 'max-width: 50px; height: auto;']); ?>
             </div>
             <div class="sidebar-brand-text mx-3"><?= $this->ContentBlock->text('website-title'); ?></div>
         </a>
@@ -261,6 +261,29 @@
     </div>
 </div>
 
+<div class="modal fade" id="globalRevertModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header bg-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-undo-alt text-warning mr-2"></i> Please confirm
+                </h5>
+                <button type="button" class="close text-muted" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-dark">
+                <p id="globalRevertMessage">Are you sure?</p>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button id="globalRevertYes" class="btn btn-warning">Revert</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
@@ -291,7 +314,6 @@
 
     let confirmElement = null;
 
-    // ✅ Show Global Confirm Modal (for success actions like "Mark as Complete")
     $(document).on('click', 'button.confirm-action[data-confirm]', function (e) {
         e.preventDefault();
 
@@ -301,7 +323,6 @@
         $('#globalConfirmModal').modal('show');
     });
 
-    // ✅ Confirm Global Success
     $('#globalConfirmYes').on('click', function () {
         $('#globalConfirmModal').modal('hide');
 
@@ -312,7 +333,6 @@
         confirmElement = null;
     });
 
-    // 🛑 Show Global Delete Modal
     $(document).on('click', 'button.delete-job[data-confirm]', function (e) {
         e.preventDefault();
 
@@ -322,7 +342,6 @@
         $('#globalDeleteModal').modal('show');
     });
 
-    // 🛑 Confirm Global Delete
     $('#globalDeleteYes').on('click', function () {
         $('#globalDeleteModal').modal('hide');
 
@@ -333,7 +352,24 @@
         confirmElement = null;
     });
 
+    $(document).on('click', 'button.revert-job[data-confirm]', function (e) {
+        e.preventDefault();
 
+        confirmElement = $(this);
+        const message = confirmElement.data('confirm') || 'Are you sure you want to revert this job?';
+        $('#globalRevertMessage').text(message);
+        $('#globalRevertModal').modal('show');
+    });
+
+    $('#globalRevertYes').on('click', function () {
+        $('#globalRevertModal').modal('hide');
+
+        if (confirmElement) {
+            confirmElement.closest('form').submit();
+        }
+
+        confirmElement = null;
+    });
 
 
 

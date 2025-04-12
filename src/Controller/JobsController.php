@@ -56,7 +56,13 @@ class JobsController extends AppController
             ->toArray();
         $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
 
-        $this->set(compact('jobs', 'allJobs', 'clients'));
+        $justRevertedId = $this->request->getSession()->read('JustRevertedJobId');
+        $this->request->getSession()->delete('JustRevertedJobId');
+        $justAddedId = $this->request->getSession()->read('JustAddedJobId');
+        $this->request->getSession()->delete('JustAddedJobId');
+
+        $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
+
 
         foreach ($allJobs as $job) {
             $startTime = new FrozenTime($job->dateStartTime);
@@ -107,6 +113,7 @@ class JobsController extends AppController
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been saved.'));
+                $this->request->getSession()->write('JustAddedJobId', $job->id);
                 return $this->redirect(['action' => 'index']);
             }
             $this->Flash->error(__('The job could not be saved. Please, try again.'));
@@ -225,6 +232,23 @@ class JobsController extends AppController
             ])
             ->all();
         $this->set(compact('jobs', 'startOfWeek', 'endOfWeek', 'refDate'));
+        
+    public function revert($id = null)
+    {
+        $this->request->allowMethod(['post']);
+        $job = $this->Jobs->get($id);
+        $job->status = 'Pending';
+
+        if ($this->Jobs->save($job)) {
+            $this->Flash->success(__('The job has been reverted to pending.'));
+            $this->request->getSession()->write('JustRevertedJobId', $job->id);
+            return $this->redirect(['action' => 'index']);
+
+        } else {
+            $this->Flash->error(__('The job could not be reverted. Please, try again.'));
+        }
+
+        return $this->redirect($this->referer(['action' => 'completed']));
     }
 
     /**

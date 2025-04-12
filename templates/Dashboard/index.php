@@ -10,8 +10,12 @@
 <!-- Page Content-->
 <div class="container-fluid">
     <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div class="mb-4">
         <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+        <h3 style="font-size:20px;margin-top:12px;"
+            <span>Welcome <i class="fa-regular fa-face-smile"></i> <?= h($this->request->getSession()->read('Admin.User.name')) ?>!</span>
+            
+        </h3>
     </div>
     <div class="row">
 
@@ -25,7 +29,7 @@
                                 Number of Pending Jobs
                             </div>
                             <div class="h3 mb-0 font-weight-bold text-gray-800">
-                                <?= h($pendingCount) ?>
+                                <?= $this->html->link(h($pendingCount), ["controller"=>"Jobs","action"=>"index"])?>
                             </div>
                         </div>
                         <div class="col-auto">
@@ -44,7 +48,7 @@
                                 Number of Completed Jobs
                             </div>
                             <div class="h3 mb-0 font-weight-bold text-gray-800">
-                                <?= h($completedCount) ?>
+                                <?= $this->html->link(h($completedCount), ["controller"=>"Jobs","action"=>"list"])?>
                             </div>
                         </div>
                         <div class="col-auto">
@@ -78,14 +82,14 @@
 
     <div class="row">
         <div class="col-lg-12 mb-4">
-            <div class="card shadow mb-4">
+            <div class="card shadow mb-4" style="width: 50%;">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">Monthly Earning Progress</h6>
                 </div>
                 <div class="card-body">
                     <h4 class="small font-weight-bold">Total Earned: $<?= h(number_format($totalEarned, 2)) ?>
                         <span class="float-right">$<?= h(number_format($targetIncome, 2)) ?> Goal</span>
-                    </h4>
+                    </h4> 
                     <div class="progress mb-4">
                         <div class="progress-bar
                         <?= $progress < 50 ? 'bg-warning' : ($progress < 80 ? 'bg-primary' : 'bg-success') ?>"
@@ -104,7 +108,7 @@
             </div>
         </div>
     </div>
-    <div class="card shadow mb-4">
+    <div class="card shadow mb-4" style="width: 50%;">
         <div class="card-header py-3">
             <h6 class="m-0 font-weight-bold text-primary">Daily Progress (<?= h($now->format('l, M j')) ?>)</h6>
         </div>
@@ -112,7 +116,7 @@
             <h4 class="small font-weight-bold">Potential Today: $<?= h(number_format($dailyEarned, 2)) ?>
                 <span class="float-right">$<?= h(number_format($dailyTarget, 2)) ?> Goal</span>
             </h4>
-            <div class="progress mb-4">
+            <div class="progress mb-4" >
                 <div class="progress-bar
             <?= $dailyProgress < 50 ? 'bg-warning' : ($dailyProgress < 80 ? 'bg-primary' : 'bg-success') ?>"
                      role="progressbar"
