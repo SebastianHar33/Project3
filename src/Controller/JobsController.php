@@ -3,19 +3,13 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\I18n\FrozenTime;
 use Cake\I18n\DateTime;
 
-/**
- * Jobs Controller
- *
- * @property \App\Model\Table\JobsTable $Jobs
- */
 class JobsController extends AppController
 {
     /**
      * Index method
-     *
-     * @return \Cake\Http\Response|null|void Renders view
      */
     public function index()
     {
@@ -23,69 +17,62 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $query = $this->request->getQueryParams();
+        $queryParams = $this->request->getQueryParams();
         $conditions = ['Jobs.status !=' => 'Completed'];
 
-        if (!empty($query['month'])) {
-            $monthStart = new \DateTime($query['month'] . '-01');
+        if (!empty($queryParams['month'])) {
+            $monthStart = new \DateTime($queryParams['month'] . '-01');
             $monthEnd = clone $monthStart;
             $monthEnd->modify('last day of this month');
             $conditions['Jobs.dateStartTime >='] = $monthStart->format('Y-m-d 00:00:00');
             $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
         }
-
-        if (!empty($query['agency_id'])) {
-            $conditions['Jobs.agency_id'] = $query['agency_id'];
+        if (!empty($queryParams['agency_id'])) {
+            $conditions['Jobs.agency_id'] = $queryParams['agency_id'];
         }
-        if (!empty($query['title'])) {
-            $conditions['Jobs.title'] = $query['title'];
+        if (!empty($queryParams['title'])) {
+            $conditions['Jobs.title'] = $queryParams['title'];
         }
-        if (!empty($query['type'])) {
-            $conditions['Jobs.type'] = $query['type'];
+        if (!empty($queryParams['type'])) {
+            $conditions['Jobs.type'] = $queryParams['type'];
         }
-        if (!empty($query['duration_min'])) {
-            $conditions['Jobs.duration >='] = $query['duration_min'];
+        if (!empty($queryParams['duration_min'])) {
+            $conditions['Jobs.duration >='] = $queryParams['duration_min'];
         }
-        if (!empty($query['duration_max'])) {
-            $conditions['Jobs.duration <='] = $query['duration_max'];
+        if (!empty($queryParams['duration_max'])) {
+            $conditions['Jobs.duration <='] = $queryParams['duration_max'];
         }
-        if (!empty($query['pay_min'])) {
-            $conditions['Jobs.rate >='] = $query['pay_min'];
+        if (!empty($queryParams['pay_min'])) {
+            $conditions['Jobs.rate >='] = $queryParams['pay_min'];
         }
-        if (!empty($query['pay_max'])) {
-            $conditions['Jobs.rate <='] = $query['pay_max'];
+        if (!empty($queryParams['pay_max'])) {
+            $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
-        $query = $this->Jobs->find()
-            ->contain(['Clients']);
+        $query = $this->Jobs->find()->contain(['Clients']);
         $jobs = $this->paginate($query);
-        $allJobs = $this->Jobs
-            ->find()
-            ->where($conditions)
+        $allJobs = $this->Jobs->find()->where($conditions)
             ->contain(['Clients'])
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
-        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
+        $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
 
         $this->set(compact('jobs', 'allJobs', 'clients'));
 
-
         foreach ($allJobs as $job) {
-            $startTime = new DateTime($job->dateStartTime);
+            $startTime = new FrozenTime($job->dateStartTime);
             $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
             $job->status_class = $job->status_label === 'Upcoming' ? 'success' : 'secondary';
-
             $job->type_class = $job->type === 'Client' ? 'primary' : 'warning';
         }
-
     }
+
     public function list()
     {
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $query = $this->Jobs->find()
-            ->contain(['Clients']);
+        $query = $this->Jobs->find()->contain(['Clients']);
 
         $this->paginate = [
             'limit' => 10,
@@ -94,34 +81,21 @@ class JobsController extends AppController
 
         $jobs = $this->paginate($this->Jobs->find()->where(['status' => 'Completed']));
 
-
         $allJobs = $this->Jobs->find()->toArray();
-        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
+        $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
 
         $this->set(compact('jobs', 'allJobs', 'clients'));
     }
 
-    /**
-     * View method
-     *
-     * @param string|null $id Job id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
     public function view($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        $job = $this->Jobs->get($id, contain: ['Clients']);
+        $job = $this->Jobs->get($id, ['contain' => ['Clients']]);
         $this->set(compact('job'));
     }
 
-    /**
-     * Add method
-     *
-     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
-     */
     public function add()
     {
         if (!$this->request->getSession()->read('Admin.User')) {
@@ -133,7 +107,6 @@ class JobsController extends AppController
             $job = $this->Jobs->patchEntity($job, $this->request->getData());
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been saved.'));
-
                 return $this->redirect(['action' => 'index']);
             }
             $this->Flash->error(__('The job could not be saved. Please, try again.'));
@@ -143,13 +116,6 @@ class JobsController extends AppController
         $this->set(compact('job', 'clients'));
     }
 
-    /**
-     * Edit method
-     *
-     * @param string|null $id Job id.
-     * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
     public function edit($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
@@ -158,7 +124,6 @@ class JobsController extends AppController
         if ($id === null) {
             $id = $this->request->getData('id');
         }
-
         if ($id === null) {
             $this->Flash->error(__('Invalid job ID.'));
             return $this->redirect(['action' => 'index']);
@@ -178,38 +143,26 @@ class JobsController extends AppController
         $this->set(compact('job', 'clients'));
     }
 
-
-    /**
-     * Delete method
-     *
-     * @param string|null $id Job id.
-     * @return \Cake\Http\Response|null Redirects to index.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
     public function delete($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-
         $this->request->allowMethod(['post', 'delete']);
         $job = $this->Jobs->get($id);
         if ($this->Jobs->delete($job)) {
             $this->Flash->success(__('The job has been deleted.'));
-
         } else {
             $this->Flash->error(__('The job could not be deleted. Please try again.'));
-
         }
-
         return $this->redirect(['action' => 'list']);
     }
+
     public function markCompleted($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-
         $this->request->allowMethod(['post']);
         $job = $this->Jobs->get($id);
         $job->status = 'Completed';
@@ -227,27 +180,65 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
         $this->request->allowMethod(['post']);
-
         $jobId = $this->request->getData('job_id');
         $newPaymentStatus = $this->request->getData('paymentStatus');
-
         if (empty($jobId)) {
             $this->Flash->error(__('Error: No job ID received.'));
             return $this->redirect(['action' => 'index']);
         }
-
         $job = $this->Jobs->get($jobId);
         $job->paymentStatus = $newPaymentStatus;
-
         if ($this->Jobs->save($job)) {
             $this->Flash->success(__('Payment status updated successfully.'));
         } else {
             $this->Flash->error(__('Failed to update payment status. Please try again.'));
         }
-
         return $this->redirect(['action' => 'index']);
     }
 
+    /**
+     * Schedule method
+     *
+     * Displays a weekly schedule view (Monday to Sunday) for jobs overlapping a given week.
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function schedule()
+    {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+        // Use a date from query string or default to today.
+        $refDate = $this->request->getQuery('date') ?: date('Y-m-d');
+        $date = new FrozenTime($refDate);
+        // Calculate start of week (Monday) and end of week (Sunday)
+        $dayOfWeek = (int)$date->format('N'); // 1 (Monday) to 7 (Sunday)
+        $startOfWeek = clone $date;
+        $startOfWeek->subDays($dayOfWeek - 1);
+        $endOfWeek = clone $startOfWeek;
+        $endOfWeek->addDays(6);
+        // Fetch jobs overlapping this week.
+        $jobs = $this->Jobs->find()
+            ->where([
+                'dateStartTime <=' => $endOfWeek->format('Y-m-d 23:59:59'),
+                'dateEndTime >=' => $startOfWeek->format('Y-m-d 00:00:00')
+            ])
+            ->all();
+        $this->set(compact('jobs', 'startOfWeek', 'endOfWeek', 'refDate'));
+    }
 
-
+    /**
+     * Dummy cordClip method.
+     *
+     * This method is added to handle unexpected requests for the "cordClip" asset,
+     * which might occur if an inline SVG reference is missing its hash.
+     *
+     * @return \Cake\Http\Response|null Returns an empty response.
+     */
+    public function cordClip()
+    {
+        $this->autoRender = false;
+        // Return an empty response to prevent missing action errors.
+        return $this->response->withStringBody('');
+    }
 }
