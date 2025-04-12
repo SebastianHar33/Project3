@@ -5,7 +5,6 @@
  * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
-
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 text-gray-800">
@@ -25,14 +24,15 @@
                 <table class="table table-bordered table-hover" id="dataTable">
                     <thead class="thead-light">
                     <tr>
-                        <th><?= $this->Paginator->sort('title', 'Job Mode') ?></th>
-                        <th><?= $this->Paginator->sort('agency_id', 'Client') ?></th>
-                        <th><?= $this->Paginator->sort('rate', '($) Pay per hour') ?></th>
-                        <th><?= $this->Paginator->sort('duration', 'Duration (hrs)') ?></th>
-                        <th><?= $this->Paginator->sort('dateStartTime', 'Start Time') ?></th>
-                        <th><?= $this->Paginator->sort('status', 'Status') ?></th>
-                        <th><?= $this->Paginator->sort('paymentStatus', 'Payment') ?></th>
-                        <th class="text-center"><?= __('Actions') ?></th>
+                        <th>Job Mode</th>
+                        <th>Client</th>
+                        <th>($) Pay per hour</th>
+                        <th>Duration (hrs)</th>
+                        <th>Start Time</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th class="text-center">Actions</th>
+
                     </tr>
                     </thead>
                     <tbody>
@@ -56,7 +56,9 @@
                                 <td><?= h($clients[$job->agency_id]) ?></td>
                                 <td>$<?= h($job->rate) ?></td>
                                 <td><?= h($job->duration) ?></td>
-                                <td><?= h($job->dateStartTime->format('d/m/y, g:i a')) ?></td>
+                                <td data-order="<?= $job->dateStartTime->format('Y-m-d H:i:s') ?>">
+                                    <?= h($job->dateStartTime->format('d/m/y, g:i a')) ?>
+                                </td>
                                 <td><span class="badge badge-pill badge-success"><?= h($job->status) ?></span></td>
                                 <td><span class="badge badge-pill badge-info"><?= h($job->paymentStatus) ?></span></td>
                                 <td class="text-center">
@@ -114,18 +116,6 @@
                     </tbody>
                 </table>
 
-                <div class="d-flex justify-content-between align-items-center mt-4">
-                    <div>
-                        <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} job(s) out of {{count}} total')) ?>
-                    </div>
-                    <nav>
-                        <ul class="pagination mb-0">
-                            <?= $this->Paginator->prev('«', ['class' => 'page-link'], null, ['class' => 'page-item disabled']) ?>
-                            <?= $this->Paginator->numbers(['modulus' => 5, 'class' => 'page-link']) ?>
-                            <?= $this->Paginator->next('»', ['class' => 'page-link'], null, ['class' => 'page-item disabled']) ?>
-                        </ul>
-                    </nav>
-                </div>
             </div>
         </div>
     </div>
@@ -138,7 +128,9 @@
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
-                    <button class="btn btn-sm btn-light" id="toggleEditBtn"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-large btn-light d-flex align-items-center" id="toggleEditBtn">
+                        <i class="fas fa-edit mr"></i>
+                    </button>
                     <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -381,4 +373,17 @@
         $('#saveQuickEditBtn').addClass('d-none');
     });
 
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $('#dataTable').DataTable({
+            "paging": true,
+            "searching": true,
+            "info": true,
+            "order": [[4, "desc"]],
+            "pageLength": 10
+        });
+    });
 </script>

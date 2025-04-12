@@ -9,7 +9,7 @@
 
 <div class="container mt-4">
     <div class="card-body">
-        <h1 class="h3 text-gray-800">Jobs</h1>
+        <h1 class="h3 text-gray-800">Upcoming Jobs</h1>
 
         <button id="fabAddJob"
                 class="fab-add-job animate-pulse"
@@ -68,7 +68,7 @@
                     <label><i class="fas fa-tag mr-1 text-secondary"></i> Job Type</label>
                     <?= $this->Form->control('type', [
                         'label' => false,
-                        'options' => ['Client' => 'Client', 'Private' => 'Private'],
+                        'options' => ['Agency' => 'Agency', 'Private' => 'Private'],
                         'empty' => 'All',
                         'class' => 'form-control',
                         'value' => $this->request->getQuery('type')
@@ -229,7 +229,7 @@
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
-                    <button class="btn btn-sm btn-light" id="toggleEditBtn"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-large btn-light" id="toggleEditBtn"><i class="fas fa-edit"></i></button>
                     <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -274,7 +274,7 @@
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="jobType"></p>
                             <select class="form-control d-none editable-input" id="editTypeQuick" name="type">
-                                <option value="Client">Client</option>
+                                <option value="Agency">Agency</option>
                                 <option value="Private">Private</option>
                             </select>
                         </div>
@@ -301,7 +301,7 @@
                     </div>
 
                     <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Pay Rate</label>
+                        <label class="text-muted small">Job Value</label>
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="jobRate"></p>
                             <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
@@ -396,7 +396,7 @@
                             <label class="d-block mb-2 font-weight-bold">Job Type</label>
                             <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
                                 <label class="btn btn-outline-secondary w-50">
-                                    <input type="radio" name="type" value="Client" autocomplete="off" required> Client
+                                    <input type="radio" name="type" value="Agency" autocomplete="off" required> Agency
                                 </label>
                                 <label class="btn btn-outline-secondary w-50">
                                     <input type="radio" name="type" value="Private" autocomplete="off" required> Private
@@ -928,8 +928,6 @@
         $('.form-display').removeClass('d-none');
         $('#saveQuickEditBtn').addClass('d-none');
     });
-
-
 
 
 </script>

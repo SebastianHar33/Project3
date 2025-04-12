@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.7/css/dataTables.dataTables.min.css">
     <script src="https://cdn.datatables.net/2.1.7/js/dataTables.min.js"></script>
 
+
     <?= $this->Html->script(['sb-admin-2.min.js',"Chart.origin.js"]); ?>
     <?= $this->Html->css('/css/sb-admin-2.min.css') ?>
     <style>
@@ -157,14 +158,14 @@
                             </form>
                         </div>
                     </li>-->
-                    <li class="nav-item dropdown no-arrow">
+                    <!-- <li class="nav-item dropdown no-arrow">
                         <?php if ($this->request->getSession()->read('Admin.User')): ?>
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small"><?= h($this->request->getSession()->read('Admin.User.name')) ?></span> <!-- Show logged in user's name -->
                             </a>
                             <!-- Dropdown - User Information -->
-                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                    <!--<div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
                                 <a class="dropdown-item" href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'profile'], ["class"=>"nav-link"]) ?>">
                                     <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Profile
@@ -174,13 +175,13 @@
                                     <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Logout
                                 </a>
-                            </div>
+                            </div> -->
                         <?php else: ?>
                             <!-- If not logged in, show login/register links -->
-                            <a href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'login', 'class' => "nav-link"]) ?>">Login</a>
+                            <!--<a href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'login', 'class' => "nav-link"]) ?>">Login</a> -->
                             <!--<a href="<?= $this->Url->build(["plugin" => false,'controller' => 'User', 'action' => 'register', 'class' => "nav-link"]) ?>">Register</a>-->
                         <?php endif; ?>
-                    </li>
+                    <!--</li> -->
                 </ul>
             </nav>
             <?= $this->Flash->render() ?>

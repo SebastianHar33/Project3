@@ -90,21 +90,15 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $query = $this->Jobs->find()
-            ->contain(['Clients']);
+        $jobs = $this->Jobs->find()
+            ->where(['status' => 'Completed'])
+            ->contain(['Clients'])
+            ->orderBy(['Jobs.dateStartTime' => 'DESC'])
+            ->all();
 
-        $this->paginate = [
-            'limit' => 10,
-            'order' => ['dateStartTime' => 'ASC']
-        ];
-
-        $jobs = $this->paginate($this->Jobs->find()->where(['status' => 'Completed']));
-
-
-        $allJobs = $this->Jobs->find()->toArray();
         $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs', 'allJobs', 'clients'));
+        $this->set(compact('jobs', 'clients'));
     }
 
     /**
