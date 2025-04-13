@@ -24,7 +24,8 @@ class ClientsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        $query = $this->Clients->find();
+        $query = $this->Clients->find()
+            ->contain(['Jobs']); // load related jobs
 
         $search = $this->request->getQuery('search');
 

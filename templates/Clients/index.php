@@ -72,7 +72,7 @@
                                 <td><?= h($client->type) ?></td>
                                 <td>
                                     <div class="d-flex justify-content-center gap-2 flex-wrap">
-                                        <!-- Single button for View/Edit -->
+                                        <!-- Single button for View/Edit. Notice the data-related-jobs attribute uses the related_jobs element -->
                                         <button type="button" class="btn btn-outline-primary btn-sm px-3"
                                                 data-toggle="modal"
                                                 data-target="#clientDetailsModal"
@@ -80,7 +80,8 @@
                                                 data-name="<?= h($client->name) ?>"
                                                 data-email="<?= h($client->email) ?>"
                                                 data-phone="<?= h($client->phone) ?>"
-                                                data-type="<?= h($client->type) ?>">
+                                                data-type="<?= h($client->type) ?>"
+                                                data-related-jobs="<?= htmlentities($this->element('related_jobs', ['client' => $client]), ENT_QUOTES) ?>">
                                             <?= __('View') ?>
                                         </button>
                                         <!-- Custom Delete Button -->
@@ -143,27 +144,6 @@
                         </ul>
                     </nav>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Delete Confirmation Modal -->
-<div class="modal fade" id="deleteConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmationLabel" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="deleteConfirmationLabel"><?= __('Confirm Delete') ?></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="<?= __('Close') ?>">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p id="deleteConfirmationMessage"></p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal"><?= __('Cancel') ?></button>
-                <button type="button" class="btn btn-danger" id="confirmDeleteButton"><?= __('Delete') ?></button>
             </div>
         </div>
     </div>
@@ -240,6 +220,10 @@
                             </div>
                         </div>
                     </div>
+                </div>
+                <!-- Related Jobs Section -->
+                <div id="relatedJobsContainer" class="mt-4">
+                    <!-- The related jobs HTML will be loaded here from the button data attribute -->
                 </div>
             </div>
             <div class="modal-footer bg-white border-top-0">
@@ -320,7 +304,76 @@
     </div>
 </div>
 
-<!-- JS Section -->
+<!-- Custom Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmationLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteConfirmationLabel"><?= __('Confirm Delete') ?></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="<?= __('Close') ?>">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteConfirmationMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"><?= __('Cancel') ?></button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteButton"><?= __('Delete') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Modal HTML (Include this once on the page) -->
+<div class="modal fade" id="jobDetailsModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg rounded-lg">
+            <div class="modal-header bg-white border-bottom-0">
+                <h5 class="modal-title font-weight-bold d-flex align-items-center" id="jobDetailsLabel">
+                    <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
+                </h5>
+                <button type="button" class="close text-muted" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body py-4 px-5">
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <small class="text-muted">Client</small>
+                        <p class="h6 text-dark mb-0" id="jobAgency"></p>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <small class="text-muted">Duration</small>
+                        <p class="h6 text-dark mb-0"><span id="jobDuration"></span> hours</p>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <small class="text-muted">Start Time</small>
+                        <p class="h6 text-dark mb-0" id="jobStartTime"></p>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <small class="text-muted">Job Type</small>
+                        <p class="h6 text-dark mb-0" id="jobType"></p>
+                    </div>
+                    <div class="col-12 mb-4">
+                        <small class="text-muted">Address</small>
+                        <p class="h6 text-dark mb-0" id="jobAddress"></p>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted d-block mb-2">Notes</small>
+                        <div class="p-3 bg-light rounded border-left border-primary">
+                            <p class="mb-0 text-dark" id="jobNotes"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+                    <i class="fas fa-times mr-1"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?= $this->Html->scriptBlock(<<<'JS'
     // For Client Quick Edit Modal
     $(document).ready(function () {
@@ -333,6 +386,7 @@
             const email = button.data('email');
             const phone = button.data('phone');
             const type = button.data('type');
+            const relatedJobsHTML = button.data('related-jobs');
             // Set data in modal view fields
             modal.find('#editClientIdQuick').val(id);
             modal.find('#clientNameDisplay').text(name);
@@ -354,6 +408,13 @@
             modal.find('.editable-input').addClass('d-none');
             modal.find('.form-display').removeClass('d-none');
             $('#saveClientQuickEditBtn').addClass('d-none');
+            
+            // Load the related jobs into the container
+            if (relatedJobsHTML && relatedJobsHTML.trim() !== '') {
+                $('#relatedJobsContainer').html(relatedJobsHTML);
+            } else {
+                $('#relatedJobsContainer').html('<p class="text-muted">No related jobs found.</p>');
+            }
         });
 
         $('#toggleClientEditBtn').on('click', function () {
@@ -390,7 +451,7 @@
                 'method': 'post',
                 'action': deleteUrl
             });
-            // Append CSRF token from meta tag
+            // Append CSRF token from meta tag if available
             const csrfToken = $('meta[name="csrfToken"]').attr('content');
             if (csrfToken) {
                 form.append($('<input>', {
@@ -400,6 +461,16 @@
                 }));
             }
             form.appendTo('body').submit();
+        });
+    });
+
+    $(document).ready(function(){
+        $('#relatedJobsTable').DataTable({
+            "paging": true,
+            "ordering": true,
+            "info": false,
+            "searching": false,
+            "lengthChange": false
         });
     });
 JS

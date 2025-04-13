@@ -82,14 +82,6 @@
                 ]) ?>
             </div>
 
-            <!-- Display the associated client's type as read-only -->
-            <div class="form-group">
-                <label class="text-muted font-weight-bold">
-                    <i class="fas fa-info-circle mr-1"></i> Client Type
-                </label>
-                <input type="text" class="form-control rounded" value="<?= h($job->client->type ?? 'Not set') ?>" readonly>
-            </div>
-
             <div class="mt-4 text-right">
                 <?= $this->Form->button('Save Changes', [
                     'class' => 'btn btn-success px-4',
