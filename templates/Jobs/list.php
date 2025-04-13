@@ -55,7 +55,17 @@
                                 <td><?= h($job->title) ?></td>
                                 <td><?= h($clients[$job->agency_id]) ?></td>
                                 <td>$<?= h($job->rate) ?></td>
-                                <td><?= h($job->duration) ?></td>
+                                <td>
+                                    <?php
+                                    $duration = (float)$job->duration;
+                                    $hours = floor($duration);
+                                    $minutes = round(($duration - $hours) * 60);
+                                    echo h($hours) . ' hr' . ($hours != 1 ? 's' : '');
+                                    if ($minutes > 0) {
+                                        echo ' ' . $minutes . ' minutes';
+                                    }
+                                    ?>
+                                </td>
                                 <td data-order="<?= $job->dateStartTime->format('Y-m-d H:i:s') ?>">
                                     <?= h($job->dateStartTime->format('d/m/y, g:i a')) ?>
                                 </td>
@@ -129,7 +139,7 @@
                 </h5>
                 <div class="btn-group">
                     <button class="btn btn-large btn-light d-flex align-items-center" id="toggleEditBtn">
-                        <i class="fas fa-edit mr"></i>
+                        <i class="fas fa-edit mr-2"></i> Edit
                     </button>
                     <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -141,10 +151,8 @@
             <?= $this->Form->control('id', ['type' => 'hidden', 'id' => 'editJobIdQuick']) ?>
 
             <div class="modal-body py-4 px-5">
-
                 <h6 class="text-primary font-weight-bold mb-3">Basic Information</h6>
                 <div class="row">
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Job Mode</label>
                         <div class="position-relative">
@@ -157,7 +165,6 @@
                         </div>
                     </div>
 
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Client</label>
                         <div class="position-relative">
@@ -169,23 +176,22 @@
                             </select>
                         </div>
                     </div>
+
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Type</label>
                         <div class="position-relative">
-                            <p class="form-display h6 mb-0 " id="jobType"></p>
+                            <p class="form-display h6 mb-0" id="jobType"></p>
                             <select class="form-control d-none editable-input" id="editTypeQuick" name="type">
-                                <option value="Client">Client</option>
+                                <option value="Agency">Agency</option>
                                 <option value="Private">Private</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
-
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
                 <div class="row">
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Start Time</label>
                         <div class="position-relative">
@@ -194,15 +200,29 @@
                         </div>
                     </div>
 
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Duration</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobDuration"></p>
-                            <input type="number" class="form-control d-none editable-input" id="editDurationQuick" name="duration" min="1" max="12" />
+                        <div class="position-relative d-none editable-input" id="editDurationGroup">
+                            <div class="form-row">
+                                <div class="col">
+                                    <select class="form-control" name="duration_hours" id="editDurationHoursQuick">
+                                        <?php for ($i = 0; $i <= 12; $i++): ?>
+                                            <option value="<?= $i ?>"><?= $i ?> hrs</option>
+                                        <?php endfor; ?>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <select class="form-control" name="duration_minutes" id="editDurationMinutesQuick">
+                                        <option value="0">0 minutes</option>
+                                        <option value="15">15 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="45">45 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
+                        <p class="form-display h6 mb-0" id="jobDuration"></p>
                     </div>
-
 
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Pay Rate</label>
@@ -211,8 +231,6 @@
                             <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
                         </div>
                     </div>
-
-
 
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Payment Status</label>
@@ -225,10 +243,7 @@
                             </select>
                         </div>
                     </div>
-
-
                 </div>
-
 
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Location & Notes</h6>
@@ -321,7 +336,7 @@
             const agencyId = button.data('agencyid');
             const type = button.data('type');
             const startTime = button.data('starttime');
-            const duration = button.data('duration');
+            const duration = parseFloat(button.data('duration'));
             const rate = button.data('rate');
             const address = button.data('address');
             const notes = button.data('notes');
@@ -330,10 +345,13 @@
             modal.find('#editJobIdQuick').val(jobId);
             modal.find('#jobTitle').text(title);
             modal.find('#editTitleQuick').val(title);
+
             modal.find('#jobAgency').text(agency);
             modal.find('#editClientQuick').val(agencyId);
+
             modal.find('#jobType').text(type);
             modal.find('#editTypeQuick').val(type);
+
             modal.find('#editStartTimeQuick').val(startTime);
             const formatted = new Date(startTime).toLocaleString('en-AU', {
                 day: '2-digit',
@@ -345,14 +363,24 @@
             });
             modal.find('#jobStartTime').text(formatted);
 
-            modal.find('#jobDuration').text(duration + ' hrs');
-            modal.find('#editDurationQuick').val(duration);
+            // Duration split to hours and minutes
+            const hrs = Math.floor(duration);
+            const mins = Math.round((duration - hrs) * 60);
+            const durationText = `${hrs} hr${hrs !== 1 ? 's' : ''}` + (mins > 0 ? ` ${mins} minutes` : '');
+
+            modal.find('#jobDuration').text(durationText);
+            modal.find('#editDurationHoursQuick').val(hrs);
+            modal.find('#editDurationMinutesQuick').val(mins);
+
             modal.find('#jobRate').text('$' + rate);
             modal.find('#editRateQuick').val(rate);
+
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
+
             modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
             modal.find('#editNotesQuick').val(notes);
+
             modal.find('#jobPaymentStatus').text(paymentStatus ? paymentStatus : 'Not set');
             modal.find('#editPaymentStatusQuick').val(paymentStatus || '');
 
@@ -360,6 +388,7 @@
             $('.editable-view').removeClass('d-none');
             $('#saveQuickEditBtn').addClass('d-none');
         });
+
     });
     $('#toggleEditBtn').on('click', function () {
         $('.form-display').toggleClass('d-none');
