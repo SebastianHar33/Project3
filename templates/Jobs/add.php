@@ -20,7 +20,7 @@
                 <?php
                     echo $this->Form->control('agency_id', ['options' => $agencies, 'empty' => true]);
                     echo $this->Form->control('title');
-                    echo $this->Form->control('type');
+                    // Removed the "type" control here because the job's type is now derived from the associated client.
                     echo $this->Form->control('location');
                     echo $this->Form->control('dateStartTime', ['empty' => true]);
                     echo $this->Form->control('dateEndTime', ['empty' => true]);

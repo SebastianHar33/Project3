@@ -40,7 +40,6 @@ class Job extends Entity
     protected array $_accessible = [
         'agency_id' => true,
         'title' => true,
-        'type' => true,
         'location' => true,
         'dateStartTime' => true,
         'dateEndTime' => true,

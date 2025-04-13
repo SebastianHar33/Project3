@@ -32,6 +32,7 @@ class ClientsController extends AppController
             $query->where([
                 'OR' => [
                     'Clients.name LIKE' => '%' . $search . '%',
+                    'Clients.type LIKE' => '%' . $search . '%'  // Include type in the search criteria.
                 ]
             ]);
         }
@@ -45,7 +46,7 @@ class ClientsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        $client = $this->Clients->get($id, contain: ['Jobs']);
+        $client = $this->Clients->get($id, ['contain' => ['Jobs']]);
         $this->set(compact('client'));
     }
 
@@ -60,11 +61,11 @@ class ClientsController extends AppController
             $data = $this->request->getData();
             $confirm = $data['confirm_duplicate'] ?? false;
 
-            // Get all duplicates that match any of the fields
+            // Check for duplicates using name, email and phone.
             $duplicates = $this->Clients->find()
                 ->where([
                     'OR' => [
-                        'name' => $data['name'] ?? '',
+                        'name'  => $data['name'] ?? '',
                         'email' => $data['email'] ?? '',
                         'phone' => $data['phone'] ?? ''
                     ]
@@ -72,7 +73,6 @@ class ClientsController extends AppController
                 ->toArray();
 
             $duplicateFields = [];
-
             foreach ($duplicates as $dup) {
                 if (($data['name'] ?? '') === $dup->name) {
                     $duplicateFields['name'] = $dup->name;
@@ -86,13 +86,13 @@ class ClientsController extends AppController
             }
 
             if (!empty($duplicateFields) && !$confirm) {
-                // Store duplicates in session and return to trigger modal
+                // Store duplicates in session to trigger a modal confirmation.
                 $this->request->getSession()->write('DuplicateFields', $duplicateFields);
                 $this->set(compact('client'));
                 return;
             }
 
-            // Either no duplicates, or user confirmed to proceed
+            // Patch the entity—including the new "type" field—and save.
             $client = $this->Clients->patchEntity($client, $data);
             if ($this->Clients->save($client)) {
                 $this->Flash->success(__('The client has been saved.'));
@@ -104,13 +104,12 @@ class ClientsController extends AppController
         $this->set(compact('client'));
     }
 
-
     /**
-     * AJAX endpoint for checking duplicates before showing modal
+     * AJAX endpoint for checking duplicates before showing modal.
      */
     public function checkDuplicate()
     {
-        if (!$this->request->getSession()->read('Admin.User')) {
+        if (!$this->request->getSession()->read('Admin\User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
@@ -127,7 +126,7 @@ class ClientsController extends AppController
 
         $query = $this->Clients->find()->where([
             'OR' => [
-                'name' => $data['name'] ?? '',
+                'name'  => $data['name'] ?? '',
                 'email' => $data['email'] ?? '',
                 'phone' => $data['phone'] ?? ''
             ]
@@ -148,24 +147,28 @@ class ClientsController extends AppController
         return $this->response->withType('application/json')
             ->withStringBody(json_encode([
                 'isDuplicate' => !empty($duplicateFields),
-                'fields' => $duplicateFields
+                'fields'      => $duplicateFields
             ]));
     }
 
     public function edit($id = null)
     {
+        // If no id is passed as a parameter, fallback to the form data.
+        if ($id === null) {
+            $id = $this->request->getData('id');
+        }
+
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $client = $this->Clients->get($id, contain: []);
+        $client = $this->Clients->get($id, ['contain' => []]);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $client = $this->Clients->patchEntity($client, $this->request->getData());
             if ($this->Clients->save($client)) {
                 $this->Flash->success(__('The client has been saved.'));
                 return $this->redirect(['action' => 'index']);
             }
-
             $this->Flash->error(__('The client could not be saved. Please, try again.'));
         }
         $this->set(compact('client'));

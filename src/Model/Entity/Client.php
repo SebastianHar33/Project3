@@ -35,5 +35,6 @@ class Client extends Entity
         'created' => true,
         'modified' => true,
         'jobs' => true,
+        'type' => true,
     ];
 }

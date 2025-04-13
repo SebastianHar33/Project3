@@ -62,6 +62,12 @@ use Cake\I18n\DateTime;
                                 if ($jobStart->format('Y-m-d') <= $dayStr && $jobEnd->format('Y-m-d') >= $dayStr): ?>
                                     <div class="p-2 mb-2 bg-info text-white rounded">
                                         <?= h($job->title) ?>
+                                        <?php
+                                        // OPTIONAL: Display the associated client type as a badge.
+                                        if (isset($job->client->type) && !empty($job->client->type)) {
+                                            echo '<span class="badge badge-light ml-1">' . h($job->client->type) . '</span>';
+                                        }
+                                        ?>
                                     </div>
                             <?php endif; endforeach; ?>
                         </td>

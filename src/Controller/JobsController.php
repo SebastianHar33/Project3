@@ -33,8 +33,9 @@ class JobsController extends AppController
         if (!empty($queryParams['title'])) {
             $conditions['Jobs.title'] = $queryParams['title'];
         }
+        // Update: filter on the client's type rather than a job field.
         if (!empty($queryParams['type'])) {
-            $conditions['Jobs.type'] = $queryParams['type'];
+            $conditions['Clients.type'] = $queryParams['type'];
         }
         if (!empty($queryParams['duration_min'])) {
             $conditions['Jobs.duration >='] = $queryParams['duration_min'];
@@ -48,12 +49,18 @@ class JobsController extends AppController
         if (!empty($queryParams['pay_max'])) {
             $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
+        
+        // Ensure we contain the Clients association so that the client type is available.
         $query = $this->Jobs->find()->contain(['Clients']);
         $jobs = $this->paginate($query);
-        $allJobs = $this->Jobs->find()->where($conditions)
+        
+        // Apply conditions and order for allJobs.
+        $allJobs = $this->Jobs->find()
+            ->where($conditions)
             ->contain(['Clients'])
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
+        
         $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
 
         $justRevertedId = $this->request->getSession()->read('JustRevertedJobId');
@@ -63,12 +70,14 @@ class JobsController extends AppController
 
         $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
 
-
+        // Loop through each job to set additional display properties.
         foreach ($allJobs as $job) {
             $startTime = new FrozenTime($job->dateStartTime);
             $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
             $job->status_class = $job->status_label === 'Upcoming' ? 'success' : 'secondary';
-            $job->type_class = $job->type === 'Client' ? 'primary' : 'warning';
+            // Retrieve type information from the associated client.
+            $clientType = isset($job->client) && isset($job->client->type) ? $job->client->type : null;
+            $job->type_class = $clientType === 'Client' ? 'primary' : 'warning';
         }
     }
 
@@ -85,7 +94,7 @@ class JobsController extends AppController
             'order' => ['dateStartTime' => 'ASC']
         ];
 
-        $jobs = $this->paginate($this->Jobs->find()->where(['status' => 'Completed']));
+        $jobs = $this->paginate($this->Jobs->find()->where(['status' => 'Completed'])->contain(['Clients']));
 
         $allJobs = $this->Jobs->find()->toArray();
         $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
@@ -244,7 +253,6 @@ class JobsController extends AppController
             $this->Flash->success(__('The job has been reverted to pending.'));
             $this->request->getSession()->write('JustRevertedJobId', $job->id);
             return $this->redirect(['action' => 'index']);
-
         } else {
             $this->Flash->error(__('The job could not be reverted. Please, try again.'));
         }

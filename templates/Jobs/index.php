@@ -21,17 +21,18 @@
         </button>
 
         <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="mb-0 font-weight-bold text-primary"><i class="fas fa-filter mr-2"></i> Filter Results</h5>
+            <h5 class="mb-0 font-weight-bold text-primary">
+                <i class="fas fa-filter mr-2"></i> Filter Results
+            </h5>
             <button class="btn btn-outline-primary" type="button" data-toggle="collapse" data-target="#advancedFilterCollapse" aria-expanded="false" aria-controls="advancedFilterCollapse">
                 <i class="fas fa-sliders-h mr-1"></i> Show/Hide
             </button>
         </div>
 
-
         <div class="collapse" id="advancedFilterCollapse">
             <?= $this->Form->create(null, ['type' => 'get', 'class' => 'card card-body shadow-sm border-left border-primary mb-4']) ?>
             <div class="form-row">
-
+                <!-- [Filter inputs remain unchanged] -->
                 <div class="form-group col-md-3">
                     <label><i class="fas fa-calendar-alt mr-1 text-secondary"></i> Month</label>
                     <?= $this->Form->control('month', [
@@ -41,7 +42,6 @@
                         'value' => $this->request->getQuery('month')
                     ]) ?>
                 </div>
-
                 <div class="form-group col-md-3">
                     <label><i class="fas fa-user mr-1 text-secondary"></i> Client</label>
                     <?= $this->Form->control('agency_id', [
@@ -52,7 +52,6 @@
                         'value' => $this->request->getQuery('agency_id')
                     ]) ?>
                 </div>
-
                 <div class="form-group col-md-3">
                     <label><i class="fas fa-briefcase mr-1 text-secondary"></i> Job Mode</label>
                     <?= $this->Form->control('title', [
@@ -63,7 +62,6 @@
                         'value' => $this->request->getQuery('title')
                     ]) ?>
                 </div>
-
                 <div class="form-group col-md-3">
                     <label><i class="fas fa-tag mr-1 text-secondary"></i> Job Type</label>
                     <?= $this->Form->control('type', [
@@ -74,7 +72,6 @@
                         'value' => $this->request->getQuery('type')
                     ]) ?>
                 </div>
-
                 <div class="form-group col-md-3">
                     <label><i class="fas fa-clock mr-1 text-secondary"></i> Duration (hrs)</label>
                     <div class="input-group">
@@ -85,7 +82,6 @@
                         <?= $this->Form->text('duration_max', ['class' => 'form-control', 'placeholder' => 'Max', 'value' => $this->request->getQuery('duration_max')]) ?>
                     </div>
                 </div>
-
                 <div class="form-group col-md-3">
                     <label><i class="fas fa-dollar-sign mr-1 text-secondary"></i> Pay ($)</label>
                     <div class="input-group">
@@ -96,23 +92,18 @@
                         <?= $this->Form->text('pay_max', ['class' => 'form-control', 'placeholder' => 'Max', 'value' => $this->request->getQuery('pay_max')]) ?>
                     </div>
                 </div>
-
                 <div class="form-group col-md-3 align-self-end">
                     <button type="submit" class="btn btn-primary btn-block">
                         <i class="fas fa-search mr-1"></i> Filter
                     </button>
-
                 </div>
-
                 <div class="form-group col-md-3 align-self-end">
                     <a href="<?= $this->Url->build(['action' => 'index']) ?>" class="btn btn-outline-secondary btn-block">
                         <i class="fas fa-times mr-1"></i> Reset
                     </a>
                 </div>
-
             </div>
             <?= $this->Form->end() ?>
-
         </div>
         <div class="row">
             <?php if (!empty($allJobs)): ?>
@@ -122,7 +113,6 @@
                         $isNew = false;
                         $isReverted = isset($justRevertedId) && $job->id == $justRevertedId;
                         $isJustAdded = isset($justAddedId) && $job->id == $justAddedId;
-
                         if (!empty($job->created)) {
                             try {
                                 $now = new \DateTime();
@@ -133,31 +123,25 @@
                                 $isNew = $isJustAdded;
                             }
                         }
-
                         ?>
-
                         <div class="col-sm-12 col-md-6 col-lg-4 mb-4">
                             <div class="card job-card job-card-modern h-100 <?= ($isNew || $isReverted) ? 'new-job' : '' ?>">
                                 <div class="card-body d-flex flex-column justify-content-between">
-
                                     <h5 class="font-weight-bold text-dark d-flex align-items-center mb-2">
                                         <i class="fas fa-user text-primary mr-2"></i><?= h($clients[$job->agency_id] ?? 'Unknown') ?>
                                     </h5>
-
                                     <div class="d-flex flex-wrap gap-2 align-items-center mb-3 pb-1">
                                         <div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
-                                            <span class="badge badge-pill badge-client-type"><?= h($job->type) ?></span>
+                                            <!-- Retrieve type from associated client -->
+                                            <span class="badge badge-pill badge-client-type"><?= h(isset($job->client) ? $job->client->type : 'N/A') ?></span>
                                             <span class="badge badge-pill badge-status"><?= h($job->status_label) ?></span>
-
                                             <?php if ($isReverted): ?>
                                                 <span class="badge badge-info ml-2" data-toggle="tooltip" title="Recently reverted from Completed">Reverted</span>
                                             <?php elseif ($isNew): ?>
                                                 <span class="badge badge-success ml-2" data-toggle="tooltip" title="Added recently!">New</span>
                                             <?php endif; ?>
                                         </div>
-
                                     </div>
-
                                     <div class="job-details-list mb-4">
                                         <div class="detail-item">
                                             <i class="fas fa-briefcase text-secondary"></i>
@@ -180,7 +164,6 @@
                                             <span class="value"><?= h($job->dateStartTime) ?></span>
                                         </div>
                                     </div>
-
                                     <div class="d-flex justify-content-between">
                                         <?= $this->Form->create(null, [
                                             'url' => ['action' => 'markCompleted', $job->id],
@@ -193,7 +176,6 @@
                                             Mark as Complete
                                         </button>
                                         <?= $this->Form->end() ?>
-
                                         <button class="btn btn-outline-primary btn-sm px-3"
                                                 data-toggle="modal"
                                                 data-target="#jobDetailsModal"
@@ -205,7 +187,7 @@
                                                 data-address="<?= h($job->location) ?>"
                                                 data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
                                                 data-notes="<?= h($job->notes) ?>"
-                                                data-type="<?= h($job->type) ?>"
+                                                data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
                                                 data-rate="<?= h($job->rate) ?>">
                                             <i class="fas fa-eye mr-1"></i> Details
                                         </button>
@@ -216,11 +198,11 @@
                     <?php endif; ?>
                 <?php endforeach; ?>
             <?php endif; ?>
-
         </div>
     </div>
 </div>
 
+<!-- Job Details Modal -->
 <div class="modal fade" id="jobDetailsModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content border-0 shadow rounded-lg">
@@ -240,10 +222,8 @@
             <?= $this->Form->control('id', ['type' => 'hidden', 'id' => 'editJobIdQuick']) ?>
 
             <div class="modal-body py-4 px-5">
-
                 <h6 class="text-primary font-weight-bold mb-3">Basic Information</h6>
                 <div class="row">
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Job Mode</label>
                         <div class="position-relative">
@@ -255,8 +235,6 @@
                             </select>
                         </div>
                     </div>
-
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Client</label>
                         <div class="position-relative">
@@ -268,19 +246,14 @@
                             </select>
                         </div>
                     </div>
-
+                    <!-- Removed the select control for job type; only display value -->
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Type</label>
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="jobType"></p>
-                            <select class="form-control d-none editable-input" id="editTypeQuick" name="type">
-                                <option value="Client">Client</option>
-                                <option value="Private">Private</option>
-                            </select>
                         </div>
                     </div>
                 </div>
-
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
                 <div class="row">
@@ -291,7 +264,6 @@
                             <input type="datetime-local" class="form-control d-none editable-input" id="editStartTimeQuick" name="dateStartTime" />
                         </div>
                     </div>
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Duration</label>
                         <div class="position-relative">
@@ -299,7 +271,6 @@
                             <input type="number" class="form-control d-none editable-input" id="editDurationQuick" name="duration" min="1" max="12" />
                         </div>
                     </div>
-
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Pay Rate</label>
                         <div class="position-relative">
@@ -308,7 +279,6 @@
                         </div>
                     </div>
                 </div>
-
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Location & Notes</h6>
                 <div class="form-group mb-4">
@@ -318,7 +288,6 @@
                         <input type="text" class="form-control d-none editable-input" id="editLocationQuick" name="location" />
                     </div>
                 </div>
-
                 <div class="form-group mb-0">
                     <label class="text-muted small d-block mb-2">Notes</label>
                     <div class="position-relative">
@@ -327,7 +296,6 @@
                     </div>
                 </div>
             </div>
-
             <div class="modal-footer bg-white border-top-0">
                 <button type="submit" class="btn btn-success d-none" id="saveQuickEditBtn">
                     <i class="fas fa-save mr-1"></i> Save Changes
@@ -336,7 +304,6 @@
                     <i class="fas fa-times mr-1"></i> Close
                 </button>
             </div>
-
             <?= $this->Form->end() ?>
         </div>
     </div>
@@ -345,7 +312,6 @@
 <div class="modal fade" id="addJobModal" tabindex="-1" role="dialog" aria-labelledby="addJobLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content border-0 shadow-lg rounded-lg">
-
             <div class="modal-header bg-white border-bottom-0">
                 <h5 class="modal-title font-weight-bold d-flex align-items-center">
                     <i class="fas fa-plus text-success mr-2"></i> Create New Job
@@ -354,9 +320,7 @@
                     <span>&times;</span>
                 </button>
             </div>
-
             <?= $this->Form->create(null, ['url' => ['action' => 'add'], 'id' => 'jobForm']) ?>
-
             <div class="modal-body px-5 pt-4 pb-2">
                 <ul class="nav nav-pills justify-content-between mb-4 px-3">
                     <li class="nav-item text-center">
@@ -372,7 +336,6 @@
                         <small class="d-block mt-1">Location</small>
                     </li>
                 </ul>
-
                 <div class="form-step animated fadeIn" id="step-1">
                     <div class="form-group">
                         <?= $this->Form->control('title', [
@@ -391,24 +354,8 @@
                             'required' => true
                         ]) ?>
                     </div>
-                    <div class="form-group">
-                        <div class="form-group">
-                            <label class="d-block mb-2 font-weight-bold">Job Type</label>
-                            <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-                                <label class="btn btn-outline-secondary w-50">
-                                    <input type="radio" name="type" value="Client" autocomplete="off" required> Client
-                                </label>
-                                <label class="btn btn-outline-secondary w-50">
-                                    <input type="radio" name="type" value="Private" autocomplete="off" required> Private
-                                </label>
-                            </div>
-
-
-                        </div>
-
-                    </div>
+                    <!-- Removed Job Type selection from the Add Job modal -->
                 </div>
-
                 <div class="form-step animated fadeIn d-none" id="step-2">
                     <div class="form-group">
                         <?= $this->Form->control('dateStartTime', [
@@ -420,7 +367,6 @@
                             'templates' => [
                                 'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a date</div></div>'
                             ]
-
                         ]) ?>
                     </div>
                     <div class="form-group">
@@ -448,12 +394,11 @@
                             'step' => '0.01',
                             'required' => true,
                             'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Pay must be between $1 and $9999 per hour </div></div>'
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Pay must be between $1 and $9999 per hour</div></div>'
                             ]
                         ]) ?>
                     </div>
                 </div>
-
                 <div class="form-step animated fadeIn d-none" id="step-3">
                     <div class="form-group">
                         <?= $this->Form->control('location', [
@@ -470,17 +415,16 @@
                         <?= $this->Form->control('notes', [
                             'label' => 'Notes',
                             'placeholder' => 'Enter any additional information',
-                            'class' => 'form-control']) ?>
+                            'class' => 'form-control'
+                        ]) ?>
                     </div>
                 </div>
             </div>
-
             <div class="modal-footer bg-light border-top-0 d-flex justify-content-between px-4 py-3">
                 <button type="button" class="btn btn-outline-secondary" id="prevStep">Back</button>
                 <button type="button" class="btn btn-primary" id="nextStep">Next</button>
                 <?= $this->Form->button('Submit', ['class' => 'btn btn-success d-none', 'id' => 'submitJob']) ?>
             </div>
-
             <?= $this->Form->end() ?>
         </div>
     </div>
@@ -850,17 +794,14 @@
 
 </style>
 
-
 <script>
     $(document).ready(function() {
         $('.toggle-edit').on('click', function () {
             const target = $(this).data('target');
             $('#saveQuickEditBtn').removeClass('d-none');
-
             $('#job' + target).toggleClass('d-none');
             $('#edit' + target + 'Quick').toggleClass('d-none');
         });
-
 
         $('#jobDetailsModal').on('show.bs.modal', function (event) {
             const button = $(event.relatedTarget);
@@ -870,6 +811,7 @@
             const title = button.data('title');
             const agency = button.data('agency');
             const agencyId = button.data('agencyid');
+            // Retrieve client type from the data-type attribute.
             const type = button.data('type');
             const startTime = button.data('starttime');
             const duration = button.data('duration');
@@ -885,7 +827,6 @@
             modal.find('#editClientQuick').val(agencyId);
 
             modal.find('#jobType').text(type);
-            modal.find('#editTypeQuick').val(type);
 
             modal.find('#editStartTimeQuick').val(startTime);
             const formatted = new Date(startTime).toLocaleString('en-AU', {
@@ -898,7 +839,6 @@
             });
             modal.find('#jobStartTime').text(formatted);
 
-
             modal.find('#jobDuration').text(duration + ' hrs');
             modal.find('#editDurationQuick').val(duration);
 
@@ -908,7 +848,7 @@
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
 
-            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
+            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
             modal.find('#editNotesQuick').val(notes);
 
             $('.editable-input').addClass('d-none');
@@ -920,18 +860,12 @@
             $('.form-display').toggleClass('d-none');
             $('#saveQuickEditBtn').toggleClass('d-none');
         });
-
-
     });
     $('#jobDetailsModal').on('hidden.bs.modal', function () {
         $('.editable-input').addClass('d-none');
-        $('.form-display').removeClass('d-none');
+        $('.editable-view').removeClass('d-none');
         $('#saveQuickEditBtn').addClass('d-none');
     });
-
-
-
-
 </script>
 
 <script>
@@ -984,7 +918,6 @@
     $(function () {
         $('[data-toggle="tooltip"]').tooltip();
     });
-
 </script>
 
 <script>
@@ -996,13 +929,7 @@
             allowClear: true,
             theme: 'default'
         });
-        $('input[name="type"]').each(function () {
-            if ($(this).is(':checked')) {
-                $(this).closest('label').addClass('active');
-            } else {
-                $(this).closest('label').removeClass('active');
-            }
-        });
+        // No changes to job type here, as it is removed from the add job modal.
     });
 
     $('input[name="type"]').each(function () {
@@ -1010,7 +937,4 @@
             $(this).closest('label').addClass('active');
         }
     });
-
 </script>
-
-
