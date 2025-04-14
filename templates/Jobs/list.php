@@ -50,7 +50,7 @@
                                         $isUpdated = false;
                                     }
                                 }
-                            }
+                            
                             ?>
                             <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">
                                 <td><?= h($job->title) ?></td>
@@ -84,7 +84,7 @@
                                             data-address="<?= h($job->location) ?>"
                                             data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
                                             data-notes="<?= h($job->notes) ?>"
-                                            data-type="<?= h($job->type) ?>"
+                                            data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
                                             data-rate="<?= h($job->rate) ?>"
                                             data-paymentstatus="<?= h($job->paymentStatus ?? '') ?>"
                                             title="View Details">

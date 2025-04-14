@@ -142,6 +142,8 @@ class JobsController extends AppController
             $data['duration'] = $hours + ($minutes / 60);
             unset($data['duration_hours'], $data['duration_minutes']);
 
+            $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
+
             $job = $this->Jobs->patchEntity($job, $data);
 
             if ($this->Jobs->save($job)) {
