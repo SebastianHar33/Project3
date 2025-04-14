@@ -36,18 +36,19 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <?php foreach ($jobs as $job): ?>
-                        <?php if ($job->status === 'Completed'): ?>
-                            <?php
-                            $isUpdated = false;
-                            if (!empty($job->modified)) {
-                                try {
-                                    $now = new \DateTime();
-                                    $modified = $job->modified;
-                                    $interval = $modified->diff($now);
-                                    $isUpdated = $interval->i < 5 && $interval->h === 0 && $interval->days === 0;
-                                } catch (\Exception $e) {
-                                    $isUpdated = false;
+                        <?php foreach ($jobs as $job): ?>
+                            <?php if ($job->status === 'Completed'): ?>
+                                <?php
+                                $isUpdated = false;
+                                if (!empty($job->modified)) {
+                                    try {
+                                        $now = new \DateTime();
+                                        $modified = $job->modified;
+                                        $interval = $modified->diff($now);
+                                        $isUpdated = $interval->i < 5 && $interval->h === 0 && $interval->days === 0;
+                                    } catch (\Exception $e) {
+                                        $isUpdated = false;
+                                    }
                                 }
                             }
                             ?>
@@ -90,39 +91,37 @@
                                         <i class="fas fa-eye"></i>
                                     </button>
 
-                                    <?= $this->Form->create(null, [
-                                        'url' => ['action' => 'delete', $job->id],
-                                        'method' => 'post',
-                                        'style' => 'display:inline-block;',
-                                        'id' => 'delete-form-' . $job->id
-                                    ]) ?>
-                                    <button type="submit"
-                                            class="btn btn-sm btn-outline-danger ml-1 delete-job"
-                                            data-toggle="tooltip"
-                                            title="Delete Job"
-                                            data-confirm="Deleting a job for <?= h($clients[$job->agency_id]) ?> is permanent. Are you sure?">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </button>
-                                    <?= $this->Form->end() ?>
-                                    <?= $this->Form->create(null, [
-                                        'url' => ['action' => 'revert', $job->id],
-                                        'method' => 'post',
-                                        'style' => 'display:inline-block;',
-                                        'id' => 'revert-form-' . $job->id
-                                    ]) ?>
-                                    <button type="submit"
-                                            class="btn btn-sm btn-outline-warning ml-1 revert-job"
-                                            data-toggle="tooltip"
-                                            title="Revert to upcoming"
-                                            data-confirm="Are you sure you want to move <?= h($clients[$job->agency_id]) ?> back to upcoming jobs?">
-                                        <i class="fas fa-undo"></i>
-                                    </button>
-                                    <?= $this->Form->end() ?>
+                                        <?= $this->Form->create(null, [
+                                            'url' => ['action' => 'delete', $job->id],
+                                            'method' => 'post',
+                                            'style' => 'display:inline-block;'
+                                        ]) ?>
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger ml-1 delete-job"
+                                                data-toggle="tooltip"
+                                                title="Delete Job"
+                                                data-confirm="Deleting a job for <?= h($clients[$job->agency_id]) ?> is permanent. Are you sure?">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        <?= $this->Form->end() ?>
 
-                                </td>
-                            </tr>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
+                                        <?= $this->Form->create(null, [
+                                            'url' => ['action' => 'revert', $job->id],
+                                            'method' => 'post',
+                                            'style' => 'display:inline-block;'
+                                        ]) ?>
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-warning ml-1 revert-job"
+                                                data-toggle="tooltip"
+                                                title="Revert to upcoming"
+                                                data-confirm="Are you sure you want to move <?= h($clients[$job->agency_id]) ?> back to upcoming jobs?">
+                                            <i class="fas fa-undo"></i>
+                                        </button>
+                                        <?= $this->Form->end() ?>
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
 
@@ -130,6 +129,8 @@
         </div>
     </div>
 </div>
+
+<!-- Job Details Modal -->
 <div class="modal fade" id="jobDetailsModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content border-0 shadow rounded-lg">
@@ -147,6 +148,7 @@
                 </div>
             </div>
 
+            <!-- Use the edit action if desired, or if you want to fully remove "type" from editing -->
             <?= $this->Form->create(null, ['url' => ['action' => 'edit'], 'id' => 'quickEditForm']) ?>
             <?= $this->Form->control('id', ['type' => 'hidden', 'id' => 'editJobIdQuick']) ?>
 
@@ -176,19 +178,15 @@
                             </select>
                         </div>
                     </div>
-
+                    <!-- Make sure there's no .form-display class here so it's always visible -->
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Type</label>
                         <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobType"></p>
-                            <select class="form-control d-none editable-input" id="editTypeQuick" name="type">
-                                <option value="Agency">Agency</option>
-                                <option value="Private">Private</option>
-                            </select>
+                            <!-- A read-only paragraph (never hidden on edit) -->
+                            <p class="h6 mb-0" id="jobType"></p>
                         </div>
                     </div>
                 </div>
-
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
                 <div class="row">
@@ -254,7 +252,6 @@
                         <input type="text" class="form-control d-none editable-input" id="editLocationQuick" name="location" />
                     </div>
                 </div>
-
                 <div class="form-group mb-0">
                     <label class="text-muted small d-block mb-2">Notes</label>
                     <div class="position-relative">
@@ -263,7 +260,6 @@
                     </div>
                 </div>
             </div>
-
             <div class="modal-footer bg-white border-top-0">
                 <button type="submit" class="btn btn-success d-none" id="saveQuickEditBtn">
                     <i class="fas fa-save mr-1"></i> Save Changes
@@ -272,7 +268,6 @@
                     <i class="fas fa-times mr-1"></i> Close
                 </button>
             </div>
-
             <?= $this->Form->end() ?>
         </div>
     </div>
@@ -309,23 +304,12 @@
     }
 </style>
 
-
 <script>
     $(function () {
         $('[data-toggle="tooltip"]').tooltip();
     });
-</script>
 
-
-<script>
     $(document).ready(function () {
-        $('.toggle-edit').on('click', function () {
-            const target = $(this).data('target');
-            $('#saveQuickEditBtn').removeClass('d-none');
-            $('#job' + target).toggleClass('d-none');
-            $('#edit' + target + 'Quick').toggleClass('d-none');
-        });
-
         $('#jobDetailsModal').on('show.bs.modal', function (event) {
             const button = $(event.relatedTarget);
             const modal = $(this);
@@ -334,7 +318,7 @@
             const title = button.data('title');
             const agency = button.data('agency');
             const agencyId = button.data('agencyid');
-            const type = button.data('type');
+            const type = button.data('type'); // from the associated client
             const startTime = button.data('starttime');
             const duration = parseFloat(button.data('duration'));
             const rate = button.data('rate');
@@ -349,10 +333,11 @@
             modal.find('#jobAgency').text(agency);
             modal.find('#editClientQuick').val(agencyId);
 
+            // Type is always displayed as read only:
             modal.find('#jobType').text(type);
-            modal.find('#editTypeQuick').val(type);
 
             modal.find('#editStartTimeQuick').val(startTime);
+            // Format date/time for display
             const formatted = new Date(startTime).toLocaleString('en-AU', {
                 day: '2-digit',
                 month: '2-digit',
@@ -384,8 +369,11 @@
             modal.find('#jobPaymentStatus').text(paymentStatus ? paymentStatus : 'Not set');
             modal.find('#editPaymentStatusQuick').val(paymentStatus || '');
 
+            // Hide edit inputs by default
             $('.editable-input').addClass('d-none');
-            $('.editable-view').removeClass('d-none');
+            // Show display paragraphs
+            $('.form-display').removeClass('d-none');
+            // Hide save button
             $('#saveQuickEditBtn').addClass('d-none');
         });
 
@@ -397,11 +385,22 @@
     });
     $('#jobDetailsModal').on('hidden.bs.modal', function () {
 
-        $('.form-display').removeClass('d-none');
-        $('.editable-input').addClass('d-none');
-        $('#saveQuickEditBtn').addClass('d-none');
+        $('#toggleEditBtn').on('click', function () {
+            // Toggle all editable inputs vs. displayed text
+            $('.editable-input').toggleClass('d-none');
+            $('.form-display').toggleClass('d-none');
+
+            // Toggle Save button
+            $('#saveQuickEditBtn').toggleClass('d-none');
+        });
     });
 
+    // On closing the modal, revert everything to display-only mode
+    $('#jobDetailsModal').on('hidden.bs.modal', function () {
+        $('.editable-input').addClass('d-none');
+        $('.form-display').removeClass('d-none');
+        $('#saveQuickEditBtn').addClass('d-none');
+    });
 </script>
 
 <script>

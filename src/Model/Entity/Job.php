@@ -42,7 +42,6 @@ class Job extends Entity
         'agency_id' => true,
         'user_id' => true,
         'title' => true,
-        'type' => true,
         'location' => true,
         'dateStartTime' => true,
         'dateEndTime' => true,

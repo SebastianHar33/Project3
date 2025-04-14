@@ -80,6 +80,10 @@ class ClientsTable extends Table
                 'message' => 'Phone number must be 8–10 digits.'
             ]);
 
+        $validator
+            ->scalar('type')
+            ->maxLength('type', 255)
+            ->allowEmptyString('type');
 
         return $validator;
     }

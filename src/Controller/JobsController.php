@@ -3,19 +3,13 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\I18n\FrozenTime;
 use Cake\I18n\DateTime;
 
-/**
- * Jobs Controller
- *
- * @property \App\Model\Table\JobsTable $Jobs
- */
 class JobsController extends AppController
 {
     /**
      * Index method
-     *
-     * @return \Cake\Http\Response|null|void Renders view
      */
     public function index()
     {
@@ -30,41 +24,42 @@ class JobsController extends AppController
             'Jobs.user_id' => $userId
         ];
 
-        if (!empty($query['month'])) {
-            $monthStart = new \DateTime($query['month'] . '-01');
+        if (!empty($queryParams['month'])) {
+            $monthStart = new \DateTime($queryParams['month'] . '-01');
             $monthEnd = clone $monthStart;
             $monthEnd->modify('last day of this month');
             $conditions['Jobs.dateStartTime >='] = $monthStart->format('Y-m-d 00:00:00');
             $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
         }
-
-        if (!empty($query['agency_id'])) {
-            $conditions['Jobs.agency_id'] = $query['agency_id'];
+        if (!empty($queryParams['agency_id'])) {
+            $conditions['Jobs.agency_id'] = $queryParams['agency_id'];
         }
-        if (!empty($query['title'])) {
-            $conditions['Jobs.title'] = $query['title'];
+        if (!empty($queryParams['title'])) {
+            $conditions['Jobs.title'] = $queryParams['title'];
         }
-        if (!empty($query['type'])) {
-            $conditions['Jobs.type'] = $query['type'];
+        // Update: filter on the client's type rather than a job field.
+        if (!empty($queryParams['type'])) {
+            $conditions['Clients.type'] = $queryParams['type'];
         }
-        if (!empty($query['duration_min'])) {
-            $conditions['Jobs.duration >='] = $query['duration_min'];
+        if (!empty($queryParams['duration_min'])) {
+            $conditions['Jobs.duration >='] = $queryParams['duration_min'];
         }
-        if (!empty($query['duration_max'])) {
-            $conditions['Jobs.duration <='] = $query['duration_max'];
+        if (!empty($queryParams['duration_max'])) {
+            $conditions['Jobs.duration <='] = $queryParams['duration_max'];
         }
-        if (!empty($query['pay_min'])) {
-            $conditions['Jobs.rate >='] = $query['pay_min'];
+        if (!empty($queryParams['pay_min'])) {
+            $conditions['Jobs.rate >='] = $queryParams['pay_min'];
         }
-        if (!empty($query['pay_max'])) {
-            $conditions['Jobs.rate <='] = $query['pay_max'];
+        if (!empty($queryParams['pay_max'])) {
+            $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
         $query = $this->Jobs->find()
             ->contain(['Clients'])
             ->where($conditions);
         $jobs = $this->paginate($query);
-        $allJobs = $this->Jobs
-            ->find()
+        
+        // Apply conditions and order for allJobs.
+        $allJobs = $this->Jobs->find()
             ->where($conditions)
             ->contain(['Clients'])
             ->orderBy(['dateStartTime' => 'ASC'])
@@ -84,10 +79,12 @@ class JobsController extends AppController
         $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
 
         foreach ($allJobs as $job) {
-            $startTime = new DateTime($job->dateStartTime);
+            $startTime = new FrozenTime($job->dateStartTime);
             $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
             $job->status_class = $job->status_label === 'Upcoming' ? 'success' : 'secondary';
-            $job->type_class = $job->type === 'Client' ? 'primary' : 'warning';
+            // Retrieve type information from the associated client.
+            $clientType = isset($job->client) && isset($job->client->type) ? $job->client->type : null;
+            $job->type_class = $clientType === 'Client' ? 'primary' : 'warning';
         }
     }
 
@@ -115,13 +112,6 @@ class JobsController extends AppController
         $this->set(compact('jobs','allJobs', 'clients'));
     }
 
-    /**
-     * View method
-     *
-     * @param string|null $id Job id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
     public function view($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
@@ -136,11 +126,6 @@ class JobsController extends AppController
         }
     }
 
-    /**
-     * Add method
-     *
-     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
-     */
     public function add()
     {
         if (!$this->request->getSession()->read('Admin.User')) {
@@ -190,7 +175,6 @@ class JobsController extends AppController
         if ($id === null) {
             $id = $this->request->getData('id');
         }
-
         if ($id === null) {
             $this->Flash->error(__('Invalid job ID.'));
             return $this->redirect(['action' => 'index']);
@@ -255,7 +239,6 @@ class JobsController extends AppController
         } else {
             $this->Flash->error(__('The job could not be deleted. Please try again.'));
         }
-
         return $this->redirect(['action' => 'list']);
     }
 
@@ -291,15 +274,12 @@ class JobsController extends AppController
 
         $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post']);
-
         $jobId = $this->request->getData('job_id');
         $newPaymentStatus = $this->request->getData('paymentStatus');
-
         if (empty($jobId)) {
             $this->Flash->error(__('Error: No job ID received.'));
             return $this->redirect(['action' => 'index']);
         }
-
         $job = $this->Jobs->get($jobId);
 
         if ($job->user_id !== $userId) {
@@ -308,16 +288,45 @@ class JobsController extends AppController
         }
 
         $job->paymentStatus = $newPaymentStatus;
-
         if ($this->Jobs->save($job)) {
             $this->Flash->success(__('Payment status updated successfully.'));
         } else {
             $this->Flash->error(__('Failed to update payment status. Please try again.'));
         }
-
         return $this->redirect(['action' => 'index']);
     }
 
+    /**
+     * Schedule method
+     *
+     * Displays a weekly schedule view (Monday to Sunday) for jobs overlapping a given week.
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function schedule()
+    {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+        // Use a date from query string or default to today.
+        $refDate = $this->request->getQuery('date') ?: date('Y-m-d');
+        $date = new FrozenTime($refDate);
+        // Calculate start of week (Monday) and end of week (Sunday)
+        $dayOfWeek = (int)$date->format('N'); // 1 (Monday) to 7 (Sunday)
+        $startOfWeek = clone $date;
+        $startOfWeek->subDays($dayOfWeek - 1);
+        $endOfWeek = clone $startOfWeek;
+        $endOfWeek->addDays(6);
+        // Fetch jobs overlapping this week.
+        $jobs = $this->Jobs->find()
+            ->where([
+                'dateStartTime <=' => $endOfWeek->format('Y-m-d 23:59:59'),
+                'dateEndTime >=' => $startOfWeek->format('Y-m-d 00:00:00')
+            ])
+            ->all();
+        $this->set(compact('jobs', 'startOfWeek', 'endOfWeek', 'refDate'));
+    }
+        
     public function revert($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {

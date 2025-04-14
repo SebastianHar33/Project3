@@ -20,15 +20,22 @@
             <table>
                 <tr>
                     <th><?= __('Client') ?></th>
-                    <td><?= $job->hasValue('agency') ? $this->Html->link($job->agency->name, ['controller' => 'Clients', 'action' => 'view', $job->agency->id]) : '' ?></td>
+                    <td>
+                        <?= $job->has('agency') ? $this->Html->link(
+                            $job->agency->name,
+                            ['controller' => 'Clients', 'action' => 'view', $job->agency->id]
+                        ) : '' ?>
+                    </td>
                 </tr>
                 <tr>
                     <th><?= __('Title') ?></th>
                     <td><?= h($job->title) ?></td>
                 </tr>
                 <tr>
-                    <th><?= __('Type') ?></th>
-                    <td><?= h($job->type) ?></td>
+                    <th><?= __('Client Type') ?></th>
+                    <td>
+                        <?= $job->has('agency') && isset($job->agency->type) ? h($job->agency->type) : '' ?>
+                    </td>
                 </tr>
                 <tr>
                     <th><?= __('Location') ?></th>

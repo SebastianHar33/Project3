@@ -72,11 +72,6 @@ class JobsTable extends Table
             ->notEmptyString('title');
 
         $validator
-            ->scalar('type')
-            ->maxLength('type', 255)
-            ->allowEmptyString('type');
-
-        $validator
             ->scalar('location')
             ->maxLength('location', 255)
             ->allowEmptyString('location');

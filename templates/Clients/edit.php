@@ -48,18 +48,21 @@
                     <fieldset>
                         <legend><?= __('Client Details') ?></legend>
                         <div class="row gx-2 gy-3">
+                            <!-- Name Input -->
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('name', [
                                     'class' => 'form-control',
                                     'label' => ['text' => __('Name'), 'class' => 'form-label']
                                 ]) ?>
                             </div>
+                            <!-- Email Input -->
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('email', [
                                     'class' => 'form-control',
                                     'label' => ['text' => __('Email'), 'class' => 'form-label']
                                 ]) ?>
                             </div>
+                            <!-- Phone Input -->
                             <div class="col-12 col-sm-6">
                                 <?= $this->Form->control('phone', [
                                     'type' => 'tel',
@@ -71,6 +74,26 @@
                                     'pattern' => '[0-9]{8,10}',
                                     'title' => __('Phone number must be 8–10 digits')
                                 ]) ?>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <!-- Multiple choice for client type using radio buttons, stacked vertically -->
+                                <div class="mb-2">
+                                    <label class="form-label"><?= __('Type') ?></label>
+                                    <?= $this->Form->control('type', [
+                                        'type' => 'radio',
+                                        'options' => [
+                                            'Agency' => 'Agency',
+                                            'Private' => 'Private'
+                                        ],
+                                        'legend' => false,
+                                        'label' => false,
+                                        'templates' => [
+                                            'radioWrapper' => '<div class="form-check mb-2">{{label}}</div>',
+                                            'radio' => '<input type="radio" name="{{name}}" value="{{value}}"{{attrs}} class="form-check-input"/>',
+                                            'radioLabel' => '<label class="form-check-label" for="{{id}}">{{text}}</label>',
+                                        ]
+                                    ]) ?>
+                                </div>
                             </div>
                         </div>
                     </fieldset>

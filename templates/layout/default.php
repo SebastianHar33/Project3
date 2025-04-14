@@ -6,16 +6,7 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <?php
-    $logoImageTag = $this->ContentBlock->image('logo');
-    preg_match('/src="([^"]+)"/', $logoImageTag, $matches);
-    $faviconUrl = $matches[1] ?? null;
-    ?>
-    <?php if ($faviconUrl): ?>
-        <link rel="icon" type="image/png" href="<?= $faviconUrl ?>?v=<?= time() ?>">
-    <?php endif; ?>
-
-
+    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/favicon.png') ?>?v=<?= time() ?>">
 
     <title>EasyWorks</title>
 
@@ -44,13 +35,15 @@
     <!-- Bootstrap core JavaScript-->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
+    <?= $this->Html->meta('csrfToken', $this->request->getAttribute('csrfToken')); ?>
+    
 </head>
 <body id="page-top">
 <div id="wrapper">
     <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
         <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/') ?>">
             <div class="sidebar-brand-icon">
-                <?= $this->html->image('logo-6.png', ['style' => 'max-width: 50px; height: auto;']); ?>
+                <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']); ?>
             </div>
             <div class="sidebar-brand-text mx-3"><?= $this->ContentBlock->text('website-title'); ?></div>
         </a>
@@ -76,6 +69,13 @@
                 <span>Completed Jobs</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'schedule']) ?>">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Schedule</span>
+            </a>
+        </li>
+
         <hr class="sidebar-divider">
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Payment', 'action' => 'index']) ?>">

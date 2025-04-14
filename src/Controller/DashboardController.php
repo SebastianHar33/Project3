@@ -55,7 +55,7 @@ class DashboardController extends AppController
 
         $startOfMonth = (clone $now)->modify('first day of this month')->setTime(0, 0, 0);
         $endOfMonth = (clone $now)->modify('last day of this month')->setTime(23, 59, 59);
-              
+
         $targetEntity = $targetsTable->find()
             ->where(['user_id' => $userId])
             ->where(['month' => $startOfMonth->format('Y-m-d')])
@@ -67,7 +67,7 @@ class DashboardController extends AppController
             ->select(['total' => 'SUM(rate * duration)'])
             ->where(['user_id' => $userId])
             ->where([
-                //'OR' => [['status IS' => null], ['status !=' => 'Completed']],
+                'OR' => [['status IS' => null], ['status !=' => 'Completed']],
                 'dateStartTime >=' => $startOfMonth,
                 'dateStartTime <=' => $endOfMonth
             ])
