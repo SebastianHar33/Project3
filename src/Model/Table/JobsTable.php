@@ -99,7 +99,6 @@ class JobsTable extends Table
         $validator
             ->decimal('duration')
             ->numeric('duration', 'Duration must be a number.')
-            ->greaterThan('duration', 0, 'Duration must be greater than 0.')
             ->lessThanOrEqual('duration', 12, 'Duration cannot exceed 12 hours.')
             ->allowEmptyString('duration');
 

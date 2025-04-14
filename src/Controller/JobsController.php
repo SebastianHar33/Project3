@@ -97,26 +97,15 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $userId = $this->request->getSession()->read('Admin.User.id');
-        $query = $this->Jobs->find()
+        $jobs = $this->Jobs->find()
+            ->where(['status' => 'Completed'])
             ->contain(['Clients'])
-            ->where([
-                'Jobs.user_id' => $userId,
-                'Jobs.status' => 'Completed'
-            ]);
+            ->orderBy(['Jobs.dateStartTime' => 'DESC'])
+            ->all();
 
-        $this->paginate = [
-            'limit' => 10,
-            'order' => ['dateStartTime' => 'ASC']
-        ];
-
-        $jobs = $this->paginate($query);
-        $allJobs = $this->Jobs->find()
-            ->where(['user_id' => $userId])
-            ->toArray();
         $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs', 'allJobs', 'clients'));
+        $this->set(compact('jobs', 'clients'));
     }
 
     /**
@@ -154,19 +143,29 @@ class JobsController extends AppController
         $job = $this->Jobs->newEmptyEntity();
         if ($this->request->is('post')) {
             $data = $this->request->getData();
-            $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
+
+            $hours = isset($data['duration_hours']) && $data['duration_hours'] !== '' ? (int)$data['duration_hours'] : 0;
+            $minutes = isset($data['duration_minutes']) && $data['duration_minutes'] !== '' ? (int)$data['duration_minutes'] : 0;
+
+            $data['duration'] = $hours + ($minutes / 60);
+            unset($data['duration_hours'], $data['duration_minutes']);
+
             $job = $this->Jobs->patchEntity($job, $data);
+
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been saved.'));
                 $this->request->getSession()->write('JustAddedJobId', $job->id);
                 return $this->redirect(['action' => 'index']);
             }
+
             $this->Flash->error(__('The job could not be saved. Please, try again.'));
         }
 
         $clients = $this->Jobs->Clients->find('list')->toArray();
         $this->set(compact('job', 'clients'));
     }
+
+
 
     /**
      * Edit method
@@ -181,8 +180,6 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $userId = $this->request->getSession()->read('Admin.User.id');
-        
         if ($id === null) {
             $id = $this->request->getData('id');
         }
@@ -193,14 +190,24 @@ class JobsController extends AppController
         }
 
         $job = $this->Jobs->get($id);
-        
-        if ($job->user_id !== $userId) {
-            $this->Flash->error(__('You are not authorized to edit this job.'));
-            return $this->redirect(['action' => 'index']);
-        }
 
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $job = $this->Jobs->patchEntity($job, $this->request->getData());
+            $data = $this->request->getData();
+
+            $hours = isset($data['duration_hours']) && $data['duration_hours'] !== '' ? (int)$data['duration_hours'] : 0;
+            $minutes = isset($data['duration_minutes']) && $data['duration_minutes'] !== '' ? (int)$data['duration_minutes'] : 0;
+            $totalDuration = $hours + ($minutes / 60);
+
+            if ($totalDuration <= 0) {
+                $this->Flash->error(__('Please enter a valid job duration.'));
+                return $this->redirect($this->referer());
+            }
+
+            $data['duration'] = $totalDuration;
+            unset($data['duration_hours'], $data['duration_minutes']);
+
+            $job = $this->Jobs->patchEntity($job, $data);
+
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been updated.'));
                 return $this->redirect($this->referer() ?: ['action' => 'index']);
@@ -211,6 +218,8 @@ class JobsController extends AppController
         $clients = $this->Jobs->Clients->find('list')->all()->toArray();
         $this->set(compact('job', 'clients'));
     }
+
+
 
     /**
      * Delete method

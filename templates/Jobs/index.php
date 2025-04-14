@@ -9,7 +9,7 @@
 
 <div class="container mt-4">
     <div class="card-body">
-        <h1 class="h3 text-gray-800">Jobs</h1>
+        <h1 class="h3 text-gray-800">Upcoming Jobs</h1>
 
         <button id="fabAddJob"
                 class="fab-add-job animate-pulse"
@@ -68,7 +68,7 @@
                     <label><i class="fas fa-tag mr-1 text-secondary"></i> Job Type</label>
                     <?= $this->Form->control('type', [
                         'label' => false,
-                        'options' => ['Client' => 'Client', 'Private' => 'Private'],
+                        'options' => ['Agency' => 'Agency', 'Private' => 'Private'],
                         'empty' => 'All',
                         'class' => 'form-control',
                         'value' => $this->request->getQuery('type')
@@ -172,7 +172,13 @@
                                         <div class="detail-item">
                                             <i class="fas fa-clock text-secondary"></i>
                                             <span class="label">Duration:</span>
-                                            <span class="value"><?= h($job->duration) ?> hrs</span>
+                                            <span class="value"><?php
+                                                $duration = $job->duration;
+                                                $hours = floor($duration);
+                                                $minutes = round(($duration - $hours) * 60);
+                                                ?>
+
+                                                <?= $hours ?> hr<?= 's' ?><?= $minutes > 0 ? " $minutes minutes" : '' ?></span>
                                         </div>
                                         <div class="detail-item">
                                             <i class="fas fa-calendar-alt text-secondary"></i>
@@ -229,7 +235,9 @@
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
-                    <button class="btn btn-sm btn-light" id="toggleEditBtn"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-large btn-light d-flex align-items-center" id="toggleEditBtn">
+                        <i class="fas fa-edit mr-2"></i> Edit
+                    </button>
                     <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -274,7 +282,7 @@
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="jobType"></p>
                             <select class="form-control d-none editable-input" id="editTypeQuick" name="type">
-                                <option value="Client">Client</option>
+                                <option value="Agency">Agency</option>
                                 <option value="Private">Private</option>
                             </select>
                         </div>
@@ -294,14 +302,32 @@
 
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Duration</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobDuration"></p>
-                            <input type="number" class="form-control d-none editable-input" id="editDurationQuick" name="duration" min="1" max="12" />
+                        <div class="position-relative d-none editable-input" id="editDurationGroup">
+                            <div class="form-row">
+                                <div class="col">
+                                    <select class="form-control" name="duration_hours" id="editDurationHoursQuick">
+                                        <option value="">Hours</option>
+                                        <?php for ($i = 0; $i <= 12; $i++): ?>
+                                            <option value="<?= $i ?>"><?= $i ?></option>
+                                        <?php endfor; ?>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <select class="form-control" name="duration_minutes" id="editDurationMinutesQuick">
+                                        <option value="0">0 minutes</option>
+                                        <option value="15">15 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="45">45 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
+                        <p class="form-display h6 mb-0" id="jobDuration"></p>
                     </div>
 
+
                     <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Pay Rate</label>
+                        <label class="text-muted small">Job Value</label>
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="jobRate"></p>
                             <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
@@ -379,7 +405,10 @@
                             'label' => 'Job Mode',
                             'options' => ['On Site' => 'On Site', 'Phone' => 'Phone', 'Video' => 'Video'],
                             'class' => 'form-control',
-                            'required' => true
+                            'required' => true,
+                            'templates' => [
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a Job Mode</div></div>'
+                            ]
                         ]) ?>
                     </div>
                     <div class="form-group">
@@ -388,7 +417,10 @@
                             'options' => $clients,
                             'class' => 'form-control select2',
                             'empty' => 'Select a client',
-                            'required' => true
+                            'required' => true,
+                            'templates' => [
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a client</div></div>'
+                            ]
                         ]) ?>
                     </div>
                     <div class="form-group">
@@ -396,16 +428,15 @@
                             <label class="d-block mb-2 font-weight-bold">Job Type</label>
                             <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
                                 <label class="btn btn-outline-secondary w-50">
-                                    <input type="radio" name="type" value="Client" autocomplete="off" required> Client
+                                    <input type="radio" name="type" value="Agency" autocomplete="off" required> Agency
                                 </label>
                                 <label class="btn btn-outline-secondary w-50">
                                     <input type="radio" name="type" value="Private" autocomplete="off" required> Private
                                 </label>
                             </div>
-
+                            <small id="jobTypeFeedback" class="text-danger d-none mt-2">Please select a job type.</small>
 
                         </div>
-
                     </div>
                 </div>
 
@@ -424,19 +455,35 @@
                         ]) ?>
                     </div>
                     <div class="form-group">
-                        <?= $this->Form->control('duration', [
-                            'label' => 'Duration (hours)',
-                            'class' => 'form-control',
-                            'type' => 'number',
-                            'placeholder' => 'Enter Duration in Hours',
-                            'min' => 1,
-                            'max' => 12,
-                            'required' => true,
-                            'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter a duration between 1 and 12 hours</div></div>'
-                            ]
-                        ]) ?>
+                        <label for="durationGroup">Duration</label>
+                        <div class="form-row" id="durationGroup">
+                            <div class="col">
+                                <?= $this->Form->control('duration_hours', [
+                                    'label' => 'Hours',
+                                    'type' => 'select',
+                                    'options' => ['' => ''] + array_combine(range(0, 12), range(0, 12)),
+                                    'class' => 'form-control',
+                                    'required' => true,
+                                    'id' => 'durationHours',
+                                    'templates' => [
+                                        'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter a value from 0 to 12 </div></div>'
+                                    ]
+                                ]) ?>
+                            </div>
+                            <div class="col">
+                                <?= $this->Form->control('duration_minutes', [
+                                    'label' => 'Minutes',
+                                    'type' => 'select',
+                                    'options' => ['0' => '0', '15' => '15', '30' => '30', '45' => '45'],
+                                    'class' => 'form-control',
+                                    'required' => true,
+                                    'id' => 'durationMinutes',
+                                ]) ?>
+                            </div>
+                        </div>
                     </div>
+
+
                     <div class="form-group">
                         <?= $this->Form->control('rate', [
                             'label' => 'Hourly Pay rate ($)',
@@ -487,6 +534,7 @@
 </div>
 
 <style>
+
     .reverted-job {
         animation: pulseRevert 2s ease-in-out;
         box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3);
@@ -898,9 +946,15 @@
             });
             modal.find('#jobStartTime').text(formatted);
 
+            const floatDuration = parseFloat(duration);
+            const hrs = Math.floor(floatDuration);
+            const mins = Math.round((floatDuration - hrs) * 60);
+            const durationText = `${hrs} hr${hrs !== 1 ? 's' : ''}` + (mins > 0 ? ` ${mins} minutes` : '');
 
-            modal.find('#jobDuration').text(duration + ' hrs');
-            modal.find('#editDurationQuick').val(duration);
+            modal.find('#jobDuration').text(durationText);
+            modal.find('#editDurationHoursQuick').val(hrs);
+            modal.find('#editDurationMinutesQuick').val(mins);
+
 
             modal.find('#jobRate').text('$' + rate);
             modal.find('#editRateQuick').val(rate);
@@ -931,8 +985,6 @@
     });
 
 
-
-
 </script>
 
 <script>
@@ -956,16 +1008,45 @@
             let isValid = true;
 
             $stepFields.each(function () {
+                const $field = $(this);
                 if (!this.checkValidity()) {
-                    $(this).addClass('is-invalid');
+                    $field.addClass('is-invalid');
+
+                    $field.off('input change').on('input change', function () {
+                        $field.removeClass('is-invalid');
+                    });
+
                     isValid = false;
                 } else {
-                    $(this).removeClass('is-invalid');
+                    $field.removeClass('is-invalid');
                 }
             });
 
+            const $jobTypeRadios = $('input[name="type"]');
+            const $jobTypeLabels = $jobTypeRadios.closest('label');
+            if (!$jobTypeRadios.is(':checked')) {
+                $('#jobTypeFeedback').removeClass('d-none');
+                $jobTypeLabels.addClass('is-invalid');
+                isValid = false;
+
+                $jobTypeRadios.off('change').on('change', function () {
+                    $('#jobTypeFeedback').addClass('d-none');
+                    $jobTypeLabels.removeClass('is-invalid');
+                });
+            } else {
+                $('#jobTypeFeedback').addClass('d-none');
+                $jobTypeLabels.removeClass('is-invalid');
+            }
+
             return isValid;
         }
+
+        $(document).on('blur', ':input', function () {
+            if (this.checkValidity()) {
+                $(this).removeClass('is-invalid');
+            }
+        });
+
 
         $('#nextStep').click(function () {
             if (validateStep(currentStep)) {
