@@ -49,7 +49,6 @@
                                     } catch (\Exception $e) {
                                         $isUpdated = false;
                                     }
-                                }
                             }
                             ?>
                             <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">

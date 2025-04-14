@@ -861,7 +861,6 @@
             const title = button.data('title');
             const agency = button.data('agency');
             const agencyId = button.data('agencyid');
-            // Retrieve client type from the data-type attribute.
             const type = button.data('type');
             const startTime = button.data('starttime');
             const duration = button.data('duration');
@@ -959,22 +958,6 @@
                     $field.removeClass('is-invalid');
                 }
             });
-
-            const $jobTypeRadios = $('input[name="type"]');
-            const $jobTypeLabels = $jobTypeRadios.closest('label');
-            if (!$jobTypeRadios.is(':checked')) {
-                $('#jobTypeFeedback').removeClass('d-none');
-                $jobTypeLabels.addClass('is-invalid');
-                isValid = false;
-
-                $jobTypeRadios.off('change').on('change', function () {
-                    $('#jobTypeFeedback').addClass('d-none');
-                    $jobTypeLabels.removeClass('is-invalid');
-                });
-            } else {
-                $('#jobTypeFeedback').addClass('d-none');
-                $jobTypeLabels.removeClass('is-invalid');
-            }
 
             return isValid;
         }
