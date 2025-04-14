@@ -861,12 +861,12 @@
             const title = button.data('title');
             const agency = button.data('agency');
             const agencyId = button.data('agencyid');
-            const type = button.data('type');
             const startTime = button.data('starttime');
             const duration = button.data('duration');
             const rate = button.data('rate');
             const address = button.data('address');
             const notes = button.data('notes');
+            const type = button.data('type');
 
             modal.find('#editJobIdQuick').val(jobId);
             modal.find('#jobTitle').text(title);
