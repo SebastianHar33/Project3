@@ -18,8 +18,9 @@ class PaymentController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      */
 
-    public function index()
+     public function index()
     {
+       
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
@@ -37,7 +38,6 @@ class PaymentController extends AppController
                 $selectedDate = DateTime::createFromFormat('Y-m', "$year-$month");
             }
         }
-
         $year = $selectedDate->format('Y');
         $month = $selectedDate->format('m');
 
@@ -52,6 +52,22 @@ class PaymentController extends AppController
             ])
             ->all();
 
+        $query = $jobsTable->find()
+            ->where([
+                'user_id' => $userId,
+                'status !=' => 'Completed',
+                'YEAR(dateStartTime)' => $year,
+                'MONTH(dateStartTime)' => $month
+            ])
+            ->order(['dateStartTime' => 'ASC']);
+        
+        
+        $this->paginate = [
+            'limit' => 5,
+            'order' => ['dateStartTime' => 'ASC']
+        ];
+        $payment = $this->paginate($query);
+        $this->set(compact('payment', 'paymentform', 'selectedDate'));
         $pendingJobs = $jobsTable->find()
             ->where([
                 'user_id' => $userId,
@@ -60,9 +76,9 @@ class PaymentController extends AppController
                 'MONTH(dateStartTime)' => $month
             ])
             ->all();
-
+             
         // Display pending by default
-        $payment = $pendingJobs;
+        //$payment = $pendingJobs;
 
         $targetRecord = $this->fetchTable('Target')->find()
             ->where([
@@ -71,10 +87,15 @@ class PaymentController extends AppController
                 'month' => $selectedDate->format('Y-m-01')
             ])
             ->first();
-
+        $newtargetItems = array();
         $targetIncome = $targetRecord->target ?? 0;
-
-        $totalEarned = array_reduce($payment->toList(), function ($sum, $job) {
+        
+        $paymentItems = $payment->items();
+        foreach ($paymentItems as $paymentItem){
+            array_push($newtargetItems, $paymentItem );
+        }
+      
+        $totalEarned = array_reduce($newtargetItems, function ($sum, $job) {
             return $sum + ($job->rate * $job->duration);
         }, 0);
 
@@ -94,7 +115,6 @@ class PaymentController extends AppController
         $progress = $targetIncome > 0 ? min(100, ($totalEarned / $targetIncome) * 100) : 0;
 
         $clients = $this->fetchTable('Clients')->find('list')->toArray();
-
         $this->set(compact(
             'targetIncome',
             'totalEarned',
