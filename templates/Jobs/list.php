@@ -5,7 +5,6 @@
  * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
-
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 text-gray-800">
@@ -24,16 +23,17 @@
             <div class="table-responsive">
                 <table class="table table-bordered table-hover" id="dataTable">
                     <thead class="thead-light">
-                        <tr>
-                            <th><?= $this->Paginator->sort('title', 'Job Mode') ?></th>
-                            <th><?= $this->Paginator->sort('agency_id', 'Client') ?></th>
-                            <th><?= $this->Paginator->sort('rate', '($) Pay per hour') ?></th>
-                            <th><?= $this->Paginator->sort('duration', 'Duration (hrs)') ?></th>
-                            <th><?= $this->Paginator->sort('dateStartTime', 'Start Time') ?></th>
-                            <th><?= $this->Paginator->sort('status', 'Status') ?></th>
-                            <th><?= $this->Paginator->sort('paymentStatus', 'Payment') ?></th>
-                            <th class="text-center"><?= __('Actions') ?></th>
-                        </tr>
+                    <tr>
+                        <th>Job Mode</th>
+                        <th>Client</th>
+                        <th>($) Pay per hour</th>
+                        <th>Duration (hrs)</th>
+                        <th>Start Time</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th class="text-center">Actions</th>
+
+                    </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($jobs as $job): ?>
@@ -50,33 +50,46 @@
                                         $isUpdated = false;
                                     }
                                 }
-                                ?>
-                                <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">
-                                    <td><?= h($job->title) ?></td>
-                                    <td><?= h($clients[$job->agency_id]) ?></td>
-                                    <td>$<?= h($job->rate) ?></td>
-                                    <td><?= h($job->duration) ?></td>
-                                    <td><?= h($job->dateStartTime->format('d/m/y, g:i a')) ?></td>
-                                    <td><span class="badge badge-pill badge-success"><?= h($job->status) ?></span></td>
-                                    <td><span class="badge badge-pill badge-info"><?= h($job->paymentStatus) ?></span></td>
-                                    <td class="text-center">
-                                        <button class="btn btn-sm btn-outline-secondary mr-1"
-                                                data-toggle="modal"
-                                                data-target="#jobDetailsModal"
-                                                data-id="<?= $job->id ?>"
-                                                data-title="<?= h($job->title) ?>"
-                                                data-agency="<?= h($clients[$job->agency_id]) ?>"
-                                                data-agencyid="<?= $job->agency_id ?>"
-                                                data-duration="<?= h($job->duration) ?>"
-                                                data-address="<?= h($job->location) ?>"
-                                                data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
-                                                data-notes="<?= h($job->notes) ?>"
-                                                data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
-                                                data-rate="<?= h($job->rate) ?>"
-                                                data-paymentstatus="<?= h($job->paymentStatus ?? '') ?>"
-                                                title="View Details">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
+                            }
+                            ?>
+                            <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">
+                                <td><?= h($job->title) ?></td>
+                                <td><?= h($clients[$job->agency_id]) ?></td>
+                                <td>$<?= h($job->rate) ?></td>
+                                <td>
+                                    <?php
+                                    $duration = (float)$job->duration;
+                                    $hours = floor($duration);
+                                    $minutes = round(($duration - $hours) * 60);
+                                    echo h($hours) . ' hr' . ($hours != 1 ? 's' : '');
+                                    if ($minutes > 0) {
+                                        echo ' ' . $minutes . ' minutes';
+                                    }
+                                    ?>
+                                </td>
+                                <td data-order="<?= $job->dateStartTime->format('Y-m-d H:i:s') ?>">
+                                    <?= h($job->dateStartTime->format('d/m/y, g:i a')) ?>
+                                </td>
+                                <td><span class="badge badge-pill badge-success"><?= h($job->status) ?></span></td>
+                                <td><span class="badge badge-pill badge-info"><?= h($job->paymentStatus) ?></span></td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-secondary mr-1"
+                                            data-toggle="modal"
+                                            data-target="#jobDetailsModal"
+                                            data-id="<?= $job->id ?>"
+                                            data-title="<?= h($job->title) ?>"
+                                            data-agency="<?= h($clients[$job->agency_id]) ?>"
+                                            data-agencyid="<?= $job->agency_id ?>"
+                                            data-duration="<?= h($job->duration) ?>"
+                                            data-address="<?= h($job->location) ?>"
+                                            data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
+                                            data-notes="<?= h($job->notes) ?>"
+                                            data-type="<?= h($job->type) ?>"
+                                            data-rate="<?= h($job->rate) ?>"
+                                            data-paymentstatus="<?= h($job->paymentStatus ?? '') ?>"
+                                            title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
 
                                         <?= $this->Form->create(null, [
                                             'url' => ['action' => 'delete', $job->id],
@@ -112,18 +125,6 @@
                     </tbody>
                 </table>
 
-                <div class="d-flex justify-content-between align-items-center mt-4">
-                    <div>
-                        <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} job(s) out of {{count}} total')) ?>
-                    </div>
-                    <nav>
-                        <ul class="pagination mb-0">
-                            <?= $this->Paginator->prev('«', ['class' => 'page-link'], null, ['class' => 'page-item disabled']) ?>
-                            <?= $this->Paginator->numbers(['modulus' => 5, 'class' => 'page-link']) ?>
-                            <?= $this->Paginator->next('»', ['class' => 'page-link'], null, ['class' => 'page-item disabled']) ?>
-                        </ul>
-                    </nav>
-                </div>
             </div>
         </div>
     </div>
@@ -138,8 +139,8 @@
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
-                    <button class="btn btn-sm btn-light" id="toggleEditBtn">
-                        <i class="fas fa-edit"></i>
+                    <button class="btn btn-large btn-light d-flex align-items-center" id="toggleEditBtn">
+                        <i class="fas fa-edit mr-2"></i> Edit
                     </button>
                     <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -165,6 +166,7 @@
                             </select>
                         </div>
                     </div>
+
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Client</label>
                         <div class="position-relative">
@@ -195,13 +197,31 @@
                             <input type="datetime-local" class="form-control d-none editable-input" id="editStartTimeQuick" name="dateStartTime" />
                         </div>
                     </div>
+
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Duration</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobDuration"></p>
-                            <input type="number" class="form-control d-none editable-input" id="editDurationQuick" name="duration" min="1" max="12" />
+                        <div class="position-relative d-none editable-input" id="editDurationGroup">
+                            <div class="form-row">
+                                <div class="col">
+                                    <select class="form-control" name="duration_hours" id="editDurationHoursQuick">
+                                        <?php for ($i = 0; $i <= 12; $i++): ?>
+                                            <option value="<?= $i ?>"><?= $i ?> hrs</option>
+                                        <?php endfor; ?>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <select class="form-control" name="duration_minutes" id="editDurationMinutesQuick">
+                                        <option value="0">0 minutes</option>
+                                        <option value="15">15 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="45">45 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
+                        <p class="form-display h6 mb-0" id="jobDuration"></p>
                     </div>
+
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Pay Rate</label>
                         <div class="position-relative">
@@ -209,6 +229,7 @@
                             <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
                         </div>
                     </div>
+
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Payment Status</label>
                         <div class="position-relative">
@@ -221,6 +242,7 @@
                         </div>
                     </div>
                 </div>
+
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Location & Notes</h6>
                 <div class="form-group mb-4">
@@ -298,7 +320,7 @@
             const agencyId = button.data('agencyid');
             const type = button.data('type'); // from the associated client
             const startTime = button.data('starttime');
-            const duration = button.data('duration');
+            const duration = parseFloat(button.data('duration'));
             const rate = button.data('rate');
             const address = button.data('address');
             const notes = button.data('notes');
@@ -326,8 +348,14 @@
             });
             modal.find('#jobStartTime').text(formatted);
 
-            modal.find('#jobDuration').text(duration + ' hrs');
-            modal.find('#editDurationQuick').val(duration);
+            // Duration split to hours and minutes
+            const hrs = Math.floor(duration);
+            const mins = Math.round((duration - hrs) * 60);
+            const durationText = `${hrs} hr${hrs !== 1 ? 's' : ''}` + (mins > 0 ? ` ${mins} minutes` : '');
+
+            modal.find('#jobDuration').text(durationText);
+            modal.find('#editDurationHoursQuick').val(hrs);
+            modal.find('#editDurationMinutesQuick').val(mins);
 
             modal.find('#jobRate').text('$' + rate);
             modal.find('#editRateQuick').val(rate);
@@ -335,15 +363,10 @@
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
 
-            // If there are any URLs in notes, transform them into links
-            const enrichedNotes = notes
-                ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>')
-                : 'No notes';
-            modal.find('#jobNotes').html(enrichedNotes);
+            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
             modal.find('#editNotesQuick').val(notes);
 
-            const displayPaymentStatus = paymentStatus ? paymentStatus : 'Not set';
-            modal.find('#jobPaymentStatus').text(displayPaymentStatus);
+            modal.find('#jobPaymentStatus').text(paymentStatus ? paymentStatus : 'Not set');
             modal.find('#editPaymentStatusQuick').val(paymentStatus || '');
 
             // Hide edit inputs by default
@@ -353,6 +376,14 @@
             // Hide save button
             $('#saveQuickEditBtn').addClass('d-none');
         });
+
+    });
+    $('#toggleEditBtn').on('click', function () {
+        $('.form-display').toggleClass('d-none');
+        $('.editable-input').toggleClass('d-none');
+        $('#saveQuickEditBtn').toggleClass('d-none');
+    });
+    $('#jobDetailsModal').on('hidden.bs.modal', function () {
 
         $('#toggleEditBtn').on('click', function () {
             // Toggle all editable inputs vs. displayed text
@@ -369,5 +400,18 @@
         $('.editable-input').addClass('d-none');
         $('.form-display').removeClass('d-none');
         $('#saveQuickEditBtn').addClass('d-none');
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $('#dataTable').DataTable({
+            "paging": true,
+            "searching": true,
+            "info": true,
+            "order": [[4, "desc"]],
+            "pageLength": 10
+        });
     });
 </script>

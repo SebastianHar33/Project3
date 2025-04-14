@@ -11,6 +11,7 @@ class DashboardController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+        $userId = $this->request->getSession()->read('Admin.User.id');
 
         $this->viewBuilder()->setLayout('default');
 
@@ -18,7 +19,7 @@ class DashboardController extends AppController
         $clientsTable = $this->fetchTable('Clients');
         $targetsTable = $this->fetchTable('Target');
 
-        $clients = $clientsTable->find('list', keyField: 'id', valueField: 'name')->toArray();
+        $clients = $clientsTable->find('list', keyField: 'id', valueField: 'name')->where(['user_id' => $userId])->toArray();
 
         //$now = new DateTime('2025-04-01');
 
@@ -30,6 +31,7 @@ class DashboardController extends AppController
         $today = $now->format('Y-m-d');
 
         $dailyTargetEntity = $targetsTable->find()
+            ->where(['user_id' => $userId])
             ->where(['month' => $today, 'type' => 'daily'])
             ->first();
 
@@ -38,6 +40,7 @@ class DashboardController extends AppController
 
         $dailyEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
+            ->where(['user_id' => $userId])
             ->where([
                 'OR' => [['status IS' => null], ['status !=' => 'Completed']],
                 'dateStartTime >=' => $startOfDay,
@@ -54,6 +57,7 @@ class DashboardController extends AppController
         $endOfMonth = (clone $now)->modify('last day of this month')->setTime(23, 59, 59);
 
         $targetEntity = $targetsTable->find()
+            ->where(['user_id' => $userId])
             ->where(['month' => $startOfMonth->format('Y-m-d')])
             ->first();
 
@@ -61,6 +65,7 @@ class DashboardController extends AppController
 
         $totalEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
+            ->where(['user_id' => $userId])
             ->where([
                 'OR' => [['status IS' => null], ['status !=' => 'Completed']],
                 'dateStartTime >=' => $startOfMonth,
@@ -74,6 +79,7 @@ class DashboardController extends AppController
         $progress = min($progress, 100);
 
         $pendingCount = $jobsTable->find()
+            ->where(['user_id' => $userId])
             ->where([
                 'status IS NULL OR status !=' => 'Completed',
                 'dateStartTime >=' => $startOfMonth,
@@ -83,6 +89,7 @@ class DashboardController extends AppController
 
 
         $completedCount = $jobsTable->find()
+            ->where(['user_id' => $userId])
             ->where(['status' => 'Completed',
                 'dateStartTime >=' => $startOfMonth,
                 'dateStartTime <=' => $endOfMonth
@@ -90,6 +97,7 @@ class DashboardController extends AppController
             ->count();
 
         $latestPendingJobs = $jobsTable->find()
+            ->where(['user_id' => $userId])
             ->where(['status IS NULL OR status !=' => 'Completed',
                 'dateStartTime >=' => $startOfMonth,
                 'dateStartTime <=' => $endOfMonth
@@ -99,6 +107,7 @@ class DashboardController extends AppController
             ->all();
 
         $latestCompletedJobs = $jobsTable->find()
+            ->where(['user_id' => $userId])
             ->where(['status' => 'Completed',
                 'dateStartTime >=' => $startOfMonth,
                 'dateStartTime <=' => $endOfMonth
@@ -132,8 +141,10 @@ class DashboardController extends AppController
 
         $monthDate = DateTime::now()->modify('first day of this month')->format('Y-m-d');
         $target = $this->request->getData('target');
+        $userId = $this->request->getSession()->read('Admin.User.id');
 
         $targetEntity = $targetsTable->find()
+            ->where(['user_id' => $userId])
             ->where(['month' => $monthDate])
             ->first();
 
@@ -141,6 +152,7 @@ class DashboardController extends AppController
             $targetEntity = $targetsTable->newEntity(['month' => $monthDate]);
         }
 
+        $target['user_id'] = $userId;
         $targetEntity->target = $target;
 
         if ($targetsTable->save($targetEntity)) {
@@ -156,11 +168,12 @@ class DashboardController extends AppController
     {
         $this->request->allowMethod(['post']);
         $targetsTable = $this->fetchTable('Target');
-
+        $userId = $this->request->getSession()->read('Admin.User.id');
         $today = DateTime::now()->format('Y-m-d');
         $newTarget = $this->request->getData('dailyTarget');
 
         $targetEntity = $targetsTable->find()
+            ->where(['user_id' => $userId])
             ->where(['month' => $today, 'type' => 'daily'])
             ->first();
 
@@ -171,6 +184,7 @@ class DashboardController extends AppController
         }
 
 
+        $targetEntity->user_id = $userId;
         $targetEntity->type = 'daily';
         $targetEntity->target = $newTarget;
 

@@ -17,8 +17,12 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $queryParams = $this->request->getQueryParams();
-        $conditions = ['Jobs.status !=' => 'Completed'];
+        $userId = $this->request->getSession()->read('Admin.User.id');
+        $query = $this->request->getQueryParams();
+        $conditions = [
+            'Jobs.status !=' => 'Completed',
+            'Jobs.user_id' => $userId
+        ];
 
         if (!empty($queryParams['month'])) {
             $monthStart = new \DateTime($queryParams['month'] . '-01');
@@ -49,9 +53,9 @@ class JobsController extends AppController
         if (!empty($queryParams['pay_max'])) {
             $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
-        
-        // Ensure we contain the Clients association so that the client type is available.
-        $query = $this->Jobs->find()->contain(['Clients']);
+        $query = $this->Jobs->find()
+            ->contain(['Clients'])
+            ->where($conditions);
         $jobs = $this->paginate($query);
         
         // Apply conditions and order for allJobs.
@@ -60,8 +64,12 @@ class JobsController extends AppController
             ->contain(['Clients'])
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
-        
-        $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
+        $clients = $this->Jobs->Clients
+            ->find('list', keyField: 'id', valueField: 'name')
+            ->where([
+                'user_id' => $userId
+            ])
+            ->toArray();
 
         $justRevertedId = $this->request->getSession()->read('JustRevertedJobId');
         $this->request->getSession()->delete('JustRevertedJobId');
@@ -70,7 +78,6 @@ class JobsController extends AppController
 
         $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
 
-        // Loop through each job to set additional display properties.
         foreach ($allJobs as $job) {
             $startTime = new FrozenTime($job->dateStartTime);
             $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
@@ -87,19 +94,22 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $query = $this->Jobs->find()->contain(['Clients']);
+        $userId = $this->request->getSession()->read('Admin.User.id');
 
-        $this->paginate = [
-            'limit' => 10,
-            'order' => ['dateStartTime' => 'ASC']
-        ];
+        $jobs = $this->Jobs->find()
+            ->contain(['Clients'])
+            ->where([
+                'status' => 'Completed',
+                'Jobs.user_id' => $userId])
+            ->orderBy(['Jobs.dateStartTime' => 'DESC'])
+            ->all();
 
-        $jobs = $this->paginate($this->Jobs->find()->where(['status' => 'Completed'])->contain(['Clients']));
+        $allJobs = $this->Jobs->find()
+            ->where(['user_id' => $userId])
+            ->toArray();
+        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $allJobs = $this->Jobs->find()->toArray();
-        $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
-
-        $this->set(compact('jobs', 'allJobs', 'clients'));
+        $this->set(compact('jobs','allJobs', 'clients'));
     }
 
     public function view($id = null)
@@ -107,8 +117,13 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        $job = $this->Jobs->get($id, ['contain' => ['Clients']]);
-        $this->set(compact('job'));
+        $userId = $this->request->getSession()->read('Admin.User.id');
+        $job = $this->Jobs->get($id, contain: ['Clients']);
+
+        if ($job->user_id !== $userId) {
+            $this->Flash->error(__('You are not authorized to view this job.'));
+            return $this->redirect(['action' => 'index']);
+        }
     }
 
     public function add()
@@ -119,12 +134,22 @@ class JobsController extends AppController
 
         $job = $this->Jobs->newEmptyEntity();
         if ($this->request->is('post')) {
-            $job = $this->Jobs->patchEntity($job, $this->request->getData());
+            $data = $this->request->getData();
+
+            $hours = isset($data['duration_hours']) && $data['duration_hours'] !== '' ? (int)$data['duration_hours'] : 0;
+            $minutes = isset($data['duration_minutes']) && $data['duration_minutes'] !== '' ? (int)$data['duration_minutes'] : 0;
+
+            $data['duration'] = $hours + ($minutes / 60);
+            unset($data['duration_hours'], $data['duration_minutes']);
+
+            $job = $this->Jobs->patchEntity($job, $data);
+
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been saved.'));
                 $this->request->getSession()->write('JustAddedJobId', $job->id);
                 return $this->redirect(['action' => 'index']);
             }
+
             $this->Flash->error(__('The job could not be saved. Please, try again.'));
         }
 
@@ -132,11 +157,21 @@ class JobsController extends AppController
         $this->set(compact('job', 'clients'));
     }
 
+
+
+    /**
+     * Edit method
+     *
+     * @param string|null $id Job id.
+     * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
     public function edit($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+
         if ($id === null) {
             $id = $this->request->getData('id');
         }
@@ -146,8 +181,24 @@ class JobsController extends AppController
         }
 
         $job = $this->Jobs->get($id);
+
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $job = $this->Jobs->patchEntity($job, $this->request->getData());
+            $data = $this->request->getData();
+
+            $hours = isset($data['duration_hours']) && $data['duration_hours'] !== '' ? (int)$data['duration_hours'] : 0;
+            $minutes = isset($data['duration_minutes']) && $data['duration_minutes'] !== '' ? (int)$data['duration_minutes'] : 0;
+            $totalDuration = $hours + ($minutes / 60);
+
+            if ($totalDuration <= 0) {
+                $this->Flash->error(__('Please enter a valid job duration.'));
+                return $this->redirect($this->referer());
+            }
+
+            $data['duration'] = $totalDuration;
+            unset($data['duration_hours'], $data['duration_minutes']);
+
+            $job = $this->Jobs->patchEntity($job, $data);
+
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been updated.'));
                 return $this->redirect($this->referer() ?: ['action' => 'index']);
@@ -159,13 +210,30 @@ class JobsController extends AppController
         $this->set(compact('job', 'clients'));
     }
 
+
+
+    /**
+     * Delete method
+     *
+     * @param string|null $id Job id.
+     * @return \Cake\Http\Response|null Redirects to index.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
     public function delete($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post', 'delete']);
         $job = $this->Jobs->get($id);
+
+        if ($job->user_id !== $userId) {
+            $this->Flash->error(__('You are not authorized to delete this job.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
         if ($this->Jobs->delete($job)) {
             $this->Flash->success(__('The job has been deleted.'));
         } else {
@@ -179,8 +247,16 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post']);
         $job = $this->Jobs->get($id);
+
+        if ($job->user_id !== $userId) {
+            $this->Flash->error(__('You are not authorized to mark this job as completed.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
         $job->status = 'Completed';
         if ($this->Jobs->save($job)) {
             $this->Flash->success(__('The job has been marked as completed.'));
@@ -195,6 +271,8 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post']);
         $jobId = $this->request->getData('job_id');
         $newPaymentStatus = $this->request->getData('paymentStatus');
@@ -203,6 +281,12 @@ class JobsController extends AppController
             return $this->redirect(['action' => 'index']);
         }
         $job = $this->Jobs->get($jobId);
+
+        if ($job->user_id !== $userId) {
+            $this->Flash->error(__('You are not authorized to update the payment status of this job.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
         $job->paymentStatus = $newPaymentStatus;
         if ($this->Jobs->save($job)) {
             $this->Flash->success(__('Payment status updated successfully.'));
@@ -245,8 +329,19 @@ class JobsController extends AppController
         
     public function revert($id = null)
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post']);
         $job = $this->Jobs->get($id);
+
+        if ($job->user_id !== $userId) {
+            $this->Flash->error(__('You are not authorized to revert this job.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
         $job->status = 'Pending';
 
         if ($this->Jobs->save($job)) {
@@ -259,5 +354,4 @@ class JobsController extends AppController
 
         return $this->redirect($this->referer(['action' => 'completed']));
     }
-
 }

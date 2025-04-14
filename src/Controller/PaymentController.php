@@ -18,11 +18,15 @@ class PaymentController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      */
 
-    public function index()
+     public function index()
     {
+       
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
+
         $paymentform = $this->Payment->newEmptyEntity();
         $selectedDate = DateTime::now();
 
@@ -34,7 +38,6 @@ class PaymentController extends AppController
                 $selectedDate = DateTime::createFromFormat('Y-m', "$year-$month");
             }
         }
-
         $year = $selectedDate->format('Y');
         $month = $selectedDate->format('m');
 
@@ -42,33 +45,57 @@ class PaymentController extends AppController
 
         $completedJobs = $jobsTable->find()
             ->where([
+                'user_id' => $userId,
                 'status' => 'Completed',
                 'YEAR(dateStartTime)' => $year,
                 'MONTH(dateStartTime)' => $month
             ])
             ->all();
 
+        $query = $jobsTable->find()
+            ->where([
+                'user_id' => $userId,
+                'status !=' => 'Completed',
+                'YEAR(dateStartTime)' => $year,
+                'MONTH(dateStartTime)' => $month
+            ])
+            ->order(['dateStartTime' => 'ASC']);
+        
+        
+        $this->paginate = [
+            'limit' => 5,
+            'order' => ['dateStartTime' => 'ASC']
+        ];
+        $payment = $this->paginate($query);
+        $this->set(compact('payment', 'paymentform', 'selectedDate'));
         $pendingJobs = $jobsTable->find()
             ->where([
+                'user_id' => $userId,
                 'status !=' => 'Completed',
                 'YEAR(dateStartTime)' => $year,
                 'MONTH(dateStartTime)' => $month
             ])
             ->all();
-
+             
         // Display pending by default
-        $payment = $pendingJobs;
+        //$payment = $pendingJobs;
 
         $targetRecord = $this->fetchTable('Target')->find()
             ->where([
+                'user_id' => $userId,
                 'type' => 'monthly',
                 'month' => $selectedDate->format('Y-m-01')
             ])
             ->first();
-
+        $newtargetItems = array();
         $targetIncome = $targetRecord->target ?? 0;
-
-        $totalEarned = array_reduce($payment->toList(), function ($sum, $job) {
+        
+        $paymentItems = $payment->items();
+        foreach ($paymentItems as $paymentItem){
+            array_push($newtargetItems, $paymentItem );
+        }
+      
+        $totalEarned = array_reduce($newtargetItems, function ($sum, $job) {
             return $sum + ($job->rate * $job->duration);
         }, 0);
 
@@ -77,6 +104,7 @@ class PaymentController extends AppController
         $prevEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
             ->where([
+                'user_id' => $userId,
                 'status !=' => 'Completed',
                 'YEAR(dateStartTime)' => $prevDate->format('Y'),
                 'MONTH(dateStartTime)' => $prevDate->format('m')
@@ -87,7 +115,6 @@ class PaymentController extends AppController
         $progress = $targetIncome > 0 ? min(100, ($totalEarned / $targetIncome) * 100) : 0;
 
         $clients = $this->fetchTable('Clients')->find('list')->toArray();
-
         $this->set(compact(
             'targetIncome',
             'totalEarned',
@@ -119,20 +146,23 @@ class PaymentController extends AppController
             $this->Flash->error('Invalid target input.');
             return $this->redirect(['action' => 'index']);
         }
+        $userId = $this->request->getSession()->read('Admin.User.id');
 
         $targetTable = $this->fetchTable('Target');
 
         $existing = $targetTable->find()
-            ->where(['type' => $type, 'month' => $month])
+            ->where(['type' => $type, 'month' => $month, 'user_id' => $userId])
             ->first();
 
         if ($existing) {
             $target = $targetTable->patchEntity($existing, [
+                'user_id' => $userId,
                 'target' => $targetValue,
                 'type' => $type, // just to be safe
             ]);
         } else {
             $target = $targetTable->newEntity([
+                'user_id' => $userId,
                 'month' => $month,
                 'target' => $targetValue,
                 'type' => $type

@@ -10,6 +10,7 @@ use Cake\ORM\Entity;
  *
  * @property int $id
  * @property int|null $agency_id
+ * @property int|null $user_id
  * @property string $title
  * @property string|null $type
  * @property string|null $location
@@ -39,6 +40,7 @@ class Job extends Entity
      */
     protected array $_accessible = [
         'agency_id' => true,
+        'user_id' => true,
         'title' => true,
         'location' => true,
         'dateStartTime' => true,

@@ -10,6 +10,7 @@ use Cake\ORM\Entity;
  *
  * @property int $id
  * @property string $name
+ * @property int|null $user_id
  * @property string|null $email
  * @property string|null $phone
  * @property \Cake\I18n\DateTime|null $created
@@ -31,6 +32,7 @@ class Client extends Entity
     protected array $_accessible = [
         'name' => true,
         'email' => true,
+        'user_id' => true,
         'phone' => true,
         'created' => true,
         'modified' => true,
