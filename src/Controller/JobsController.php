@@ -57,7 +57,7 @@ class JobsController extends AppController
             ->contain(['Clients'])
             ->where($conditions);
         $jobs = $this->paginate($query);
-        
+
         // Apply conditions and order for allJobs.
         $allJobs = $this->Jobs->find()
             ->where($conditions)
@@ -328,7 +328,7 @@ class JobsController extends AppController
             ->all();
         $this->set(compact('jobs', 'startOfWeek', 'endOfWeek', 'refDate'));
     }
-        
+
     public function revert($id = null)
     {
         if (!$this->request->getSession()->read('Admin.User')) {
