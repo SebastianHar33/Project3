@@ -24,7 +24,8 @@ class ClientsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        $query = $this->Clients->find();
+        $query = $this->Clients->find()
+            ->where(['Clients.user_id' => $this->request->getSession()->read('Admin.User.id')]);
 
         $search = $this->request->getQuery('search');
 
@@ -45,7 +46,10 @@ class ClientsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        $client = $this->Clients->get($id, contain: ['Jobs']);
+        $client = $this->Clients->find()
+            ->where(['Clients.id' => $id, 'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')])
+            ->contain(['Jobs'])
+            ->firstOrFail();
         $this->set(compact('client'));
     }
 
@@ -56,8 +60,10 @@ class ClientsController extends AppController
         }
         $client = $this->Clients->newEmptyEntity();
 
-        if ($this->request->is('post')) {
+        if ($this->request->is('post')) {            
             $data = $this->request->getData();
+            $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
+
             $confirm = $data['confirm_duplicate'] ?? false;
 
             // Get all duplicates that match any of the fields
@@ -126,6 +132,7 @@ class ClientsController extends AppController
         $duplicateFields = [];
 
         $query = $this->Clients->find()->where([
+            'user_id' => $this->request->getSession()->read('Admin.User.id'),
             'OR' => [
                 'name' => $data['name'] ?? '',
                 'email' => $data['email'] ?? '',
@@ -158,7 +165,10 @@ class ClientsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $client = $this->Clients->get($id, contain: []);
+        $client = $this->Clients->find()
+            ->where(['Clients.id' => $id, 'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')])
+            ->firstOrFail();
+            
         if ($this->request->is(['patch', 'post', 'put'])) {
             $client = $this->Clients->patchEntity($client, $this->request->getData());
             if ($this->Clients->save($client)) {
@@ -178,7 +188,10 @@ class ClientsController extends AppController
         }
 
         $this->request->allowMethod(['post', 'delete']);
-        $client = $this->Clients->get($id);
+        $client = $this->Clients->find()
+            ->where(['Clients.id' => $id, 'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')])
+            ->firstOrFail();
+            
         if ($this->Clients->delete($client)) {
             $this->Flash->success(__('The client has been deleted.'));
         } else {

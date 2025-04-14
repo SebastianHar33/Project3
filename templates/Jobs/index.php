@@ -962,7 +962,8 @@
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
 
-            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
+            // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
+            modal.find('#jobNotes').html(notes ? notes : 'No notes');
             modal.find('#editNotesQuick').val(notes);
 
             $('.editable-input').addClass('d-none');

@@ -10,6 +10,7 @@ use Cake\ORM\Entity;
  *
  * @property int $id
  * @property string $target
+  * @property int|null $user_id
  * @property \Cake\I18n\Date $month
  */
 class Target extends Entity
@@ -24,6 +25,7 @@ class Target extends Entity
      * @var array<string, bool>
      */
     protected array $_accessible = [
+        'user_id' => true,
         'target' => true,
         'month' => true,
         'type' => true,
