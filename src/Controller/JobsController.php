@@ -97,15 +97,22 @@ class JobsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
+        $userId = $this->request->getSession()->read('Admin.User.id');
+
         $jobs = $this->Jobs->find()
-            ->where(['status' => 'Completed'])
             ->contain(['Clients'])
+            ->where([
+                'status' => 'Completed',
+                'Jobs.user_id' => $userId])
             ->orderBy(['Jobs.dateStartTime' => 'DESC'])
             ->all();
 
+        $allJobs = $this->Jobs->find()
+            ->where(['user_id' => $userId])
+            ->toArray();
         $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs', 'clients'));
+        $this->set(compact('jobs','allJobs', 'clients'));
     }
 
     /**
@@ -122,7 +129,7 @@ class JobsController extends AppController
         }
         $userId = $this->request->getSession()->read('Admin.User.id');
         $job = $this->Jobs->get($id, contain: ['Clients']);
-        
+
         if ($job->user_id !== $userId) {
             $this->Flash->error(__('You are not authorized to view this job.'));
             return $this->redirect(['action' => 'index']);
@@ -237,7 +244,7 @@ class JobsController extends AppController
         $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post', 'delete']);
         $job = $this->Jobs->get($id);
-        
+
         if ($job->user_id !== $userId) {
             $this->Flash->error(__('You are not authorized to delete this job.'));
             return $this->redirect(['action' => 'index']);
@@ -261,7 +268,7 @@ class JobsController extends AppController
         $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post']);
         $job = $this->Jobs->get($id);
-        
+
         if ($job->user_id !== $userId) {
             $this->Flash->error(__('You are not authorized to mark this job as completed.'));
             return $this->redirect(['action' => 'index']);
@@ -294,7 +301,7 @@ class JobsController extends AppController
         }
 
         $job = $this->Jobs->get($jobId);
-        
+
         if ($job->user_id !== $userId) {
             $this->Flash->error(__('You are not authorized to update the payment status of this job.'));
             return $this->redirect(['action' => 'index']);
@@ -320,7 +327,7 @@ class JobsController extends AppController
         $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post']);
         $job = $this->Jobs->get($id);
-        
+
         if ($job->user_id !== $userId) {
             $this->Flash->error(__('You are not authorized to revert this job.'));
             return $this->redirect(['action' => 'index']);
