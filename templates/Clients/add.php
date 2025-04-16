@@ -70,23 +70,18 @@ $duplicates = $session->read('DuplicateFields');
                                 ]) ?>
                             </div>
                             <div class="col-12 col-sm-6">
-                                <!-- Multiple choice for client type using radio buttons, stacked vertically -->
-                                <div class="mb-2">
+                                <div class="form-group">
                                     <label class="form-label"><?= __('Type') ?></label>
-                                    <?= $this->Form->control('type', [
-                                        'type' => 'radio',
-                                        'options' => [
-                                            'Agency' => 'Agency',
-                                            'Private' => 'Private'
-                                        ],
-                                        'legend' => false,
-                                        'label' => false,
-                                        'templates' => [
-                                            'radioWrapper' => '<div class="form-check mb-2">{{label}}</div>',
-                                            'radio' => '<input type="radio" name="{{name}}" value="{{value}}"{{attrs}} class="form-check-input"/>',
-                                            'radioLabel' => '<label class="form-check-label" for="{{id}}">{{text}}</label>',
-                                        ]
-                                    ]) ?>
+                                    <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
+                                        <label class="btn btn-outline-primary flex-fill">
+                                            <input type="radio" name="type" value="Agency" autocomplete="off" required>
+                                            <?= __('Agency') ?>
+                                        </label>
+                                        <label class="btn btn-outline-primary flex-fill">
+                                            <input type="radio" name="type" value="Private" autocomplete="off" required>
+                                            <?= __('Private') ?>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
