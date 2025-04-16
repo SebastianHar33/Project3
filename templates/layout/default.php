@@ -36,12 +36,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <?= $this->Html->meta('csrfToken', $this->request->getAttribute('csrfToken')); ?>
-    
+
 </head>
 <body id="page-top">
 <div id="wrapper">
-    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/') ?>">
+    <ul class="navbar-nav sidebar shadow-sm bg-white sidebar-light accordion" id="accordionSidebar">
+        <a class="sidebar-brand d-flex align-items-center justify-content-center py-3 mb-3 border-bottom" href="<?= $this->Url->build('/') ?>">
             <div class="sidebar-brand-icon">
                 <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']); ?>
             </div>
@@ -58,13 +58,13 @@
 
         <hr class="sidebar-divider">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'index']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-briefcase"></i>
                 <span>Upcoming Jobs</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-check-circle"></i>
                 <span>Completed Jobs</span>
             </a>
@@ -72,7 +72,7 @@
 
         <!--
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'schedule']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'schedule', 'plugin' => false]) ?>">
                 <i class="fas fa-calendar-alt"></i>
                 <span>Schedule</span>
             </a>
@@ -81,20 +81,20 @@
 
         <hr class="sidebar-divider">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Payment', 'action' => 'index']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Payment', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-dollar-sign"></i>
                 <span>Payments</span>
             </a>
         </li>
         <hr class="sidebar-divider">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-users"></i>
                 <span>Clients</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'add']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'add', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-user-plus"></i>
                 <span>Add Client</span>
             </a>
@@ -102,7 +102,7 @@
         <hr class="sidebar-divider">
         <?php if ($this->request->getSession()->read('Admin.User')): ?>
             <li class="nav-item">
-                <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile']) ?>">
+                <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile', 'plugin' => false]) ?>">
                     <i class="fas fa-user-circle"></i>
                     <span>My Profile</span>
                 </a>
