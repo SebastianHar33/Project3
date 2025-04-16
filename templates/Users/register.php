@@ -53,6 +53,17 @@
         font-size: 18px;
     }
     
+    .toggle-password-icon {
+     position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-270%);
+        cursor: pointer;
+        color: #888;
+        font-size: 18px;
+    }
+
+
     /* 密码强度指示器样式 */
     .password-strength-meter {
         height: 5px;
@@ -167,7 +178,7 @@
                                 ]
                             ]) ?>
                             <label for="password">Password</label>
-                            <span class="toggle-password" onclick="togglePassword('password', this)">
+                            <span class="toggle-password-icon" onclick="togglePassword('password', this)">
                                 <i class="fa fa-eye-slash" aria-hidden="true"></i>
                             </span>
                             <div class="password-strength-meter">
