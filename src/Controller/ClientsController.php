@@ -24,16 +24,17 @@ class ClientsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+        // Load related jobs as well.
         $query = $this->Clients->find()
+            ->contain(['Jobs'])
             ->where(['Clients.user_id' => $this->request->getSession()->read('Admin.User.id')]);
 
         $search = $this->request->getQuery('search');
-
         if (!empty($search)) {
             $query->where([
                 'OR' => [
                     'Clients.name LIKE' => '%' . $search . '%',
-                    'Clients.type LIKE' => '%' . $search . '%'  // Include type in the search criteria.
+                    'Clients.type LIKE' => '%' . $search . '%'
                 ]
             ]);
         }
@@ -48,7 +49,10 @@ class ClientsController extends AppController
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
         $client = $this->Clients->find()
-            ->where(['Clients.id' => $id, 'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')])
+            ->where([
+                'Clients.id' => $id, 
+                'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')
+            ])
             ->contain(['Jobs'])
             ->firstOrFail();
         $this->set(compact('client'));
@@ -61,44 +65,48 @@ class ClientsController extends AppController
         }
         $client = $this->Clients->newEmptyEntity();
 
-        if ($this->request->is('post')) {            
+        if ($this->request->is('post')) {
             $data = $this->request->getData();
+            // Set the logged-in user's id in the client record.
             $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
 
             $confirm = $data['confirm_duplicate'] ?? false;
 
-            // Check for duplicates using name, email and phone.
+            // Check for duplicates only for the current user.
             $duplicates = $this->Clients->find()
                 ->where([
-                    'OR' => [
-                        'name'  => $data['name'] ?? '',
-                        'email' => $data['email'] ?? '',
-                        'phone' => $data['phone'] ?? ''
+                    'AND' => [
+                        'user_id' => $this->request->getSession()->read('Admin.User.id'),
+                        ['OR' => [
+                            'name'  => $data['name'] ?? '',
+                            'email' => $data['email'] ?? '',
+                            'phone' => $data['phone'] ?? ''
+                        ]]
                     ]
                 ])
                 ->toArray();
 
             $duplicateFields = [];
             foreach ($duplicates as $dup) {
-                if (($data['name'] ?? '') === $dup->name) {
+                if (strcasecmp($dup->name, $data['name'] ?? '') === 0) {
                     $duplicateFields['name'] = $dup->name;
                 }
-                if (($data['email'] ?? '') === $dup->email) {
+                if (strcasecmp($dup->email, $data['email'] ?? '') === 0) {
                     $duplicateFields['email'] = $dup->email;
                 }
-                if (($data['phone'] ?? '') === $dup->phone) {
+                if (strcasecmp($dup->phone, $data['phone'] ?? '') === 0) {
                     $duplicateFields['phone'] = $dup->phone;
                 }
             }
 
             if (!empty($duplicateFields) && !$confirm) {
-                // Store duplicates in session to trigger a modal confirmation.
+                // Store duplicates in session so that a modal confirmation can be triggered.
                 $this->request->getSession()->write('DuplicateFields', $duplicateFields);
                 $this->set(compact('client'));
                 return;
             }
 
-            // Patch the entity—including the new "type" field—and save.
+            // Patch the entity – including the new "type" field – and save.
             $client = $this->Clients->patchEntity($client, $data);
             if ($this->Clients->save($client)) {
                 $this->Flash->success(__('The client has been saved.'));
@@ -106,7 +114,6 @@ class ClientsController extends AppController
             }
             $this->Flash->error(__('The client could not be saved. Please, try again.'));
         }
-
         $this->set(compact('client'));
     }
 
@@ -115,7 +122,7 @@ class ClientsController extends AppController
      */
     public function checkDuplicate()
     {
-        if (!$this->request->getSession()->read('Admin\User')) {
+        if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
@@ -130,28 +137,33 @@ class ClientsController extends AppController
         $data = $this->request->getData();
         $duplicateFields = [];
 
+        // Ensure the search is applied only to the current user's records.
         $query = $this->Clients->find()->where([
-            'user_id' => $this->request->getSession()->read('Admin.User.id'),
-            'OR' => [
-                'name'  => $data['name'] ?? '',
-                'email' => $data['email'] ?? '',
-                'phone' => $data['phone'] ?? ''
+            'AND' => [
+                'user_id' => $this->request->getSession()->read('Admin.User.id'),
+                ['OR' => [
+                    'name'  => $data['name'] ?? '',
+                    'email' => $data['email'] ?? '',
+                    'phone' => $data['phone'] ?? ''
+                ]]
             ]
         ]);
 
+        // Use a case‑insensitive comparison for each field.
         foreach ($query as $existing) {
-            if ($existing->name === ($data['name'] ?? '')) {
+            if (strcasecmp($existing->name, $data['name'] ?? '') === 0) {
                 $duplicateFields[] = 'Name';
             }
-            if ($existing->email === ($data['email'] ?? '')) {
+            if (strcasecmp($existing->email, $data['email'] ?? '') === 0) {
                 $duplicateFields[] = 'Email';
             }
-            if ($existing->phone === ($data['phone'] ?? '')) {
+            if (strcasecmp($existing->phone, $data['phone'] ?? '') === 0) {
                 $duplicateFields[] = 'Phone';
             }
         }
 
-        return $this->response->withType('application/json')
+        return $this->response
+            ->withType('application/json')
             ->withStringBody(json_encode([
                 'isDuplicate' => !empty($duplicateFields),
                 'fields'      => $duplicateFields
@@ -170,9 +182,12 @@ class ClientsController extends AppController
         }
 
         $client = $this->Clients->find()
-            ->where(['Clients.id' => $id, 'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')])
+            ->where([
+                'Clients.id' => $id,
+                'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')
+            ])
             ->firstOrFail();
-            
+
         if ($this->request->is(['patch', 'post', 'put'])) {
             $client = $this->Clients->patchEntity($client, $this->request->getData());
             if ($this->Clients->save($client)) {
@@ -192,9 +207,12 @@ class ClientsController extends AppController
 
         $this->request->allowMethod(['post', 'delete']);
         $client = $this->Clients->find()
-            ->where(['Clients.id' => $id, 'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')])
+            ->where([
+                'Clients.id' => $id,
+                'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')
+            ])
             ->firstOrFail();
-            
+
         if ($this->Clients->delete($client)) {
             $this->Flash->success(__('The client has been deleted.'));
         } else {
