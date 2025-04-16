@@ -279,7 +279,7 @@ ul.pagination li.page-item.disabled span {
                 labels: xAxisData,
                 datasets: [
                     {
-                        label: "Pending Earnings",
+                        label: "Upcoming Earnings",
                         backgroundColor: "#f6c23e",
                         data: pendingY
                     },

@@ -6,7 +6,6 @@
  * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
-
 <div class="container mt-4">
     <div class="card-body">
         <h1 class="h3 text-gray-800">Upcoming Jobs</h1>
