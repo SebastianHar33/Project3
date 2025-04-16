@@ -69,12 +69,15 @@
                 <span>Completed Jobs</span>
             </a>
         </li>
+
+        <!--
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'schedule']) ?>">
                 <i class="fas fa-calendar-alt"></i>
                 <span>Schedule</span>
             </a>
         </li>
+        -->
 
         <hr class="sidebar-divider">
         <li class="nav-item">
