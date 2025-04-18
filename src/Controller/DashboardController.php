@@ -74,9 +74,51 @@ class DashboardController extends AppController
             ->first()
             ->total ?? 0;
 
+        $startOfWeek = (clone $now)->modify('monday this week')->setTime(0, 0, 0);
+        $endOfWeek = (clone $now)->modify('sunday this week')->setTime(23, 59, 59);
+
+        $upcomingJobsCount = $jobsTable->find()
+            ->where(['user_id' => $userId])
+            ->where([
+                'status IS NULL OR status !=' => 'Completed',
+                'dateStartTime >=' => $startOfWeek,
+                'dateStartTime <=' => $endOfWeek
+            ])
+            ->count();
+
 
         $progress = $targetIncome > 0 ? ($totalEarned / $targetIncome) * 100 : 0;
         $progress = min($progress, 100);
+
+        if ($progress >= 100) {
+            $session = $this->request->getSession();
+            $monthKey = 'targetPopupCount_' . $now->format('Y-m');
+
+            $count = $session->read($monthKey) ?? 0;
+            if ($count < 2) {
+                $this->set('showTargetPopup', true);
+                $session->write($monthKey, $count + 1);
+            } else {
+                $this->set('showTargetPopup', false);
+            }
+        } else {
+            $this->set('showTargetPopup', false);
+        }
+
+        if ($dailyProgress >= 100) {
+            $session = $this->request->getSession();
+            $dailyKey = 'dailyTargetPopupCount_' . $now->format('Y-m-d');
+
+            $dailyCount = $session->read($dailyKey) ?? 0;
+            if ($dailyCount < 2) {
+                $this->set('showDailyTargetPopup', true);
+                $session->write($dailyKey, $dailyCount + 1);
+            } else {
+                $this->set('showDailyTargetPopup', false);
+            }
+        } else {
+            $this->set('showDailyTargetPopup', false);
+        }
 
         $pendingCount = $jobsTable->find()
             ->where(['user_id' => $userId])
@@ -116,6 +158,30 @@ class DashboardController extends AppController
             ->limit(5)
             ->all();
 
+
+        $user = $this->request->getSession()->read('Admin.User.name');
+
+        $hour = (int)(new DateTime())->format('H');
+        if ($hour >= 5 && $hour < 12) {
+            $greeting = 'Good morning';
+        } elseif ($hour >= 12 && $hour < 17) {
+            $greeting = 'Good afternoon';
+        } elseif ($hour >= 17 && $hour < 21) {
+            $greeting = 'Good evening';
+        } else {
+            $greeting = 'Hello';
+        }
+
+        $jobsToday = $jobsTable->find()
+            ->where(['user_id' => $userId])
+            ->where([
+                'status IS NULL OR status !=' => 'Completed',
+                'dateStartTime >=' => $startOfDay,
+                'dateStartTime <=' => $endOfDay
+            ])
+            ->orderBy(['dateStartTime' => 'ASC'])
+            ->all();
+
         $this->set(compact(
             'pendingCount',
             'completedCount',
@@ -128,7 +194,11 @@ class DashboardController extends AppController
             'dailyTarget',
             'dailyEarned',
             'dailyProgress',
-            'now'
+            'now',
+            'upcomingJobsCount',
+            'user',
+            'greeting',
+            'jobsToday'
         ));
 
 
@@ -136,29 +206,45 @@ class DashboardController extends AppController
 
     public function setTarget()
     {
-        $this->request->allowMethod(['post']);
-        $targetsTable = $this->fetchTable('Target');
-
-        $monthDate = DateTime::now()->modify('first day of this month')->format('Y-m-d');
-        $target = $this->request->getData('target');
-        $userId = $this->request->getSession()->read('Admin.User.id');
-
-        $targetEntity = $targetsTable->find()
-            ->where(['user_id' => $userId])
-            ->where(['month' => $monthDate])
-            ->first();
-
-        if (!$targetEntity) {
-            $targetEntity = $targetsTable->newEntity(['month' => $monthDate]);
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
 
-        $target['user_id'] = $userId;
-        $targetEntity->target = $target;
+        $this->request->allowMethod(['post']);
+        $targetValue = $this->request->getData('target');
 
-        if ($targetsTable->save($targetEntity)) {
-            $this->Flash->success(__('Monthly target saved.'));
+        $month = DateTime::now()->modify('first day of this month')->format('Y-m-d');
+        $type = 'monthly';
+
+        if (!is_numeric($targetValue) || $targetValue < 0) {
+            $this->Flash->error('Please enter a valid target value.');
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
+        $targetTable = $this->fetchTable('Target');
+
+        $existing = $targetTable->find()
+            ->where(['user_id' => $userId, 'month' => $month, 'type' => $type])
+            ->first();
+
+        if ($existing) {
+            $target = $targetTable->patchEntity($existing, [
+                'target' => $targetValue
+            ]);
         } else {
-            $this->Flash->error(__('Unable to save monthly target.'));
+            $target = $targetTable->newEntity([
+                'user_id' => $userId,
+                'month' => $month,
+                'target' => $targetValue,
+                'type' => $type
+            ]);
+        }
+
+        if ($targetTable->save($target)) {
+            $this->Flash->success("Monthly target has been saved.");
+        } else {
+            $this->Flash->error("Failed to save monthly target.");
         }
 
         return $this->redirect(['action' => 'index']);

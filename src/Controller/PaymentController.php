@@ -4,23 +4,10 @@ declare(strict_types=1);
 namespace App\Controller;
 use Cake\I18n\DateTime;
 
-
-/**
- * Payment Controller
- *
- * @property \App\Model\Table\PaymentTable $Payment
- */
 class PaymentController extends AppController
 {
-    /**
-     * Index method
-     *
-     * @return \Cake\Http\Response|null|void Renders view
-     */
-
-     public function index()
+    public function index()
     {
-       
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
@@ -30,7 +17,6 @@ class PaymentController extends AppController
         $paymentform = $this->Payment->newEmptyEntity();
         $selectedDate = DateTime::now();
 
-        // Handle selected month
         if ($this->request->is('post')) {
             $dateInput = $this->request->getData("created");
             if ($dateInput) {
@@ -38,6 +24,7 @@ class PaymentController extends AppController
                 $selectedDate = DateTime::createFromFormat('Y-m', "$year-$month");
             }
         }
+
         $year = $selectedDate->format('Y');
         $month = $selectedDate->format('m');
 
@@ -59,15 +46,16 @@ class PaymentController extends AppController
                 'YEAR(dateStartTime)' => $year,
                 'MONTH(dateStartTime)' => $month
             ])
-            ->order(['dateStartTime' => 'ASC']);
-        
-        
+            ->orderBy(['dateStartTime' => 'ASC']);
+
+        $allJobs = $query->all();
+
         $this->paginate = [
             'limit' => 5,
             'order' => ['dateStartTime' => 'ASC']
         ];
         $payment = $this->paginate($query);
-        $this->set(compact('payment', 'paymentform', 'selectedDate'));
+
         $pendingJobs = $jobsTable->find()
             ->where([
                 'user_id' => $userId,
@@ -76,9 +64,6 @@ class PaymentController extends AppController
                 'MONTH(dateStartTime)' => $month
             ])
             ->all();
-             
-        // Display pending by default
-        //$payment = $pendingJobs;
 
         $targetRecord = $this->fetchTable('Target')->find()
             ->where([
@@ -87,15 +72,10 @@ class PaymentController extends AppController
                 'month' => $selectedDate->format('Y-m-01')
             ])
             ->first();
-        $newtargetItems = array();
+
         $targetIncome = $targetRecord->target ?? 0;
-        
-        $paymentItems = $payment->items();
-        foreach ($paymentItems as $paymentItem){
-            array_push($newtargetItems, $paymentItem );
-        }
-      
-        $totalEarned = array_reduce($newtargetItems, function ($sum, $job) {
+
+        $totalEarned = array_reduce($allJobs->toArray(), function ($sum, $job) {
             return $sum + ($job->rate * $job->duration);
         }, 0);
 
@@ -114,7 +94,23 @@ class PaymentController extends AppController
 
         $progress = $targetIncome > 0 ? min(100, ($totalEarned / $targetIncome) * 100) : 0;
 
+        $session = $this->request->getSession();
+        $monthKey = 'monthlyTargetPopupCount_' . $selectedDate->format('Y-m');
+        $monthlyCount = $session->read($monthKey) ?? 0;
+        $showMonthlyTargetPopup = false;
+
+        if ($progress >= 100 && $monthlyCount < 2) {
+            $showMonthlyTargetPopup = true;
+            $session->write($monthKey, $monthlyCount + 1);
+        }
+
+        $totalEstimate = 0;
+        foreach ($allJobs as $job) {
+            $totalEstimate += $job->rate * $job->duration;
+        }
+
         $clients = $this->fetchTable('Clients')->find('list')->toArray();
+
         $this->set(compact(
             'targetIncome',
             'totalEarned',
@@ -125,10 +121,11 @@ class PaymentController extends AppController
             'selectedDate',
             'clients',
             'completedJobs',
-            'pendingJobs'
+            'pendingJobs',
+            'totalEstimate',
+            'showMonthlyTargetPopup'
         ));
     }
-
 
     public function setTarget()
     {
@@ -146,8 +143,8 @@ class PaymentController extends AppController
             $this->Flash->error('Invalid target input.');
             return $this->redirect(['action' => 'index']);
         }
-        $userId = $this->request->getSession()->read('Admin.User.id');
 
+        $userId = $this->request->getSession()->read('Admin.User.id');
         $targetTable = $this->fetchTable('Target');
 
         $existing = $targetTable->find()
@@ -158,7 +155,7 @@ class PaymentController extends AppController
             $target = $targetTable->patchEntity($existing, [
                 'user_id' => $userId,
                 'target' => $targetValue,
-                'type' => $type, // just to be safe
+                'type' => $type,
             ]);
         } else {
             $target = $targetTable->newEntity([
@@ -181,7 +178,7 @@ class PaymentController extends AppController
 
 
 
-    /**
+/**
      * View method
      *
      * @param string|null $id Payment id.
