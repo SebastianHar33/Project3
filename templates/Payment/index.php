@@ -193,22 +193,26 @@ ul.pagination li.page-item.disabled span {
 </div>
 
 <!-- 🎯 Target Reached Modal -->
-<div class="modal fade" id="targetReachedModal" tabindex="-1" role="dialog" aria-labelledby="targetReachedLabel" aria-hidden="true">
+<div class="modal fade" id="monthlyTargetReachedModal" tabindex="-1" role="dialog" aria-labelledby="monthlyTargetReachedLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content shadow border-0">
+        <div class="modal-content shadow-sm border-0">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title" id="targetReachedLabel">🎉 Target Reached!</h5>
+                <h5 class="modal-title" id="monthlyTargetReachedLabel">🎉 Great Work!</h5>
                 <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
+                    <span aria-hidden="true">😊</span>
                 </button>
             </div>
-            <p class="lead">
-                🎉 You’ve smashed your earnings target of <strong>$<?= number_format($targetIncome, 2) ?></strong> this month.
-                Great work – take some well-deserved rest! 💪
-            </p>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-success" data-dismiss="modal">OK</button>
+            <div class="modal-body text-center">
+                <p class="lead mb-1">
+                    You’ve reached your monthly target of
+                    <strong>$<?= number_format($targetIncome, 2) ?></strong> 🎯
+                </p>
+                <p class="text-muted mb-0">Awesome effort this month — take a well-deserved rest! 😌</p>
+            </div>
+            <div class="modal-footer justify-content-center border-0">
+                <button type="button" class="btn btn-outline-success px-4 py-2 font-weight-bold" data-dismiss="modal">
+                    Thanks!
+                </button>
             </div>
         </div>
     </div>
