@@ -79,9 +79,11 @@
             <div class="card o-hidden border-0 shadow-lg my-5">
                 <div class="card-body p-0">
                     <div class="p-5">
-                        <div class="text-center">
-                            <h1 class="h4 text-gray-900 mb-4">Welcome!</h1>
+                        <div class="text-center mb-4">
+                            <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']) ?>
+                            <h1 class="h4 text-gray-900 mt-3">Welcome to Easyworks!</h1>
                         </div>
+
                         <?= $this->Form->create(null, ['class' => 'user']) ?>
                         <div class="form-group">
                             <?= $this->Form->control('email', [
