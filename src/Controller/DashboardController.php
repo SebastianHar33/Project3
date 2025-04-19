@@ -80,11 +80,15 @@ class DashboardController extends AppController
         $upcomingJobsCount = $jobsTable->find()
             ->where(['user_id' => $userId])
             ->where([
-                'status IS NULL OR status !=' => 'Completed',
                 'dateStartTime >=' => $startOfWeek,
-                'dateStartTime <=' => $endOfWeek
+                'dateStartTime <=' => $endOfWeek,
+                'OR' => [
+                    ['status IS' => null],
+                    ['status !=' => 'Completed']
+                ]
             ])
             ->count();
+
 
 
         $progress = $targetIncome > 0 ? ($totalEarned / $targetIncome) * 100 : 0;
@@ -123,11 +127,14 @@ class DashboardController extends AppController
         $pendingCount = $jobsTable->find()
             ->where(['user_id' => $userId])
             ->where([
-                'status IS NULL OR status !=' => 'Completed',
                 'dateStartTime >=' => $startOfMonth,
-                'dateStartTime <=' => $endOfMonth
+                'dateStartTime <=' => $endOfMonth,
+                'OR' => [
+                    ['status !=' => 'Completed']
+                ]
             ])
             ->count();
+
 
 
         $completedCount = $jobsTable->find()
