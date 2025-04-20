@@ -180,14 +180,18 @@ class DashboardController extends AppController
         }
 
         $jobsToday = $jobsTable->find()
-            ->where(['user_id' => $userId])
             ->where([
-                'status IS NULL OR status !=' => 'Completed',
+                'user_id' => $userId,
                 'dateStartTime >=' => $startOfDay,
-                'dateStartTime <=' => $endOfDay
+                'dateStartTime <=' => $endOfDay,
+                'OR' => [
+                    ['status IS' => null],
+                    ['status !=' => 'Completed']
+                ]
             ])
             ->orderBy(['dateStartTime' => 'ASC'])
             ->all();
+
 
         $this->set(compact(
             'pendingCount',
