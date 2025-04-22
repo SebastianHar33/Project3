@@ -81,16 +81,21 @@
     
     .strength-weak {
         background-color: #ff4d4d;
-        width: 33.3%;
+        width: 25%;
     }
     
     .strength-medium {
         background-color: #ffa64d;
-        width: 66.6%;
+        width: 50%;
     }
     
     .strength-strong {
-        background-color: #4CAF50;
+        background-color: #2ecc71;
+        width: 75%;
+    }
+    
+    .strength-hard {
+        background-color: #27ae60;
         width: 100%;
     }
     
@@ -123,6 +128,14 @@
         font-size: 12px;
         margin-top: 5px;
         text-align: right;
+    }
+    
+    .error-message {
+        color: #d93025;
+        font-weight: bold;
+        font-size: 13px;
+        margin-top: 5px;
+        display: none;
     }
 </style>
 
@@ -232,7 +245,8 @@
 
                         <?= $this->Form->button('Register Account', [
                             'class' => 'btn btn-primary btn-user btn-block',
-                            'id' => 'registerButton'
+                            'id' => 'registerButton',
+                            'type' => 'button'
                         ]) ?>
                         <?= $this->Form->end() ?>
                         <hr>
@@ -259,6 +273,8 @@
     document.addEventListener('DOMContentLoaded', function() {
         // 初始密码字段的引用
         const passwordField = document.getElementById('password');
+        const confirmPasswordField = document.getElementById('confirmPassword');
+        const registerButton = document.getElementById('registerButton');
         
         // 初始化时检查一次密码强度（如果有值）
         if (passwordField && passwordField.value) {
@@ -272,25 +288,98 @@
             });
         }
 
-        // 处理表单提交，获取reCAPTCHA token
-        const registerForm = document.getElementById('registerForm');
-        if (registerForm) {
-            registerForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                // 执行reCAPTCHA验证
-                grecaptcha.ready(function() {
-                    grecaptcha.execute('6Ld1vBorAAAAAEvpOtccOkYWgCogTY8LhwDyM_jW', {action: 'register'}).then(function(token) {
-                        // 设置表单中的token值
-                        document.getElementById('g-recaptcha-response').value = token;
-                        
-                        // 提交表单
-                        registerForm.submit();
+        // 为注册按钮添加点击事件
+        if (registerButton) {
+            registerButton.addEventListener('click', function(e) {
+                if (validateForm()) {
+                    // 执行reCAPTCHA验证
+                    grecaptcha.ready(function() {
+                        grecaptcha.execute('6Ld1vBorAAAAAEvpOtccOkYWgCogTY8LhwDyM_jW', {action: 'register'}).then(function(token) {
+                            // 设置表单中的token值
+                            document.getElementById('g-recaptcha-response').value = token;
+                            
+                            // 提交表单
+                            document.getElementById('registerForm').submit();
+                        });
                     });
-                });
+                }
             });
         }
     });
+    
+    function validateForm() {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const nameField = document.getElementById('name');
+        const emailField = document.getElementById('email');
+        
+        // 清除之前的错误消息
+        clearErrorMessages();
+        
+        let isValid = true;
+        
+        // 检查姓名字段
+        if (!nameField.value.trim()) {
+            showError(nameField, 'Please enter your name');
+            isValid = false;
+        }
+        
+        // 检查电子邮件字段
+        if (!emailField.value.trim()) {
+            showError(emailField, 'Please enter your email address');
+            isValid = false;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value.trim())) {
+            showError(emailField, 'Please enter a valid email address');
+            isValid = false;
+        }
+        
+        // 检查密码强度
+        const strengthScore = calculatePasswordStrength(password);
+        if (strengthScore < 6) {
+            showError(document.getElementById('password'), 'Password is too weak. Please follow the password requirements');
+            isValid = false;
+        }
+        
+        // 检查两个密码是否匹配
+        if (password !== confirmPassword) {
+            showError(document.getElementById('confirmPassword'), 'Passwords do not match');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    function showError(field, message) {
+        // 检查是否已存在错误消息
+        let errorDiv = field.nextElementSibling.nextElementSibling;
+        if (!errorDiv || !errorDiv.classList.contains('error-message')) {
+            // 创建错误消息元素
+            errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            field.parentNode.appendChild(errorDiv);
+        }
+        
+        // 显示错误消息
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+        
+        // 给输入字段添加错误样式
+        field.style.borderColor = '#d93025';
+    }
+    
+    function clearErrorMessages() {
+        // 移除所有错误消息和样式
+        const errorMessages = document.querySelectorAll('.error-message');
+        errorMessages.forEach(function(errorMsg) {
+            errorMsg.style.display = 'none';
+        });
+        
+        // 重置输入字段样式
+        const formInputs = document.querySelectorAll('.form-control');
+        formInputs.forEach(function(input) {
+            input.style.borderColor = '#dadce0';
+        });
+    }
     
     function togglePassword(inputId, el) {
         const input = document.getElementById(inputId);
@@ -358,12 +447,22 @@
         // 密码长度
         if (password.length >= 8) score += 1;
         if (password.length >= 12) score += 1;
+        if (password.length >= 16) score += 1;
         
         // 字符类型多样性
         if (/[A-Z]/.test(password)) score += 1;
         if (/[a-z]/.test(password)) score += 1;
         if (/[0-9]/.test(password)) score += 1;
         if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) score += 1;
+        
+        // 检查混合程度
+        const hasVariety = (/[A-Z]/.test(password) && /[a-z]/.test(password) && 
+                          /[0-9]/.test(password) && /[!@#$%^&*(),.?":{}|<>]/.test(password));
+        if (hasVariety) score += 2;
+        
+        // 检查是否有连续的数字或字母
+        const hasSequential = /(012|123|234|345|456|567|678|789|abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)/i.test(password);
+        if (!hasSequential) score += 1;
         
         // 计算最终强度(0-10)
         return Math.min(10, score);
@@ -374,7 +473,7 @@
         const strengthText = document.getElementById('password-strength-text');
         
         // 移除所有之前的类
-        meterFill.classList.remove('strength-weak', 'strength-medium', 'strength-strong');
+        meterFill.classList.remove('strength-weak', 'strength-medium', 'strength-strong', 'strength-hard');
         
         // 基于强度设置宽度和样式
         if (strength === 0) {
@@ -384,14 +483,18 @@
             meterFill.classList.add('strength-weak');
             strengthText.textContent = 'Weak';
             strengthText.style.color = '#ff4d4d';
-        } else if (strength < 7) {
+        } else if (strength < 6) {
             meterFill.classList.add('strength-medium');
             strengthText.textContent = 'Medium';
             strengthText.style.color = '#ffa64d';
-        } else {
+        } else if (strength < 8) {
             meterFill.classList.add('strength-strong');
             strengthText.textContent = 'Strong';
-            strengthText.style.color = '#4CAF50';
+            strengthText.style.color = '#2ecc71';
+        } else {
+            meterFill.classList.add('strength-hard');
+            strengthText.textContent = 'Hard';
+            strengthText.style.color = '#27ae60';
         }
     }
 </script>
