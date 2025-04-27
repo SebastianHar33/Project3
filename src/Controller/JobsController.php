@@ -16,17 +16,18 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-
+    
         $userId = $this->request->getSession()->read('Admin.User.id');
-        $query = $this->request->getQueryParams();
+        $queryParams = $this->request->getQueryParams(); // ← renamed here
+    
         $conditions = [
             'Jobs.status !=' => 'Completed',
-            'Jobs.user_id' => $userId
+            'Jobs.user_id'   => $userId,
         ];
-
+    
         if (!empty($queryParams['month'])) {
             $monthStart = new \DateTime($queryParams['month'] . '-01');
-            $monthEnd = clone $monthStart;
+            $monthEnd   = clone $monthStart;
             $monthEnd->modify('last day of this month');
             $conditions['Jobs.dateStartTime >='] = $monthStart->format('Y-m-d 00:00:00');
             $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
@@ -37,7 +38,7 @@ class JobsController extends AppController
         if (!empty($queryParams['title'])) {
             $conditions['Jobs.title'] = $queryParams['title'];
         }
-        // Update: filter on the client's type rather than a job field.
+        // now this will actually fire:
         if (!empty($queryParams['type'])) {
             $conditions['Clients.type'] = $queryParams['type'];
         }
@@ -53,40 +54,39 @@ class JobsController extends AppController
         if (!empty($queryParams['pay_max'])) {
             $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
-        $query = $this->Jobs->find()
+    
+        $jobsQuery = $this->Jobs->find()
             ->contain(['Clients'])
             ->where($conditions);
-        $jobs = $this->paginate($query);
-
-        // Apply conditions and order for allJobs.
+    
+        $jobs = $this->paginate($jobsQuery);
+    
         $allJobs = $this->Jobs->find()
-            ->where($conditions)
             ->contain(['Clients'])
+            ->where($conditions)
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
+    
         $clients = $this->Jobs->Clients
-            ->find('list', keyField: 'id', valueField: 'name')
-            ->where([
-                'user_id' => $userId
-            ])
+            ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
+            ->where(['user_id' => $userId])
             ->toArray();
 
         $justRevertedId = $this->request->getSession()->read('JustRevertedJobId');
         $this->request->getSession()->delete('JustRevertedJobId');
         $justAddedId = $this->request->getSession()->read('JustAddedJobId');
         $this->request->getSession()->delete('JustAddedJobId');
-
+    
         $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
-
+    
         foreach ($allJobs as $job) {
             $startTime = new FrozenTime($job->dateStartTime);
             $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
             $job->status_class = $job->status_label === 'Upcoming' ? 'success' : 'secondary';
-            // Retrieve type information from the associated client.
-            $clientType = isset($job->client) && isset($job->client->type) ? $job->client->type : null;
-            $job->type_class = $clientType === 'Client' ? 'primary' : 'warning';
+    
+            $job->type_class = ($job->client->type ?? '') === 'Agency' ? 'primary' : 'warning';
         }
-    }
+    }    
 
     public function list()
     {
@@ -310,23 +310,44 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        // Use a date from query string or default to today.
-        $refDate = $this->request->getQuery('date') ?: date('Y-m-d');
-        $date = new FrozenTime($refDate);
-        // Calculate start of week (Monday) and end of week (Sunday)
-        $dayOfWeek = (int)$date->format('N'); // 1 (Monday) to 7 (Sunday)
-        $startOfWeek = clone $date;
-        $startOfWeek->subDays($dayOfWeek - 1);
-        $endOfWeek = clone $startOfWeek;
-        $endOfWeek->addDays(6);
-        // Fetch jobs overlapping this week.
+
+        // 1) Treat refDate as the 1st of the month by default
+        $refDate   = $this->request->getQuery('date') ?: date('Y-m-01');
+        $monthDate = new FrozenTime($refDate);
+        $monthStart = $monthDate->startOfMonth();
+        $monthEnd   = $monthDate->endOfMonth();
+
+        // 2) Find the Monday on or before the 1st, and the Sunday on or after the last
+        $weekdayStart   = (int)$monthStart->format('N');   // 1=Mon … 7=Sun
+        $firstGridDay   = (clone $monthStart)->subDays($weekdayStart - 1);
+
+        $weekdayEnd     = (int)$monthEnd->format('N');
+        $lastGridDay    = (clone $monthEnd)->addDays(7 - $weekdayEnd);
+
+        // 3) Fetch all jobs overlapping that full span
+        $userId = $this->request->getSession()->read('Admin.User.id');
         $jobs = $this->Jobs->find()
+            ->contain(['Clients'])
             ->where([
-                'dateStartTime <=' => $endOfWeek->format('Y-m-d 23:59:59'),
-                'dateEndTime >=' => $startOfWeek->format('Y-m-d 00:00:00')
+                'Jobs.user_id'                 => $userId,
+                'Jobs.dateStartTime <='        => $lastGridDay->format('Y-m-d 23:59:59'),
+                'OR' => [
+                    ['Jobs.dateEndTime >='    => $firstGridDay->format('Y-m-d 00:00:00')],
+                    ['Jobs.dateEndTime IS'    => null],
+                ]
             ])
+            ->order(['Jobs.dateStartTime' => 'ASC'])
             ->all();
-        $this->set(compact('jobs', 'startOfWeek', 'endOfWeek', 'refDate'));
+
+        $clients = $this->Jobs->Clients
+            ->find('list', [
+              'keyField' => 'id',
+              'valueField' => 'name'
+            ])
+            ->where(['Clients.user_id' => $userId])
+            ->toArray();
+        
+        $this->set(compact('jobs', 'refDate', 'clients'));
     }
 
     public function revert($id = null)
