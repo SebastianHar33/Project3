@@ -71,12 +71,22 @@ class JobsController extends AppController
             ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
             ->where(['user_id' => $userId])
             ->toArray();
+        $justAddedIdSession = $this->request->getSession()->read('JustAddedJobId');
+        if (!empty($justAddedIdSession) && time() - $justAddedIdSession['time'] > 60) {
+            $this->request->getSession()->delete('JustAddedJobId');
+            $justAddedIdSession = null;
+        }
+        $justAddedId = $justAddedIdSession;
 
-        $justRevertedId = $this->request->getSession()->read('JustRevertedJobId');
-        $this->request->getSession()->delete('JustRevertedJobId');
-        $justAddedId = $this->request->getSession()->read('JustAddedJobId');
-        $this->request->getSession()->delete('JustAddedJobId');
-    
+        $justRevertedIdSession = $this->request->getSession()->read('JustRevertedJobId');
+        if (!empty($justRevertedIdSession) && time() - $justRevertedIdSession['time'] > 60) {
+            $this->request->getSession()->delete('JustRevertedJobId');
+            $justRevertedIdSession = null;
+        }
+        $justRevertedId = $justRevertedIdSession;
+
+
+
         $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
     
         foreach ($allJobs as $job) {
@@ -148,7 +158,10 @@ class JobsController extends AppController
 
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been saved.'));
-                $this->request->getSession()->write('JustAddedJobId', $job->id);
+                $this->request->getSession()->write('JustAddedJobId', [
+                    'id' => $job->id,
+                    'time' => time()
+                ]);
                 return $this->redirect(['action' => 'index']);
             }
 
@@ -305,6 +318,7 @@ class JobsController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+    /*
     public function schedule()
     {
         if (!$this->request->getSession()->read('Admin.User')) {
@@ -349,6 +363,7 @@ class JobsController extends AppController
         
         $this->set(compact('jobs', 'refDate', 'clients'));
     }
+    */
 
     public function revert($id = null)
     {
@@ -368,8 +383,11 @@ class JobsController extends AppController
         $job->status = 'Pending';
 
         if ($this->Jobs->save($job)) {
-            $this->Flash->success(__('The job has been reverted to pending.'));
-            $this->request->getSession()->write('JustRevertedJobId', $job->id);
+            $this->Flash->success(__('The job has been reverted back to upcoming jobs .'));
+            $this->request->getSession()->write('JustRevertedJobId', [
+                'id' => $job->id,
+                'time' => time()
+            ]);
             return $this->redirect(['action' => 'index']);
         } else {
             $this->Flash->error(__('The job could not be reverted. Please, try again.'));

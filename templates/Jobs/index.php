@@ -6,7 +6,6 @@
  * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
-
 <div class="container mt-4">
     <div class="card-body">
         <h1 class="h3 text-gray-800">Upcoming Jobs</h1>
@@ -106,19 +105,31 @@
             <?= $this->Form->end() ?>
         </div>
         <div class="row">
-            <?php if (!empty($allJobs)): ?>
-                <?php foreach ($allJobs as $job): ?>
-                    <?php if ($job->status !== 'Completed'): ?>
+                <?php
+                $hasJobs = false;
+                if (!empty($allJobs)) {
+                    foreach ($allJobs as $job) {
+                        if ($job->status !== 'Completed') {
+                            $hasJobs = true;
+                            break;
+                        }
+                    }
+                }
+                ?>
+                <?php if ($hasJobs): ?>
+                    <?php foreach ($allJobs as $job): ?>
+                        <?php if ($job->status !== 'Completed'): ?>
                         <?php
                         $isNew = false;
-                        $isReverted = isset($justRevertedId) && $job->id == $justRevertedId;
-                        $isJustAdded = isset($justAddedId) && $job->id == $justAddedId;
-                        if (!empty($job->created)) {
+                            $isReverted = isset($justRevertedId['id']) && $job->id == $justRevertedId['id'] && time() - $justRevertedId['time'] <= 60;
+                            $isJustAdded = isset($justAddedId['id']) && $job->id == $justAddedId['id'] && time() - $justAddedId['time'] <= 60;
+
+                            if (!empty($job->created)) {
                             try {
                                 $now = new \DateTime();
                                 $created = $job->created;
                                 $interval = $created->diff($now);
-                                $isNew = ($interval->h < 1 && $interval->days === 0) || $isJustAdded;
+                                $isNew = ($interval->i < 1 && $interval->days === 0 && $interval->h === 0) || $isJustAdded;
                             } catch (\Exception $e) {
                                 $isNew = $isJustAdded;
                             }
@@ -192,7 +203,7 @@
                                                 data-duration="<?= h($job->duration) ?>"
                                                 data-address="<?= h($job->location) ?>"
                                                 data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
-                                                data-notes="<?= h($job->notes) ?>"
+                                                data-notes="<?= $job->notes ?>"
                                                 data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
                                                 data-rate="<?= h($job->rate) ?>">
                                             <i class="fas fa-eye mr-1"></i> Details
@@ -201,9 +212,23 @@
                                 </div>
                             </div>
                         </div>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            <?php endif; ?>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <div class="col-12 text-center my-5">
+                        <div class="p-4 bg-light rounded shadow-sm d-inline-block">
+                            <h4 class="text-muted mb-3">
+                                <i class="fas fa-clipboard-list text-primary mr-2"></i>No upcoming jobs yet
+                            </h4>
+                            <p class="text-secondary mb-2">
+                                Start by adding a new client, then you’ll be ready to create your new job.
+                            </p>
+                            <p class="text-muted small">
+                                Just tap the <strong><i class="fas fa-plus-circle text-success"></i></strong> button in the bottom right corner!
+                            </p>
+                        </div>
+                    </div>
+                <?php endif; ?>
         </div>
     </div>
 </div>
@@ -412,6 +437,7 @@
                                     'options' => ['' => ''] + array_combine(range(0, 12), range(0, 12)),
                                     'class' => 'form-control',
                                     'required' => true,
+                                    'default' => 0,
                                     'id' => 'durationHours',
                                     'templates' => [
                                         'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter a value from 0 to 12 </div></div>'

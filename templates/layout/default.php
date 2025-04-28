@@ -6,7 +6,7 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/favicon.png') ?>?v=<?= time() ?>">
+    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/easyworks-logo-version-3.0.png') ?>?v=<?= time() ?>">
 
     <title>EasyWorks</title>
 
@@ -36,12 +36,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <?= $this->Html->meta('csrfToken', $this->request->getAttribute('csrfToken')); ?>
-    
+
 </head>
 <body id="page-top">
 <div id="wrapper">
-    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="<?= $this->Url->build('/') ?>">
+    <ul class="navbar-nav sidebar shadow-sm bg-white sidebar-light accordion" id="accordionSidebar">
+        <a class="sidebar-brand d-flex align-items-center justify-content-center py-3 mb-3 border-bottom" href="<?= $this->Url->build('/') ?>">
             <div class="sidebar-brand-icon">
                 <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']); ?>
             </div>
@@ -58,40 +58,43 @@
 
         <hr class="sidebar-divider">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'index']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-briefcase"></i>
                 <span>Upcoming Jobs</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-check-circle"></i>
                 <span>Completed Jobs</span>
             </a>
         </li>
+
+        <!--
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'schedule']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'schedule', 'plugin' => false]) ?>">
                 <i class="fas fa-calendar-alt"></i>
                 <span>Schedule</span>
             </a>
         </li>
+        -->
 
         <hr class="sidebar-divider">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Payment', 'action' => 'index']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Payment', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-dollar-sign"></i>
                 <span>Payments</span>
             </a>
         </li>
         <hr class="sidebar-divider">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-users"></i>
                 <span>Clients</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'add']) ?>">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'add', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-user-plus"></i>
                 <span>Add Client</span>
             </a>
@@ -99,7 +102,7 @@
         <hr class="sidebar-divider">
         <?php if ($this->request->getSession()->read('Admin.User')): ?>
             <li class="nav-item">
-                <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile']) ?>">
+                <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile', 'plugin' => false]) ?>">
                     <i class="fas fa-user-circle"></i>
                     <span>My Profile</span>
                 </a>
@@ -163,8 +166,8 @@
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small"><?= h($this->request->getSession()->read('Admin.User.name')) ?></span> <!-- Show logged in user's name -->
-                            </a>
-                            <!-- Dropdown - User Information -->
+                    </a>
+                    <!-- Dropdown - User Information -->
                     <!--<div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
                                 <a class="dropdown-item" href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'profile'], ["class"=>"nav-link"]) ?>">
                                     <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
@@ -176,11 +179,11 @@
                                     Logout
                                 </a>
                             </div> -->
-                        <?php else: ?>
-                            <!-- If not logged in, show login/register links -->
-                            <!--<a href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'login', 'class' => "nav-link"]) ?>">Login</a> -->
-                            <!--<a href="<?= $this->Url->build(["plugin" => false,'controller' => 'User', 'action' => 'register', 'class' => "nav-link"]) ?>">Register</a>-->
-                        <?php endif; ?>
+                    <?php else: ?>
+                        <!-- If not logged in, show login/register links -->
+                        <!--<a href="<?= $this->Url->build(["plugin" => false,'controller' => 'Users', 'action' => 'login', 'class' => "nav-link"]) ?>">Login</a> -->
+                        <!--<a href="<?= $this->Url->build(["plugin" => false,'controller' => 'User', 'action' => 'register', 'class' => "nav-link"]) ?>">Register</a>-->
+                    <?php endif; ?>
                     <!--</li> -->
                 </ul>
             </nav>

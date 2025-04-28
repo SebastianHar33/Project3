@@ -51,47 +51,51 @@ ul.pagination li.page-item.disabled span {
 </style>
 <div class="container-fluid">
 
-    <!-- Top Row: Filter + Earnings Summary -->
-    <div class="row mb-4 align-items-end">
-        <div class="col-md-6">
-            <?= $this->Form->create($paymentform, ['class' => 'form-inline']) ?>
-            <div class="form-group mr-2">
-                <?= $this->Form->control('created', [
-                    'label' => false,
-                    'type' => 'month',
-                    'class' => 'form-control',
-                    'min' => '2022-01',
-                    'value' => $selectedDate->format('Y-m')
-                ]) ?>
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2 font-weight-bold">🔎 Filter by Month</h6>
+                    <?= $this->Form->create($paymentform, ['class' => 'form-inline']) ?>
+                    <div class="form-group mr-2">
+                        <?= $this->Form->control('created', [
+                            'label' => false,
+                            'type' => 'month',
+                            'class' => 'form-control',
+                            'min' => '2022-01',
+                            'value' => $selectedDate->format('Y-m')
+                        ]) ?>
+                    </div>
+                    <?= $this->Form->button(__('Search'), ['class' => 'btn btn-primary']) ?>
+                    <?= $this->Form->end() ?>
+                </div>
             </div>
-            <?= $this->Form->button(__('Search'), ['class' => 'btn btn-primary']) ?>
-            <?= $this->Form->end() ?>
         </div>
 
-        <div class="col-md-6 text-right">
-            <!-- Target Summary Card -->
-            <div class="card bg-white border-left-primary shadow p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="text-muted text-uppercase mb-0">📅 <?= $selectedDate->format('F Y') ?></h6>
-                    <?php if ($progress >= 100): ?>
-                        <span class="badge badge-success">Target Hit!</span>
-                    <?php endif; ?>
-                </div>
-                <h4 class="text-dark mb-0">$<?= number_format($totalEarned, 2) ?></h4>
-                <small class="text-muted">
-                    Target: $<?= number_format($targetIncome, 2) ?> (<?= round($progress) ?>%)
-                </small>
-                <div class="progress mt-2" style="height: 5px;">
-                    <div class="progress-bar <?= $progress >= 100 ? 'bg-success' : 'bg-primary' ?>" role="progressbar"
-                         style="width: <?= $progress ?>%" aria-valuenow="<?= $progress ?>" aria-valuemin="0" aria-valuemax="100">
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="text-muted font-weight-bold mb-0">🎯 Monthly Target — <?= $selectedDate->format('F Y') ?></h6>
+                        <?php if ($progress >= 100): ?>
+                            <span class="badge badge-success">Target Hit!</span>
+                        <?php endif; ?>
                     </div>
+                    <h4 class="text-dark mb-0">$<?= number_format($totalEarned, 2) ?></h4>
+                    <small class="text-muted">Target: $<?= number_format($targetIncome, 2) ?> (<?= round($progress) ?>%)</small>
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar <?= $progress >= 100 ? 'bg-success' : 'bg-primary' ?>" role="progressbar"
+                             style="width: <?= $progress ?>%" aria-valuenow="<?= $progress ?>" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary mt-3" data-toggle="modal" data-target="#setTargetModal">
+                        Set Monthly Target
+                    </button>
                 </div>
-                <button class="btn btn-sm btn-outline-secondary mt-2" data-toggle="modal" data-target="#setTargetModal">
-                    🎯 Set Target
-                </button>
             </div>
         </div>
     </div>
+
     <div class="d-flex justify-content-end align-items-center mb-2">
         <label class="mr-2 mb-0 font-weight-bold">Show:</label>
         <div class="custom-control custom-switch mr-3">
@@ -103,7 +107,6 @@ ul.pagination li.page-item.disabled span {
             <label class="custom-control-label" for="togglePending">Pending</label>
         </div>
     </div>
-
 
     <!-- Chart Section -->
     <div class="card shadow mb-4">
@@ -123,9 +126,9 @@ ul.pagination li.page-item.disabled span {
             <h6 class="mt-4 font-weight-bold">🔍 Job Breakdown </h6>
 
             <ul class="list-group mb-3">
-                <?php $totalEstimate = 0; ?>
                 <?php foreach ($payment as $job): ?>
-                    <?php $estimate = $job->rate * $job->duration; $totalEstimate += $estimate; ?>
+                    <?php $estimate = $job->rate * $job->duration; ?>
+
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
                             <strong><?= h($clients[$job->agency_id] ?? 'Unknown') ?></strong> – <?= h($job->title) ?>
@@ -190,20 +193,26 @@ ul.pagination li.page-item.disabled span {
 </div>
 
 <!-- 🎯 Target Reached Modal -->
-<div class="modal fade" id="targetReachedModal" tabindex="-1" role="dialog" aria-labelledby="targetReachedLabel" aria-hidden="true">
+<div class="modal fade" id="monthlyTargetReachedModal" tabindex="-1" role="dialog" aria-labelledby="monthlyTargetReachedLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content shadow border-0">
+        <div class="modal-content shadow-sm border-0">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title" id="targetReachedLabel">🎉 Target Reached!</h5>
+                <h5 class="modal-title" id="monthlyTargetReachedLabel">🎉 Great Work!</h5>
                 <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
+                    <span aria-hidden="true">😊</span>
                 </button>
             </div>
             <div class="modal-body text-center">
-                <p class="lead">Congratulations! You’ve reached your earnings goal of <strong>$<?= number_format($targetIncome, 2) ?></strong> this month. 🥳</p>
+                <p class="lead mb-1">
+                    You’ve reached your monthly target of
+                    <strong>$<?= number_format($targetIncome, 2) ?></strong> 🎯
+                </p>
+                <p class="text-muted mb-0">Awesome effort this month — take a well-deserved rest! 😌</p>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-success" data-dismiss="modal">OK</button>
+            <div class="modal-footer justify-content-center border-0">
+                <button type="button" class="btn btn-outline-success px-4 py-2 font-weight-bold" data-dismiss="modal">
+                    Thanks!
+                </button>
             </div>
         </div>
     </div>
@@ -240,14 +249,18 @@ ul.pagination li.page-item.disabled span {
     </div>
 </div>
 
+<?php if ($showMonthlyTargetPopup): ?>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            $('#targetReachedModal').modal('show');
+        });
+    </script>
+<?php endif; ?>
+
+
 <!-- 📊 Chart Script -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const progress = <?= json_encode($progress) ?>;
-        if (progress >= 100) {
-            $('#targetReachedModal').modal('show');
-        }
-
         const completedData = <?= json_encode($completedJobs) ?>;
         const pendingData = <?= json_encode($pendingJobs) ?>;
 
@@ -279,7 +292,7 @@ ul.pagination li.page-item.disabled span {
                 labels: xAxisData,
                 datasets: [
                     {
-                        label: "Pending Earnings",
+                        label: "Upcoming Earnings",
                         backgroundColor: "#f6c23e",
                         data: pendingY
                     },
