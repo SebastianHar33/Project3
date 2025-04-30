@@ -123,7 +123,7 @@ ul.pagination li.page-item.disabled span {
     <!-- Job Breakdown & Previous Month Comparison -->
     <div class="row">
         <div class="col-lg-8">
-            <h6 class="mt-4 font-weight-bold">🔍 Job Breakdown </h6>
+            <h6 class="mt-4 font-weight-bold">🔍 Job Breakdown for Month </h6>
 
             <ul class="list-group mb-3">
                 <?php foreach ($payment as $job): ?>

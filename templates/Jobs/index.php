@@ -82,7 +82,7 @@
                     </div>
                 </div>
                 <div class="form-group col-md-3">
-                    <label><i class="fas fa-dollar-sign mr-1 text-secondary"></i> Pay ($)</label>
+                    <label><i class="fas fa-dollar-sign mr-1 text-secondary"></i> Job Value ($)</label>
                     <div class="input-group">
                         <?= $this->Form->text('pay_min', ['class' => 'form-control', 'placeholder' => 'Min', 'value' => $this->request->getQuery('pay_min')]) ?>
                         <div class="input-group-append input-group-prepend">
@@ -161,7 +161,7 @@
                                         </div>
                                         <div class="detail-item">
                                             <i class="fas fa-dollar-sign text-secondary"></i>
-                                            <span class="label">Pay:</span>
+                                            <span class="label">Job Value:</span>
                                             <span class="value">$<?= h($job->rate) ?></span>
                                         </div>
                                         <div class="detail-item">
@@ -460,7 +460,7 @@
 
                     <div class="form-group">
                         <?= $this->Form->control('rate', [
-                            'label' => 'Hourly Job Value rate ($)',
+                            'label' => 'Hourly Rate ($)',
                             'class' => 'form-control',
                             'type' => 'number',
                             'placeholder' => 'Enter hourly Job Value rate',

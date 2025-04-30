@@ -50,7 +50,7 @@ class ClientsController extends AppController
         }
         $client = $this->Clients->find()
             ->where([
-                'Clients.id' => $id, 
+                'Clients.id' => $id,
                 'Clients.user_id' => $this->request->getSession()->read('Admin.User.id')
             ])
             ->contain(['Jobs'])
@@ -224,7 +224,7 @@ class ClientsController extends AppController
             $this->Flash->error(__('The client could not be deleted. Please, try again. error: ' . $e->getMessage()));
         }
 
-       
+
 
         return $this->redirect(['action' => 'index']);
     }

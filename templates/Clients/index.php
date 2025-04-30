@@ -403,7 +403,7 @@
             modal.find('.editable-input').addClass('d-none');
             modal.find('.form-display').removeClass('d-none');
             $('#saveClientQuickEditBtn').addClass('d-none');
-            
+
             // Load the related jobs into the container
             if (relatedJobsHTML && relatedJobsHTML.trim() !== '') {
                 $('#relatedJobsContainer').html(relatedJobsHTML);
