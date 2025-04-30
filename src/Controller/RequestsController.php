@@ -17,7 +17,6 @@ class RequestsController extends AppController
      */
     public function index()
     {
-        $this->viewBuilder()->setLayout('landing');
 
         $query = $this->Requests->find();
         $requests = $this->paginate($query);

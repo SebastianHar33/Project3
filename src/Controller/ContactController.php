@@ -17,7 +17,6 @@ class ContactController extends AppController
      */
     public function index()
     {
-        $this->viewBuilder()->setLayout('landing');
 
         $query = $this->Contact->find();
         $contact = $this->paginate($query);

@@ -88,6 +88,20 @@
         </li>
         <hr class="sidebar-divider">
         <li class="nav-item">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'index', 'plugin' => false]) ?>">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <span>Inquiry List</span>
+            </a>
+        </li>
+        <hr class="sidebar-divider">
+        <li class="nav-item">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'index', 'plugin' => false]) ?>">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <span>Job Request List</span>
+            </a>
+        </li>
+        <hr class="sidebar-divider">
+        <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-users"></i>
                 <span>Clients</span>
