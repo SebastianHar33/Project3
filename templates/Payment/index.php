@@ -104,7 +104,7 @@ ul.pagination li.page-item.disabled span {
         </div>
         <div class="custom-control custom-switch">
             <input type="checkbox" class="custom-control-input" id="togglePending" checked>
-            <label class="custom-control-label" for="togglePending">Pending</label>
+            <label class="custom-control-label" for="togglePending">Upcoming</label>
         </div>
     </div>
 

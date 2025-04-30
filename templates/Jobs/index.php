@@ -460,16 +460,16 @@
 
                     <div class="form-group">
                         <?= $this->Form->control('rate', [
-                            'label' => 'Hourly Pay rate ($)',
+                            'label' => 'Hourly Job Value rate ($)',
                             'class' => 'form-control',
                             'type' => 'number',
-                            'placeholder' => 'Enter hourly pay rate',
+                            'placeholder' => 'Enter hourly Job Value rate',
                             'min' => 1,
                             'max' => 9999,
                             'step' => '0.01',
                             'required' => true,
                             'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Pay must be between $1 and $9999 per hour</div></div>'
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Job Value must be between $1 and $9999 per hour</div></div>'
                             ]
                         ]) ?>
                     </div>
@@ -891,7 +891,7 @@
             const duration = button.data('duration');
             const rate = button.data('rate');
             const address = button.data('address');
-            const notes = button.data('notes');
+            const notes = button.data('notes') || 'No notes';
             const type = button.data('type');
 
             modal.find('#editJobIdQuick').val(jobId);
@@ -930,7 +930,8 @@
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
 
-            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
+            // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
+            modal.find('#jobNotes').html(notes);
             modal.find('#editNotesQuick').val(notes);
 
             $('.editable-input').addClass('d-none');

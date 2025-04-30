@@ -67,6 +67,7 @@ class ClientsController extends AppController
 
         if ($this->request->is('post')) {
             $data = $this->request->getData();
+            $clientType = $data['type'] ?? '';
             // Set the logged-in user's id in the client record.
             $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
 
@@ -102,7 +103,7 @@ class ClientsController extends AppController
             if (!empty($duplicateFields) && !$confirm) {
                 // Store duplicates in session so that a modal confirmation can be triggered.
                 $this->request->getSession()->write('DuplicateFields', $duplicateFields);
-                $this->set(compact('client'));
+                $this->set(compact('client', 'clientType'));
                 return;
             }
 
@@ -213,11 +214,17 @@ class ClientsController extends AppController
             ])
             ->firstOrFail();
 
-        if ($this->Clients->delete($client)) {
-            $this->Flash->success(__('The client has been deleted.'));
-        } else {
-            $this->Flash->error(__('The client could not be deleted. Please, try again.'));
+        try {
+            if ($this->Clients->delete($client)) {
+                $this->Flash->success(__('The client has been deleted.'));
+            } else {
+                $this->Flash->error(__('The client could not be deleted. Please, try again.'));
+            }
+        }catch (\Exception $e) {
+            $this->Flash->error(__('The client could not be deleted. Please, try again. error: ' . $e->getMessage()));
         }
+
+       
 
         return $this->redirect(['action' => 'index']);
     }

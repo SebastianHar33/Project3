@@ -159,8 +159,8 @@
                 </h5>
                 <div class="btn-group">
                     <!-- Toggle Edit Mode -->
-                    <button class="btn btn-sm btn-light" id="toggleClientEditBtn">
-                        <i class="fas fa-edit"></i>
+                    <button class="btn btn-large btn-light" id="toggleClientEditBtn">
+                        <i class="fas fa-edit mr-2"></i> Edit
                     </button>
                     <button type="button" class="close text-muted" data-dismiss="modal" aria-label="<?= __('Close') ?>">
                         <span aria-hidden="true">&times;</span>
@@ -192,7 +192,7 @@
                         <label class="text-muted small">Phone</label>
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="clientPhoneDisplay"></p>
-                            <input type="tel" class="form-control d-none editable-input" id="editClientPhoneQuick" name="phone" />
+                            <input type="tel" class="form-control d-none editable-input" id="editClientPhoneQuick" name="phone" maxlength="10" minlength="8" pattern="[0-9]{8,10}" title="Phone number must be 8–10 digits" />
                         </div>
                     </div>
                     <!-- Type Field with Segmented Control for Edit Mode -->
@@ -204,14 +204,14 @@
                             <!-- Editable radio buttons: hidden by default -->
                             <div class="d-none editable-input" id="clientTypeEdit">
                                 <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-                                    <label class="btn btn-outline-primary flex-fill">
-                                        <input type="radio" name="type" value="Agency" autocomplete="off" required>
-                                        <?= __('Agency') ?>
-                                    </label>
-                                    <label class="btn btn-outline-primary flex-fill">
-                                        <input type="radio" name="type" value="Private" autocomplete="off" required>
-                                        <?= __('Private') ?>
-                                    </label>
+                                <label class="btn btn-outline-primary flex-fill" id="edit_agency_show">
+                                <input type="radio" name="type" value="Agency" autocomplete="off" required id="edit_agency">
+                                <?= __('Agency') ?>
+                            </label>
+                            <label class="btn btn-outline-primary flex-fill" id="edit_private_show">
+                                <input type="radio" name="type" value="Private" autocomplete="off" required id="edit_private">
+                                <?= __('Private') ?>
+                            </label>
                                 </div>
                             </div>
                         </div>
@@ -369,7 +369,8 @@
 <?= $this->Html->scriptBlock(<<<'JS'
     // For Client Quick Edit Modal
     $(document).ready(function () {
-        $('#clientDetailsModal').on('show.bs.modal', function (event) {
+            var  ROWTYPE = 'Agency'
+             $('#clientDetailsModal').on('show.bs.modal', function (event) {
             const button = $(event.relatedTarget);
             const modal = $(this);
             // Retrieve client data from button data attributes
@@ -378,6 +379,7 @@
             const email = button.data('email');
             const phone = button.data('phone');
             const type = button.data('type');
+            ROWTYPE = type
             const relatedJobsHTML = button.data('related-jobs');
             // Set data in modal view fields
             modal.find('#editClientIdQuick').val(id);
@@ -390,6 +392,7 @@
             modal.find('#clientTypeDisplay').text(type);
             // Set radio group value for editing type
             modal.find('input[name="type"]').each(function(){
+                console.log($(this).val());
                 if ($(this).val() === type) {
                     $(this).prop('checked', true);
                 } else {
@@ -414,6 +417,21 @@
             $('#clientDetailsModal .editable-input').toggleClass('d-none');
             $('#clientDetailsModal .form-display').toggleClass('d-none');
             $('#saveClientQuickEditBtn').toggleClass('d-none');
+            console.log('click edit')
+            console.log(ROWTYPE)
+            console.log($("#edit_agency"))
+            console.log($("#edit_agency_show"))
+            if(ROWTYPE.toLowerCase() == "agency") {
+                console.log(1)
+                    $("#edit_agency_show").addClass('active');
+                    $("#edit_agency").prop('checked', true);
+                }
+                if(ROWTYPE.toLowerCase()  == "private") {
+                console.log(2)
+                $("#edit_private_show").addClass('active');
+
+                    $("edit_private").prop('checked', true);
+                }
         });
     });
 
