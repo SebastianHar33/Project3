@@ -171,6 +171,39 @@ class JobsController extends AppController
         $clients = $this->Jobs->Clients->find('list')->toArray();
         $this->set(compact('job', 'clients'));
     }
+    public function cancel($id = null)
+{
+    $this->request->allowMethod(['post']);
+
+    
+    $job = $this->Jobs->get($id);
+    if (!$job) {
+        $this->Flash->error('Unable to find a job');
+        return $this->redirect(['action' => 'index']);
+    }
+
+    
+    $type = $this->request->getData('cancel_type');
+    if (!in_array($type, ['with_pay','without_pay'])) {
+        $this->Flash->error('Invalid cancellation type.');
+        return $this->redirect($this->referer());
+    }
+
+    
+    $job = $this->Jobs->patchEntity($job, [
+        'paymentStatus'      => ($type === 'with_pay' ? 'cancelled_with_pay' : 'cancelled_no_pay'),
+        'cancel_type' => $type,
+    ]);
+
+    
+    if ($this->Jobs->save($job)) {
+        $this->Flash->success('jobs have been cancelled：' . ($type === 'with_pay' ? 'with pay' : 'without pay'));
+    } else {
+        $this->Flash->error('Cancel failed, please try again.');
+    }
+
+    return $this->redirect(['action' => 'index']);
+}
 
 
 

@@ -192,6 +192,8 @@
                                                 data-confirm="Are you sure you want to mark the job for <?= h($clients[$job->agency_id]) ?> as complete?">
                                             Mark as Complete
                                         </button>
+                                        
+
                                         <?= $this->Form->end() ?>
                                         <button class="btn btn-outline-primary btn-sm px-3"
                                                 data-toggle="modal"
@@ -208,7 +210,15 @@
                                                 data-rate="<?= h($job->rate) ?>">
                                             <i class="fas fa-eye mr-1"></i> Details
                                         </button>
+
+                                        <button class="btn btn-danger btn-sm px-3"
+                                                data-toggle="modal"
+                                                data-target="#cancelModal-<?= $job->id ?>">
+                                            <i class="fas fa-times mr-1"></i> Cancel
+                                        </button>
+
                                     </div>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -229,6 +239,41 @@
                         </div>
                     </div>
                 <?php endif; ?>
+                <?php foreach ($allJobs as $job): ?>
+                    <div class="modal fade" id="cancelModal-<?= $job->id ?>" tabindex="-1">
+                    <div class="modal-dialog">
+                    <div class="modal-content">
+                    <?= $this->Form->create(null, [
+                        'url' => ['action' => 'cancel', $job->id],
+                        'method' => 'post'
+                    ]) ?>
+                    <div class="modal-header">
+                    <h5 class="modal-title">Cancel Job #<?= $job->id ?></h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Please choose the cancellation method:</p>
+                    <?= $this->Form->control('cancel_type', [
+                        'type' => 'select',
+                        'options' => ['with_pay' => 'Cancel with Pay', 'without_pay' => 'Cancel without Pay'],
+                        'label' => false,
+                        'empty' => 'Select a type',
+                        'class' => 'form-control'
+                    ]) ?>
+                </div>
+                <div class="modal-footer">
+                    <?= $this->Form->button(__('Confirm cancellation'), ['class'=>'btn btn-primary']) ?>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+                <?= $this->Form->end() ?>
+                    </div>
+                    </div>
+                    </div>
+
+            <?php endforeach; ?>
+        </div>  
+    </div>
+</div>
         </div>
     </div>
 </div>
