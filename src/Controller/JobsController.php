@@ -176,7 +176,7 @@ class JobsController extends AppController
             ->where(['user_id' => $userId])
             ->toArray();
 
-        $clients = $this->Jobs->Clients->find('list', ['keyField' => 'id', 'valueField' => 'name'])->toArray();
+        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
         $this->set(compact('jobs', 'allJobs', 'clients'));
     }
