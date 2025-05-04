@@ -78,6 +78,14 @@ class ContactTable extends Table
             ->requirePresence('text', 'create')
             ->notEmptyString('text');
 
+        $validator
+            ->boolean('sent')
+            ->notEmptyString('sent');
+
+        $validator
+            ->boolean('archived')
+            ->notEmptyString('archived');
+
         return $validator;
     }
 }

@@ -3,7 +3,7 @@
  * @var \App\View\AppView $this
  */
 ?>
-<div class="success-page section py-5">
+<div class="success-page section d-flex align-items-center justify-content-center flex-column" style="min-height: 80vh;">
     <div class="container text-center">
 
         <div class="icon-check mb-4">

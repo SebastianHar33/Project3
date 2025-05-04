@@ -32,5 +32,8 @@ class Contact extends Entity
         'phone' => true,
         'subject' => true,
         'text' => true,
+        'created' => true,
+        'sent' => false,
+        'archived' => false,
     ];
 }

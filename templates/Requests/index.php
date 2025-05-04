@@ -4,59 +4,232 @@
  * @var iterable<\App\Model\Entity\Request> $requests
  */
 ?>
-<div class="requests index content">
-    <?= $this->Html->link(__('New Request'), ['action' => 'add'], ['class' => 'button float-right']) ?>
-    <h3><?= __('Requests') ?></h3>
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th><?= $this->Paginator->sort('id') ?></th>
-                    <th><?= $this->Paginator->sort('name') ?></th>
-                    <th><?= $this->Paginator->sort('email') ?></th>
-                    <th><?= $this->Paginator->sort('phone') ?></th>
-                    <th><?= $this->Paginator->sort('date') ?></th>
-                    <th><?= $this->Paginator->sort('status') ?></th>
-                    <th><?= $this->Paginator->sort('mode') ?></th>
-                    <th><?= $this->Paginator->sort('duration') ?></th>
-                    <th><?= $this->Paginator->sort('reference') ?></th>
-                    <th><?= $this->Paginator->sort('created') ?></th>
-                    <th><?= $this->Paginator->sort('modified') ?></th>
-                    <th class="actions"><?= __('Actions') ?></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($requests as $request): ?>
-                <tr>
-                    <td><?= $this->Number->format($request->id) ?></td>
-                    <td><?= h($request->name) ?></td>
-                    <td><?= h($request->email) ?></td>
-                    <td><?= h($request->phone) ?></td>
-                    <td><?= h($request->date) ?></td>
-                    <td><?= h($request->status) ?></td>
-                    <td><?= h($request->mode) ?></td>
-                    <td><?= $this->Number->format($request->duration) ?></td>
-                    <td><?= h($request->reference) ?></td>
-                    <td><?= h($request->created) ?></td>
-                    <td><?= h($request->modified) ?></td>
-                    <td class="actions">
-                        <?= $this->Html->link(__('View'), ['action' => 'view', $request->id]) ?>
-                        <?= $this->Html->link(__('Edit'), ['action' => 'edit', $request->id]) ?>
-                        <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $request->id], ['confirm' => __('Are you sure you want to delete # {0}?', $request->id)]) ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm mb-2 mb-sm-0">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Job Requests') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('Job Requests') ?></h1>
+            </div>
+        </div>
     </div>
-    <div class="paginator">
-        <ul class="pagination">
-            <?= $this->Paginator->first('<< ' . __('first')) ?>
-            <?= $this->Paginator->prev('< ' . __('previous')) ?>
-            <?= $this->Paginator->numbers() ?>
-            <?= $this->Paginator->next(__('next') . ' >') ?>
-            <?= $this->Paginator->last(__('last') . ' >>') ?>
-        </ul>
-        <p><?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} record(s) out of {{count}} total')) ?></p>
+
+    <div class="row mb-4 gx-3 gy-3 align-items-stretch">
+        <div class="col-12 col-lg-9">
+            <?= $this->Form->create(null, ['type' => 'get']) ?>
+            <div class="input-group h-100 shadow-sm">
+                <input type="search" name="search" class="form-control" placeholder="<?= __('Search Requests') ?>"
+                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="<?= __('Search Requests') ?>" />
+                <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
+                    <i class="bi bi-search"></i>
+                </button>
+                <?= $this->Html->link(__('Reset'),
+                    ['action' => 'index'] + ($this->request->getQuery('status') === 'rejected' ? ['?' => ['status' => 'rejected']] : []),
+                    ['class' => 'btn btn-outline-secondary'])
+                ?>
+            </div>
+            <?= $this->Form->end() ?>
+        </div>
+        <div class="col-12 col-lg-3 text-lg-end">
+            <?php if ($this->request->getQuery('status') === 'rejected'): ?>
+                <?= $this->Html->link('Show Active Requests', ['action' => 'index'], ['class' => 'btn btn-outline-primary w-100 w-lg-auto']) ?>
+            <?php else: ?>
+                <?= $this->Html->link('Show Rejected Requests', ['action' => 'index', '?' => ['status' => 'rejected']], ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><?= __('All Requests') ?></h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-borderless table-thead-bordered table-nowrap text-center mb-0">
+                    <thead class="thead-light">
+                    <tr>
+                        <th><?= $this->Paginator->sort('name') ?></th>
+                        <th><?= $this->Paginator->sort('email') ?></th>
+                        <th><?= $this->Paginator->sort('phone') ?></th>
+                        <th><?= $this->Paginator->sort('date') ?></th>
+                        <th><?= $this->Paginator->sort('status') ?></th>
+                        <th><?= $this->Paginator->sort('mode') ?></th>
+                        <th><?= $this->Paginator->sort('duration') ?></th>
+                        <th><?= $this->Paginator->sort('reference') ?></th>
+                        <th><?= $this->Paginator->sort('created') ?></th>
+                        <th><?= __('Actions') ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($requests as $request): ?>
+                        <tr>
+                            <td><?= h($request->name) ?></td>
+                            <td><?= h($request->email) ?></td>
+                            <td><?= h($request->phone) ?></td>
+                            <td><?= h($request->date) ?></td>
+                            <td><?= h(ucfirst($request->status)) ?></td>
+                            <td><?= h($request->mode) ?></td>
+                            <td><?= h($request->duration) ?> hrs</td>
+                            <td><?= h($request->reference) ?></td>
+                            <td><?= h($request->created) ?></td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                    <?= $this->Html->link(__('View'), ['action' => 'view', $request->id], ['class' => 'btn btn-outline-primary btn-sm']) ?>
+                                    <?php if ($request->status !== 'Rejected' && $request->status !== 'Accepted'): ?>
+                                        <button type="button"
+                                                class="btn btn-outline-success btn-sm custom-accept"
+                                                data-url="<?= $this->Url->build(['action' => 'accept', $request->id]) ?>"
+                                                data-name="<?= h($request->name) ?>">
+                                            <?= __('Accept') ?>
+                                        </button>
+                                    <?php endif; ?>
+
+                                    <?php if ($request->status !== 'Rejected'): ?>
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm custom-reject"
+                                                data-url="<?= $this->Url->build(['action' => 'reject', $request->id]) ?>"
+                                                data-name="<?= h($request->name) ?>">
+                                            <?= __('Reject') ?>
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($requests)): ?>
+                        <tr>
+                            <td colspan="10" class="text-center text-muted"><?= __('No requests found.') ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-md-auto mb-3 mb-md-0">
+                    <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} of {{count}} total')) ?>
+                </div>
+                <div class="col-md-auto">
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <?= $this->Paginator->prev('<span class="page-link">Prev</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                            <?= $this->Paginator->numbers([
+                                'modulus' => 3,
+                                'templates' => [
+                                    'number' => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+                                    'current' => '<li class="page-item active"><span class="page-link">{{text}}</span></li>'
+                                ]
+                            ]) ?>
+                            <?= $this->Paginator->next('<span class="page-link">Next</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+<div class="modal fade" id="acceptConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="acceptConfirmationLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><?= __('Confirm Acceptance') ?></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="<?= __('Close') ?>">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="acceptConfirmationMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"><?= __('Cancel') ?></button>
+                <button type="button" class="btn btn-success" id="confirmAcceptButton"><?= __('Accept') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rejectConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="rejectConfirmationLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><?= __('Confirm Rejection') ?></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="<?= __('Close') ?>">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="rejectConfirmationMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"><?= __('Cancel') ?></button>
+                <button type="button" class="btn btn-danger" id="confirmRejectButton"><?= __('Reject') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+<?= $this->Html->scriptBlock(<<<'JS'
+
+$(document).ready(function() {
+    let acceptUrl = '';
+    $('.custom-accept').on('click', function(e) {
+        e.preventDefault();
+        acceptUrl = $(this).data('url');
+        const requestName = $(this).data('name');
+        $('#acceptConfirmationMessage').text('Are you sure you want to accept ' + requestName + '?');
+        $('#acceptConfirmationModal').modal('show');
+    });
+
+    $('#confirmAcceptButton').on('click', function() {
+        const form = $('<form>', {
+            'method': 'post',
+            'action': acceptUrl
+        });
+        const csrfToken = $('meta[name="csrfToken"]').attr('content');
+        if (csrfToken) {
+            form.append($('<input>', {
+                'type': 'hidden',
+                'name': '_csrfToken',
+                'value': csrfToken
+            }));
+        }
+        form.appendTo('body').submit();
+    });
+});
+
+    $(document).ready(function() {
+        let rejectUrl = '';
+        $('.custom-reject').on('click', function(e) {
+            e.preventDefault();
+            rejectUrl = $(this).data('url');
+            const requestName = $(this).data('name');
+            $('#rejectConfirmationMessage').text('Are you sure you want to reject ' + requestName + '?');
+            $('#rejectConfirmationModal').modal('show');
+        });
+
+        $('#confirmRejectButton').on('click', function() {
+            const form = $('<form>', {
+                'method': 'post',
+                'action': rejectUrl
+            });
+            const csrfToken = $('meta[name="csrfToken"]').attr('content');
+            if (csrfToken) {
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_csrfToken',
+                    'value': csrfToken
+                }));
+            }
+            form.appendTo('body').submit();
+        });
+    });
+JS
+) ?>

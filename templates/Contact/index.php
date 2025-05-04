@@ -4,47 +4,190 @@
  * @var iterable<\App\Model\Entity\Contact> $contact
  */
 ?>
-<div class="contact index content">
-    <?= $this->Html->link(__('New Contact'), ['action' => 'add'], ['class' => 'button float-right']) ?>
-    <h3><?= __('Contact') ?></h3>
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th><?= $this->Paginator->sort('id') ?></th>
-                    <th><?= $this->Paginator->sort('name') ?></th>
-                    <th><?= $this->Paginator->sort('email') ?></th>
-                    <th><?= $this->Paginator->sort('phone') ?></th>
-                    <th><?= $this->Paginator->sort('subject') ?></th>
-                    <th class="actions"><?= __('Actions') ?></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($contact as $contact): ?>
-                <tr>
-                    <td><?= $this->Number->format($contact->id) ?></td>
-                    <td><?= h($contact->name) ?></td>
-                    <td><?= h($contact->email) ?></td>
-                    <td><?= h($contact->phone) ?></td>
-                    <td><?= h($contact->subject) ?></td>
-                    <td class="actions">
-                        <?= $this->Html->link(__('View'), ['action' => 'view', $contact->id]) ?>
-                        <?= $this->Html->link(__('Edit'), ['action' => 'edit', $contact->id]) ?>
-                        <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $contact->id], ['confirm' => __('Are you sure you want to delete # {0}?', $contact->id)]) ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+<div class="container-fluid">
+    <div class="page-header">
+        <div class="row align-items-end">
+            <div class="col-sm mb-2 mb-sm-0">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Inquiries') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('Inquiries') ?></h1>
+            </div>
+        </div>
     </div>
-    <div class="paginator">
-        <ul class="pagination">
-            <?= $this->Paginator->first('<< ' . __('first')) ?>
-            <?= $this->Paginator->prev('< ' . __('previous')) ?>
-            <?= $this->Paginator->numbers() ?>
-            <?= $this->Paginator->next(__('next') . ' >') ?>
-            <?= $this->Paginator->last(__('last') . ' >>') ?>
-        </ul>
-        <p><?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} record(s) out of {{count}} total')) ?></p>
+
+    <div class="row mb-4 gx-3 gy-3 align-items-stretch">
+        <div class="col-12 col-lg-9">
+            <?= $this->Form->create(null, ['type' => 'get']) ?>
+            <div class="input-group h-100 shadow-sm">
+                <input type="search" name="search" class="form-control" placeholder="<?= __('Search Inquiries') ?>"
+                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="<?= __('Search Inquiries') ?>" />
+                <?php
+                if ($this->request->getQuery('archived')) {
+                    echo $this->Form->hidden('archived', ['value' => '1']);
+                }
+                ?>
+                <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
+                    <i class="bi bi-search"></i>
+                </button>
+                <?php
+                $resetParams = ['action' => 'index'];
+                if ($this->request->getQuery('archived')) {
+                    $resetParams['?'] = ['archived' => 1];
+                }
+                ?>
+                <?= $this->Html->link(__('Reset'), $resetParams, ['class' => 'btn btn-outline-secondary']) ?>
+            </div>
+            <?= $this->Form->end() ?>
+
+        </div>
+        <div class="col-12 col-lg-3 text-lg-end">
+            <?php if ($this->request->getQuery('archived')): ?>
+                <?= $this->Html->link('Show Active Inquiries', ['action' => 'index'], ['class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm']) ?>
+            <?php else: ?>
+                <?= $this->Html->link('Show Archived Inquiries', ['action' => 'index', '?' => ['archived' => 1]], ['class' => 'btn btn-secondary w-100 w-lg-auto h-100 shadow-sm']) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><?= __('Contact Inquiries') ?></h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-borderless table-thead-bordered table-nowrap table-align-middle mb-0 text-center">
+                    <thead class="thead-light">
+                    <tr>
+                        <th><?= $this->Paginator->sort('name') ?></th>
+                        <th><?= $this->Paginator->sort('email') ?></th>
+                        <th><?= $this->Paginator->sort('phone') ?></th>
+                        <th><?= $this->Paginator->sort('subject') ?></th>
+                        <th><?= $this->Paginator->sort('created', 'Received') ?></th>
+                        <th><?= $this->Paginator->sort('sent', 'Marked as Sent?') ?></th>
+                        <th><?= __('Actions') ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($contact as $entry): ?>
+                        <tr>
+                            <td><?= h($entry->name) ?></td>
+                            <td><?= h($entry->email) ?></td>
+                            <td><?= h($entry->phone) ?></td>
+                            <td><?= h($entry->subject) ?></td>
+                            <td><?= h($entry->created) ?></td>
+                            <td>
+                                <?php if ($entry->sent): ?>
+                                    <span class="badge badge-success">Yes</span>
+                                <?php else: ?>
+                                    <span class="badge badge-warning">No</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                    <?= $this->Html->link(__('View'), ['action' => 'view', $entry->id], ['class' => 'btn btn-outline-primary btn-sm']) ?>
+                                    <?php if (!$entry->sent && !$entry->archived): ?>
+                                        <?= $this->Html->link(__('Mark as Sent'), ['action' => 'mark', $entry->id], ['class' => 'btn btn-outline-success btn-sm']) ?>
+                                    <?php endif; ?>
+                                    <?php if (!$entry->archived): ?>
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm custom-delete"
+                                                data-url="<?= $this->Url->build(['action' => 'archive', $entry->id]) ?>"
+                                                data-name="<?= h($entry->name) ?>">
+                                            <?= __('Archive') ?>
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($contact)): ?>
+                        <tr>
+                            <td colspan="7" class="text-center text-muted"><?= __('No inquiries found.') ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-md-auto mb-3 mb-md-0">
+                    <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} record(s) out of {{count}} total')) ?>
+                </div>
+                <div class="col-md-auto">
+                    <nav aria-label="Pagination">
+                        <ul class="pagination mb-0">
+                            <?= $this->Paginator->prev('<span class="page-link">Prev</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                            <?= $this->Paginator->numbers([
+                                'modulus' => 3,
+                                'templates' => [
+                                    'number' => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+                                    'current' => '<li class="page-item active"><span class="page-link">{{text}}</span></li>'
+                                ]
+                            ]) ?>
+                            <?= $this->Paginator->next('<span class="page-link">Next</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
+
+
+<div class="modal fade" id="deleteConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmationLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><?= __('Confirm Archive') ?></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="<?= __('Close') ?>">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteConfirmationMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"><?= __('Cancel') ?></button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteButton"><?= __('Archive') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+<?= $this->Html->scriptBlock(<<<'JS'
+    $(document).ready(function() {
+        let deleteUrl = '';
+        $('.custom-delete').on('click', function(e) {
+            e.preventDefault();
+            deleteUrl = $(this).data('url');
+            const contactName = $(this).data('name');
+            $('#deleteConfirmationMessage').text('Are you sure you want to archive ' + contactName + '?');
+            $('#deleteConfirmationModal').modal('show');
+        });
+
+        $('#confirmDeleteButton').on('click', function() {
+            const form = $('<form>', {
+                'method': 'post',
+                'action': deleteUrl
+            });
+            const csrfToken = $('meta[name="csrfToken"]').attr('content');
+            if (csrfToken) {
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': '_csrfToken',
+                    'value': csrfToken
+                }));
+            }
+            form.appendTo('body').submit();
+        });
+    });
+JS
+) ?>

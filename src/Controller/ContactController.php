@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Core\Configure;
+use Cake\Mailer\Mailer;
+
 /**
  * Contact Controller
  *
@@ -19,8 +22,25 @@ class ContactController extends AppController
     {
 
         $query = $this->Contact->find();
-        $contact = $this->paginate($query);
+        if (!$this->request->getQuery('archived')) {
+            $query->where(['archived' => 0]);
+        } else {
+            $query->where(['archived' => 1]);
+        }
 
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query->where([
+                'OR' => [
+                    'Contact.name LIKE' => '%' . $search . '%',
+                    'Contact.email LIKE' => '%' . $search . '%',
+                    'Contact.phone LIKE' => '%' . $search . '%',
+                    'Contact.subject LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
+
+        $contact = $this->paginate($query);
         $this->set(compact('contact'));
     }
 
@@ -33,7 +53,6 @@ class ContactController extends AppController
      */
     public function view($id = null)
     {
-        $this->viewBuilder()->setLayout('landing');
 
         $contact = $this->Contact->get($id, contain: []);
         $this->set(compact('contact'));
@@ -52,15 +71,41 @@ class ContactController extends AppController
         if ($this->request->is('post')) {
             $contact = $this->Contact->patchEntity($contact, $this->request->getData());
             if ($this->Contact->save($contact)) {
-                $this->Flash->success(__('The contact has been saved.'));
+                $mailer = new Mailer('default');
+                $mailer
+                    ->setEmailFormat('html')
+                    ->setTo(Configure::read('ContactEmail.to'))
+                    ->setFrom(Configure::read('ContactEmail.from'))
+                    ->setReplyTo($contact->email)
+                    ->setSubject($contact->subject)
+                    ->viewBuilder()
+                    ->disableAutoLayout()
+                    ->setTemplate('contact');
 
-                return $this->redirect(['action' => 'success']);
+                $mailer->setViewVars([
+                    'content' => $contact->text,
+                    'name' => $contact->name,
+                    'email' => $contact->email,
+                    'subject' => $contact->subject,
+                    'phone' => $contact->phone,
+                    'created' => $contact->created,
+                    'id' => $contact->id,
+                ]);
+                $email_result = $mailer->deliver();
+
+                if ($email_result) {
+                    $this->Contact->save($contact);
+
+                    $this->Flash->success(__('The contact has been saved.'));
+
+                    return $this->redirect(['action' => 'success']);
+                }
+                $this->Flash->error(__('The contact could not be saved. Please, try again.'));
             }
-            $this->Flash->error(__('The contact could not be saved. Please, try again.'));
         }
         $this->set(compact('contact'));
-    }
 
+    }
 
     /**
      * Edit method
@@ -109,6 +154,36 @@ class ContactController extends AppController
     public function success()
     {
         $this->viewBuilder()->setLayout('landing');
+    }
+
+    public function mark($id = null)
+    {
+        $contact = $this->Contact->get($id);
+        if ($contact->sent) {
+            $this->Flash->error(__('This inquiry is already marked as sent. '));
+        } else {
+            $contact->sent = true;
+            if ($this->Contact->save($contact)) {
+                $this->Flash->success(__('The inquiry has been marked as sent.'));
+            } else {
+                $this->Flash->error(__('The inquiry could not be marked as sent. Please, try again.'));
+            }
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+
+    public function archive($id = null)
+    {
+        $contact = $this->Contact->get($id);
+        $contact->archived = 1;
+        if ($this->Contact->save($contact)) {
+            $this->Flash->success(__('The inquiry has been archived.'));
+        } else {
+            $this->Flash->error(__('The inquiry could not be archived. Please, try again.'));
+        }
+        return $this->redirect(['action' => 'index']);
     }
 
 }

@@ -19,6 +19,25 @@ class RequestsController extends AppController
     {
 
         $query = $this->Requests->find();
+
+        if ($this->request->getQuery('status') === 'rejected') {
+            $query->where(['status' => 'Rejected']);
+        } else {
+            $query->where(['status !=' => 'Rejected']);
+        }
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query->where([
+                'OR' => [
+                    'Requests.name LIKE' => '%' . $search . '%',
+                    'Requests.email LIKE' => '%' . $search . '%',
+                    'Requests.phone LIKE' => '%' . $search . '%',
+                    'Requests.reference LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
+
         $requests = $this->paginate($query);
 
         $this->set(compact('requests'));
@@ -33,7 +52,6 @@ class RequestsController extends AppController
      */
     public function view($id = null)
     {
-        $this->viewBuilder()->setLayout('landing');
 
         $request = $this->Requests->get($id, contain: []);
         $this->set(compact('request'));
@@ -128,6 +146,90 @@ class RequestsController extends AppController
 
         $this->set(compact('reference'));
     }
+    public function reject($id = null)
+    {
+        $request = $this->Requests->get($id);
+        if ($request->status === 'Rejected') {
+            $this->Flash->error(__('This request has already been rejected.'));
+        } else {
+            $request->status = 'Rejected';
+            if ($this->Requests->save($request)) {
+                $this->Flash->success(__('The request has been marked as rejected.'));
+            } else {
+                $this->Flash->error(__('The request could not be rejected. Please, try again.'));
+            }
+        }
+
+        return $this->redirect($this->referer(['action' => 'index']));
+    }
+    public function accept($id)
+    {
+        $this->request->allowMethod(['post']);
+
+        $request = $this->Requests->get($id);
+
+        if ($request->status === 'Accepted') {
+            $this->Flash->warning(__('This request has already been accepted.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $request->status = 'Accepted';
+        $this->Requests->save($request);
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
+
+        $clientsTable = $this->fetchTable('Clients');
+
+        $existingClient = $clientsTable->find()
+            ->where([
+                'name' => $request->name,
+                'email' => $request->email,
+                'type' => 'private',
+                'user_id' => $userId
+            ])
+            ->first();
+
+        if ($existingClient) {
+            $client = $existingClient;
+        } else {
+            $client = $clientsTable->newEmptyEntity();
+            $client->name = $request->name;
+            $client->email = $request->email;
+            $client->phone = $request->phone;
+            $client->type = 'Private';
+            $client->user_id = $userId;
+            $client->created = date('Y-m-d H:i:s');
+
+            if (!$clientsTable->save($client)) {
+                $this->Flash->error(__('The client could not be created.'));
+                return $this->redirect(['action' => 'index']);
+            }
+        }
+
+        $jobsTable = $this->fetchTable('Jobs');
+        $job = $jobsTable->newEmptyEntity();
+        $job->agency_id = $client->id;
+        $job->user_id = $userId;
+        $job->title = $request->mode ?? 'General';
+        $job->location = 'N/A';
+        $job->dateStartTime = $request->date;
+        $job->duration = $request->duration;
+        $job->rate = 100;
+        $job->status = 'pending';
+        $job->notes = 'Reference is : ' . ($request->reference ?? 'None');
+        $job->created = date('Y-m-d H:i:s');
+
+        if ($jobsTable->save($job)) {
+            $this->Flash->success(__('The request has been accepted. Client and job created.'));
+        } else {
+            $this->Flash->error(__('The client was created, but the job could not be created.'));
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+
+
 
 }
 
