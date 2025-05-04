@@ -23,8 +23,9 @@ class JobsController extends AppController
         $conditions = [
             'Jobs.status !=' => 'Completed',
             'Jobs.user_id'   => $userId,
+            "Jobs.paymentStatus IS" => NULL
         ];
-    
+       
         if (!empty($queryParams['month'])) {
             $monthStart = new \DateTime($queryParams['month'] . '-01');
             $monthEnd   = clone $monthStart;
@@ -85,8 +86,6 @@ class JobsController extends AppController
         }
         $justRevertedId = $justRevertedIdSession;
 
-
-
         $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
     
         foreach ($allJobs as $job) {
@@ -105,15 +104,12 @@ class JobsController extends AppController
         }
 
         $userId = $this->request->getSession()->read('Admin.User.id');
-
         $jobs = $this->Jobs->find()
             ->contain(['Clients'])
             ->where([
-                'status' => 'Completed',
                 'Jobs.user_id' => $userId])
             ->orderBy(['Jobs.dateStartTime' => 'DESC'])
             ->all();
-
         $allJobs = $this->Jobs->find()
             ->where(['user_id' => $userId])
             ->toArray();

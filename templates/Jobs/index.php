@@ -135,7 +135,7 @@
                             }
                         }
                         ?>
-                        <div class="col-sm-12 col-md-6 col-lg-4 mb-4">
+                        <div class="col-md-6 col-lg-5 mb-4">
                             <div class="card job-card job-card-modern h-100 <?= ($isNew || $isReverted) ? 'new-job' : '' ?>">
                                 <div class="card-body d-flex flex-column justify-content-between">
                                     <h5 class="font-weight-bold text-dark d-flex align-items-center mb-2">
@@ -211,7 +211,7 @@
                                             <i class="fas fa-eye mr-1"></i> Details
                                         </button>
 
-                                        <button class="btn btn-danger btn-sm px-3"
+                                        <button class="btn btn-danger btn-sm px-3" style="margin-left:12px"
                                                 data-toggle="modal"
                                                 data-target="#cancelModal-<?= $job->id ?>">
                                             <i class="fas fa-times mr-1"></i> Cancel
