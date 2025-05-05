@@ -1,0 +1,95 @@
+<?php
+/**
+ * @var \App\View\AppView $this
+ * @var \App\Model\Entity\Request $request
+ */
+?>
+<div class="booking-page section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <div class="section-heading text-center mb-5">
+                    <h6>| Book a Job</h6>
+                    <h2>Interpreter Booking Request</h2>
+                    <p>Please fill in the details and we'll get back to you.</p>
+                </div>
+
+                <div class="contact form content shadow-sm p-5 bg-white rounded">
+                    <?= $this->Form->create($request) ?>
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <?= $this->Form->control('name', [
+                                'label' => 'Full Name',
+                                'class' => 'form-control',
+                                'placeholder' => 'Your Full Name',
+                                'required' => true
+                            ]) ?>
+                        </div>
+
+                        <div class="col-lg-6 mb-4">
+                            <?= $this->Form->control('email', [
+                                'label' => 'Email Address',
+                                'class' => 'form-control',
+                                'placeholder' => 'Your Email Address',
+                                'required' => true
+                            ]) ?>
+                        </div>
+
+                        <div class="col-lg-6 mb-4">
+                            <?= $this->Form->control('phone', [
+                                'label' => 'Phone Number',
+                                'class' => 'form-control',
+                                'placeholder' => 'Contact Phone Number'
+                            ]) ?>
+                        </div>
+
+                        <div class="col-lg-6 mb-4">
+                            <?= $this->Form->control('mode', [
+                                'label' => 'Mode of Appointment',
+                                'class' => 'form-control',
+                                'placeholder' => 'Phone / Video / On-site'
+                            ]) ?>
+                        </div>
+
+                        <div class="col-lg-6 mb-4">
+                            <?= $this->Form->control('date', [
+                                'label' => 'Appointment Date & Time',
+                                'type' => 'datetime-local',
+                                'class' => 'form-control'
+                            ]) ?>
+                        </div>
+
+                        <div class="col-lg-6 mb-4">
+                            <?= $this->Form->control('duration', [
+                                'label' => 'Duration (in hours)',
+                                'class' => 'form-control',
+                                'placeholder' => 'Example: 1.5'
+                            ]) ?>
+                        </div>
+
+                        <div class="col-12 mb-4">
+                            <?= $this->Form->control('notes', [
+                                'label' => 'Additional Notes',
+                                'type' => 'textarea',
+                                'rows' => 5,
+                                'class' => 'form-control',
+                                'placeholder' => 'Any special requests or instructions...'
+                            ]) ?>
+                        </div>
+
+                        <?= $this->Form->hidden('status', ['value' => 'pending']) ?>
+
+                        <div class="col-12 text-center">
+                            <?= $this->Form->button('Submit Booking', ['class' => 'btn btn-primary btn-lg']) ?>
+                        </div>
+
+                    </div>
+                    <?= $this->Form->end() ?>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
