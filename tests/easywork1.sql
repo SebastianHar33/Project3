@@ -144,7 +144,7 @@ CREATE TABLE `jobs` (
 --
 
 INSERT INTO `jobs` (`id`, `agency_id`, `title`, `type`, `location`, `dateStartTime`, `dateEndTime`, `rate`, `duration`, `status`, `estimate`, `notes`, `paymentStatus`, `created`, `modified`) VALUES
-(2, 3, 'On Site', NULL, 'Monash Hospital', '2025-03-27 09:26:00', NULL, 50, 4, 'Completed', NULL, 'Interpretation of service for patient', 'Received', '2025-03-17 11:19:53', '2025-03-18 21:26:33'),
+(2, 3, 'On Site', NULL, 'Monash Hospital', '2025-03-27 09:26:00', NULL, 50, 4, 'Completed', NULL, 'Interpretation of service for patient', 'Paid', '2025-03-17 11:19:53', '2025-03-18 21:26:33'),
 (3, 3, 'Phone', NULL, 'Melbourne Court', '2025-03-21 21:26:00', NULL, 60, 3, 'Completed', NULL, 'Interpretation of service for judge', 'Invoiced', '2025-03-17 23:08:37', '2025-03-18 21:26:40'),
 (5, 3, 'On Site', NULL, 'Monash Hospital', '2025-03-28 23:12:00', NULL, 50, 4, 'Completed', NULL, 'Interpretation of service for patient', '', '2025-03-17 23:12:11', '2025-03-18 13:17:41'),
 (6, 3, 'On Site', NULL, 'Monash Hospital', '2025-03-28 10:11:00', NULL, 50, 4, NULL, NULL, 'Interpretation of service for patient', '', '2025-03-18 19:11:41', '2025-03-18 19:11:41'),
