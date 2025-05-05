@@ -8,14 +8,14 @@
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 text-gray-800">
-            <i class="fas fa-check-circle text-success mr-2"></i> Completed Jobs
+            <i class="fas fa-check-circle text-success mr-2"></i> Jobs
         </h1>
     </div>
 
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
             <h6 class="m-0 font-weight-bold text-dark">
-                <i class="fas fa-clipboard-list mr-2 text-muted"></i> Completed Jobs
+                <i class="fas fa-clipboard-list mr-2 text-muted"></i> Jobs
             </h6>
         </div>
 
@@ -37,21 +37,20 @@
                     </thead>
                     <tbody>
                         <?php foreach ($jobs as $job): ?>
-                            <?php if ($job->status === 'Completed'): ?>
                                 <?php
-                                $isUpdated = false;
-                                if (!empty($job->modified)) {
-                                    try {
-                                        $now = new \DateTime();
-                                        $modified = $job->modified;
-                                        $interval = $modified->diff($now);
-                                        $isUpdated = $interval->i < 5 && $interval->h === 0 && $interval->days === 0;
-                                    } catch (\Exception $e) {
-                                        $isUpdated = false;
+                                    $isUpdated = false;
+                                    if (!empty($job->modified)) {
+                                        try {
+                                            $now = new \DateTime();
+                                            $modified = $job->modified;
+                                            $interval = $modified->diff($now);
+                                            $isUpdated = $interval->i < 5 && $interval->h === 0 && $interval->days === 0;
+                                        } catch (\Exception $e) {
+                                            $isUpdated = false;
+                                        }
                                     }
-                                }
-                            
-                            ?>
+                                
+                                ?>
                             <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">
                                 <td><?= h($job->title) ?></td>
                                 <td><?= h($clients[$job->agency_id]) ?></td>
@@ -120,7 +119,6 @@
                                         <?= $this->Form->end() ?>
                                     </td>
                                 </tr>
-                            <?php endif; ?>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
