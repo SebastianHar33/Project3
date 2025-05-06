@@ -33,15 +33,15 @@ while ($current <= $lastWeekDay) {
 $prevMonth = $monthStart->modify('-1 month')->format('Y-m');
 $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 ?>
+
 <div class="container my-4">
   <h1 class="mb-4">Schedule for <?= h($monthStart->format('F Y')) ?></h1>
 
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <?= $this->Html->link(
-         '« Previous',
-         ['action'=>'schedule','?' => ['date'=> $prevMonth . '-01']],
-         ['class'=>'btn btn-outline-primary']
-       ) ?>
+    <?= $this->Html->link('« Previous',
+          ['action'=>'schedule','?' => ['date'=> $prevMonth . '-01']],
+          ['class'=>'btn btn-outline-primary']
+        ) ?>
     <form method="get" class="d-inline-block">
       <div class="input-group">
         <input
@@ -55,70 +55,89 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         </div>
       </div>
     </form>
-    <?= $this->Html->link(
-         'Next »',
-         ['action'=>'schedule','?' => ['date'=> $nextMonth . '-01']],
-         ['class'=>'btn btn-outline-primary']
-       ) ?>
+    <?= $this->Html->link('Next »',
+          ['action'=>'schedule','?' => ['date'=> $nextMonth . '-01']],
+          ['class'=>'btn btn-outline-primary']
+        ) ?>
   </div>
 
   <div class="table-responsive">
-    <table class="table table-bordered text-center"
-           style="table-layout:fixed; width:100%">
-      <thead class="thead-light">
-        <tr>
-          <?php foreach (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $dow): ?>
-            <th style="width:14.285%"><?= $dow ?></th>
-          <?php endforeach; ?>
-        </tr>
-      </thead>
-      <tbody>
-        <?php foreach ($weeks as $week): ?>
-          <tr>
-            <?php foreach ($week as $day):
-              $dayStr = $day->format('Y-m-d');
-            ?>
-              <td style="height:180px; vertical-align:top; overflow:hidden;">
-                <small class="text-muted"><?= $day->format('j') ?></small>
-                <?php foreach ($jobs as $job):
-                  $js = new FrozenTime($job->dateStartTime);
-                  $je = $job->dateEndTime
-                        ? new FrozenTime($job->dateEndTime)
-                        : (clone $js)->addHours($job->duration);
-
-                  if ($js->format('Y-m-d') <= $dayStr
-                   && $je->format('Y-m-d') >= $dayStr): ?>
-                    <button
-                      type="button"
-                      class="btn schedule-job-card p-1 mb-1 text-left bg-info text-white rounded"
-                        data-toggle="modal"
-                        data-target="#jobDetailsModal"
-                        data-id="<?= $job->id ?>"
-                        data-title="<?= h($job->title) ?>"
-                        data-agency="<?= h($clients[$job->agency_id]) ?>"
-                        data-agencyid="<?= $job->agency_id ?>"
-                        data-duration="<?= h($job->duration) ?>"
-                        data-address="<?= h($job->location) ?>"
-                        data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
-                        data-notes="<?= h($job->notes) ?>"
-                        data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
-                        data-rate="<?= h($job->rate) ?>">
-                      <?= h($job->title) ?>
-                      <?php if (!empty($job->client->type)): ?>
-                        <span class="badge badge-light ml-1"><?= h($job->client->type) ?></span>
-                      <?php endif; ?>
-                      <?php if ($job->status === 'Completed'): ?>
-                          <i class="fas fa-check-circle completed-icon ml-1" title="Completed"></i>
-                      <?php endif; ?>
-                    </button>
-                <?php endif; endforeach; ?>
-              </td>
-            <?php endforeach; ?>
-          </tr>
+  <table class="table table-bordered text-center" style="table-layout:fixed; width:100%">
+    <thead class="thead-light">
+      <tr>
+        <?php foreach (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $dow): ?>
+          <th style="width:14.285%"><?= h($dow) ?></th>
         <?php endforeach; ?>
-      </tbody>
-    </table>
-  </div>
+      </tr>
+    </thead>
+    <tbody>
+      <?php foreach ($weeks as $week): ?>
+      <tr>
+        <?php foreach ($week as $day):
+          $dayStr = $day->format('Y-m-d');
+        ?>
+        <td class="schedule-cell position-relative" style="height:180px; vertical-align:top; overflow:hidden;">
+          <!-- 1) fixed day number in corner -->
+          <div class="position-absolute" style="top:4px; left:4px; z-index:10;">
+            <small class="text-muted"><?= h($day->format('j')) ?></small>
+          </div>
+
+          <!-- 2) loop jobs that overlap this day -->
+          <?php foreach ($jobs as $job):
+            // skip if no start time
+            if (empty($job->dateStartTime)) continue;
+            $js = new FrozenTime($job->dateStartTime);
+            $je = $job->dateEndTime
+                  ? new FrozenTime($job->dateEndTime)
+                  : (clone $js)->addHours((float)($job->duration ?? 0));
+
+            if ($js->format('Y-m-d') <= $dayStr && $je->format('Y-m-d') >= $dayStr):
+              // compute display values
+              $clientName = $job->client->name ?? $clients[$job->agency_id] ?? '—';
+              $startFmt   = $js->format('j M, H:i');
+              $value      = ($job->rate ?? 0) * ($job->duration ?? 0);
+          ?>
+            <button
+              type="button"
+              class="schedule-job-card btn btn-sm btn-block btn-info mb-1 text-left text-truncate"
+              data-toggle="modal" data-target="#jobDetailsModal"
+              data-id="<?= $job->id ?>"
+              data-title="<?= h($job->title) ?>"
+              data-agency="<?= h($clientName) ?>"
+              data-agencyid="<?= h($job->agency_id) ?>"
+              data-duration="<?= h($job->duration) ?>"
+              data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
+              data-address="<?= h($job->location) ?>"
+              data-notes="<?= h($job->notes) ?>"
+              data-type="<?= h($job->client->type ?? '') ?>"
+              data-rate="<?= h($job->rate) ?>"
+            >
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span>
+                  <i class="fas fa-briefcase mr-1"></i>
+                  <?= h($job->title) ?>
+                </span>
+                <?php if ($job->status === 'Completed'): ?>
+                  <i class="fas fa-check-circle completed-icon"></i>
+                <?php endif; ?>
+              </div>
+              <small class="d-block text-white-50">
+                <?= h($clientName) ?>
+              </small>
+              <small class="d-block text-white-50">
+                <?= h($startFmt) ?>
+              </small>
+              <small class="d-block font-weight-bold">
+                $<?= h(number_format($value, 2)) ?>
+              </small>
+            </button>
+          <?php endif; endforeach; ?>
+        </td>
+        <?php endforeach; ?>
+      </tr>
+      <?php endforeach; ?>
+    </tbody>
+  </table>
 </div>
 
 <!-- Job Details Modal -->
@@ -393,371 +412,51 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 </div>
 
 <style>
-
-    .reverted-job {
-        animation: pulseRevert 2s ease-in-out;
-        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3);
-        background-color: #e8f5e9 !important;
-        transition: background-color 0.5s ease;
-    }
-
-    @keyframes pulseRevert {
-        0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
-        70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
-    }
-    .fab-add-job {
-        position: fixed;
-        bottom: 2rem;
-        right: 2rem;
-        width: 56px;
-        height: 56px;
-        border-radius: 50%;
-        background-color: #28a745;
-        color: white;
-        border: none;
-        font-size: 1.5rem;
-        box-shadow: 0 8px 16px rgba(40, 167, 69, 0.3);
-        z-index: 1050;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .fab-add-job:hover {
-        transform: scale(1.08);
-        box-shadow: 0 10px 20px rgba(40, 167, 69, 0.4);
-    }
-
-    .fab-add-job:focus {
-        outline: none;
-        box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.2);
-    }
-
-    @keyframes pulse {
-        0% {
-            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4);
-        }
-        70% {
-            box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
-        }
-        100% {
-            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
-        }
-    }
-
-    .fab-add-job.animate-pulse {
-        animation: pulse 2s infinite;
-    }
-
-    @media (max-width: 576px) {
-        .fab-add-job {
-            width: 48px;
-            height: 48px;
-            font-size: 1.3rem;
-            bottom: 1rem;
-            right: 1rem;
-        }
-    }
-
-    .job-card-modern {
-        background: #fff;
-        border-radius: 0.75rem;
-        box-shadow: 0 0 0 1px #ececec, 0 8px 16px rgba(0, 0, 0, 0.03);
-        transition: all 0.2s ease;
-        padding: 1.5rem;
-    }
-
-    .job-card-modern:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.05);
-    }
-
-    .badge-client-type {
-        background-color: #e0f0ff;
-        color: #1d4ed8;
-        font-weight: 600;
-        padding: 0.4em 0.8em;
-        font-size: 0.75rem;
-        margin-right: 0.3rem;
-        margin-bottom: 0.2rem;
-    }
-
-    .badge-status {
-        background-color: #f3f4f6;
-        color: #6b7280;
-        font-weight: 600;
-        padding: 0.4em 0.8em;
-        font-size: 0.75rem;
-        margin-right: 0.3rem;
-        margin-bottom: 0.2rem;
-    }
-
-    .job-card-modern .btn {
-        border-radius: 0.5rem;
-        font-weight: 500;
-        font-size: 0.85rem;
-    }
-
-    .job-card-modern .btn-outline-primary {
-        border: 1px solid #3b82f6;
-        color: #3b82f6;
-    }
-
-    .job-card-modern .btn-outline-primary:hover {
-        background-color: #3b82f6;
-        color: #fff;
-    }
-
-    .job-card-modern .btn-success {
-        background-color: #10b981;
-        border: none;
-        color: white;
-    }
-
-    .job-card-modern .btn-success:hover {
-        background-color: #059669;
-    }
-
-    .job-details-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
-        font-size: 0.95rem;
-        color: #111827;
-    }
-
-    .detail-item {
-        display: flex;
-        align-items: baseline;
-        gap: 0.5rem;
-    }
-
-    .detail-item i {
-        min-width: 20px;
-        text-align: center;
-        font-size: 1rem;
-        color: #6b7280;
-    }
-
-    .detail-item .label {
-        font-weight: 600;
-        margin-right: 0.25rem;
-        white-space: nowrap;
-    }
-
-    .detail-item .value {
-        font-weight: 500;
-        color: #374151;
-        flex: 1;
-    }
-
-
-    @media (max-width: 576px) {
-        .job-card-modern {
-            padding: 1rem;
-        }
-    }
-
-    .job-card-modern ul li {
-        font-size: 0.95rem;
-        display: flex;
-        align-items: center;
-        margin-bottom: 0.5rem;
-        font-weight: 600;
-    }
-
-    .job-card-modern ul li i {
-        font-size: 1rem;
-        color: #6b7280;
-        margin-right: 0.5rem;
-    }
-
-
-    #advancedFilterCollapse .form-group label {
-        font-weight: 500;
-        font-size: 0.95rem;
-        color: #495057;
-    }
-    #advancedFilterCollapse .input-group-text {
-        background-color: #f1f3f5;
-    }
-
-    .modal-content {
-        border-radius: 1rem;
-    }
-    .modal-header .modal-title i {
-        font-size: 1.2rem;
-    }
-    .border-left {
-        border-left-width: 4px !important;
-    }
-    .step-circle {
-        width: 32px;
-        height: 32px;
-        background: #e9ecef;
-        color: #6c757d;
-        border-radius: 50%;
-        line-height: 32px;
-        display: inline-block;
-        font-weight: bold;
-    }
-
-    .step-circle.active {
-        background: #007bff;
-        color: white;
-    }
-
-    .form-step {
-        transition: all 0.3s ease-in-out;
-    }
-
-    .animated.fadeIn {
-        animation: fadeIn 0.4s ease-in-out;
-    }
-
-    @keyframes fadeIn {
-        from {opacity: 0; transform: translateY(10px);}
-        to {opacity: 1; transform: translateY(0);}
-    }
-
-    .job-card {
-        transition: transform 0.2s ease-in-out;
-    }
-
-    .job-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.08);
-    }
-
-    .job-card .card-title {
-        color: #3A3A3A;
-    }
-
-    .job-card .card-title i {
-        font-size: 1.1rem;
-        vertical-align: middle;
-    }
-
-    .job-card .btn {
-        min-width: 110px;
-    }
-
-    .job-card .btn-sm i {
-        margin-right: 4px;
-    }
-    .add-job-card {
-        border-left: 4px solid #28a745;
-        background: #f8f9fa;
-        transition: background 0.3s ease;
-    }
-
-    .add-job-card:hover {
-        background: #e9f7ef;
-    }
-
-    .add-job-card .btn {
-        font-weight: 600;
-        padding: 0.75rem 1.5rem;
-    }
-    @media (max-width: 576px) {
-        .card-title {
-            font-size: 1rem !important;
-        }
-        .job-card .btn {
-            font-size: 0.875rem;
-            padding: 0.5rem 0.75rem;
-        }
-        .step-circle {
-            width: 24px;
-            height: 24px;
-            line-height: 24px;
-            font-size: 0.75rem;
-        }
-        .nav-pills .nav-item small {
-            font-size: 0.7rem;
-        }
-        .modal-body {
-            padding-left: 1rem !important;
-            padding-right: 1rem !important;
-        }
-    }
-    .job-card.new-job {
-        box-shadow: 0 0 6px rgba(40, 167, 69, 0.25);
+    .schedule-cell {
         position: relative;
-        z-index: 1;
     }
 
-    .job-card.new-job::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 0.5rem;
-        box-shadow: 0 0 10px 2px rgba(40, 167, 69, 0.2);
-        animation: pulseGlow 2s infinite;
-        z-index: -1;
-    }
-
-    @keyframes pulseGlow {
-        0% { box-shadow: 0 0 10px 2px rgba(40, 167, 69, 0.2); }
-        50% { box-shadow: 0 0 12px 3px rgba(40, 167, 69, 0.3); }
-        100% { box-shadow: 0 0 10px 2px rgba(40, 167, 69, 0.2); }
-    }
-
-    .select2-container--default .select2-selection--single {
-        height: 42px;
-        border: 1px solid #ced4da;
-        border-radius: 0.375rem;
-        padding: 0.375rem 0.75rem;
-        font-size: 1rem;
-        color: #495057;
-    }
-
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        color: #495057;
-        line-height: 28px;
-    }
-
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        top: 8px;
-        right: 8px;
-    }
-
-    .select2-results__option--highlighted {
-        background-color: #007bff !important;
-        color: white;
-    }
-
-    .btn-group-toggle .btn {
-        padding: 0.6rem 1rem;
-        font-weight: 600;
-        transition: background-color 0.2s ease;
-    }
-
-    .btn-group-toggle .btn input[type="radio"] {
-        display: none;
-    }
-
-    .btn-group-toggle .btn.active {
-        background-color: #007bff;
-        color: white;
-        border-color: #007bff;
-    }
-
-    .modal-title {
-        font-size: 1.25rem;
-    }
-
-    .badge-info {
+    .schedule-job-card.btn-info {
         background-color: #17a2b8;
-        color: white;
+        border-color:rgb(6, 70, 79);
+        color:           #fff;
+        transition:      background-color .2s, color .2s;
+    }
+
+    .day-number {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        z-index: 10;
+    }
+    
+    .schedule-cell .schedule-job-card {
+        display: block;
+        margin-top: 24px;
+        white-space: nowrap;
     }
 
     .completed-icon {
         color: #28a745;
         -webkit-text-stroke: 0.5px #000;
         text-stroke: 1px #000;
+    }
+
+    .schedule-job-card small {
+    white-space: normal !important;
+    word-break: break-word;
+    }
+
+    .schedule-job-card:hover,
+    .schedule-job-card:focus {
+        color: #fff !important;
+    }
+
+    .schedule-job-card:hover small,
+    .schedule-job-card:focus small,
+    .schedule-job-card:hover .badge,
+    .schedule-job-card:focus .badge {
+        color: rgba(255,255,255,0.85) !important;
     }
 
 </style>

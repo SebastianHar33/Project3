@@ -318,7 +318,6 @@ class JobsController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
-    /*
     public function schedule()
     {
         if (!$this->request->getSession()->read('Admin.User')) {
@@ -363,7 +362,6 @@ class JobsController extends AppController
         
         $this->set(compact('jobs', 'refDate', 'clients'));
     }
-    */
 
     public function revert($id = null)
     {

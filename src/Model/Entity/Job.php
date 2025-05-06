@@ -55,4 +55,17 @@ class Job extends Entity
         'modified' => true,
         'agency' => true,
     ];
+
+    protected array $_virtual = ['is_multiday'];
+
+    protected function _getIsMultiday(): bool
+    {
+        if ($this->dateStartTime instanceof FrozenTime
+         && $this->dateEndTime   instanceof FrozenTime
+        ) {
+            return $this->dateStartTime->format('Y-m-d')
+                !== $this->dateEndTime->format('Y-m-d');
+        }
+        return false;
+    }
 }

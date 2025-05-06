@@ -8,6 +8,10 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use Cake\I18n\DateTime;
+use Cake\Event\EventInterface;
+use Cake\Datasource\EntityInterface;
+use ArrayObject;
+use Cake\I18n\FrozenTime;
 
 /**
  * Jobs Model
@@ -117,6 +121,43 @@ class JobsTable extends Table
 
         return $validator;
     }
+
+    /**
+     * beforeSave callback: fill in or recalc dateEndTime/duration.
+     */
+    public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options)
+    {
+        // 1) If no endTime provided, but we have start + duration, auto-fill it
+        if (empty($entity->dateEndTime)
+            && $entity->dateStartTime
+            && $entity->duration
+        ) {
+            $start = new FrozenTime($entity->dateStartTime);
+    
+            // split duration into integer hours + minutes
+            $totalHours = (float)$entity->duration;
+            $hours = (int)floor($totalHours);
+            $minutes = (int)round(($totalHours - $hours) * 60);
+    
+            // chain addHours() then addMinutes()
+            $entity->dateEndTime = $start
+                ->addHours($hours)
+                ->addMinutes($minutes);
+        }
+    
+        // 2) If user did enter endTime, recalc duration (in hours)
+        if ($entity->dateEndTime && $entity->dateStartTime) {
+            $start = new FrozenTime($entity->dateStartTime);
+            $end   = new FrozenTime($entity->dateEndTime);
+            $diff  = $end->diff($start);
+    
+            // days → hours, plus hours, plus minutes/60
+            $hours = $diff->days * 24 + $diff->h + ($diff->i / 60);
+            $entity->duration = $hours;
+        }
+    
+        return true;
+    }    
 
     /**
      * Returns a rules checker object that will be used for validating

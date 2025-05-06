@@ -3,6 +3,7 @@ namespace App\Controller;
 
 use App\Controller\AppController;
 use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime;
 
 class DashboardController extends AppController
 {
@@ -212,6 +213,25 @@ class DashboardController extends AppController
             'jobsToday'
         ));
 
+        $now        = FrozenTime::now();
+        $weekday    = (int)$now->format('N');
+        $startWeek  = $now->subDays($weekday-1)->startOfDay();
+        $endWeek    = (clone $startWeek)->addDays(6)->endOfDay();
+
+        $weekJobs = $jobsTable->find()
+            ->contain(['Clients'])
+            ->where([
+                'Jobs.user_id'           => $userId,
+                'Jobs.dateStartTime <='  => $endWeek,
+                'OR' => [
+                    ['Jobs.dateEndTime >=' => $startWeek],
+                    ['Jobs.dateEndTime IS' => null]
+                ]
+            ])
+            ->order(['Jobs.dateStartTime' => 'ASC'])
+            ->all();
+    
+        $this->set(compact('weekJobs'));
 
     }
 
