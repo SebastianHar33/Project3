@@ -104,7 +104,7 @@ ul.pagination li.page-item.disabled span {
         </div>
         <div class="custom-control custom-switch">
             <input type="checkbox" class="custom-control-input" id="togglePending" checked>
-            <label class="custom-control-label" for="togglePending">Pending</label>
+            <label class="custom-control-label" for="togglePending">Upcoming</label>
         </div>
     </div>
 
@@ -123,7 +123,7 @@ ul.pagination li.page-item.disabled span {
     <!-- Job Breakdown & Previous Month Comparison -->
     <div class="row">
         <div class="col-lg-8">
-            <h6 class="mt-4 font-weight-bold">🔍 Job Breakdown </h6>
+            <h6 class="mt-4 font-weight-bold">🔍 Job Breakdown for Month </h6>
 
             <ul class="list-group mb-3">
                 <?php foreach ($payment as $job): ?>

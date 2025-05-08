@@ -23,6 +23,10 @@ class PaymentController extends AppController
                 [$year, $month] = explode("-", $dateInput);
                 $selectedDate = DateTime::createFromFormat('Y-m', "$year-$month");
             }
+        } else {
+            if (isset($this->request->getQueryParams()['created'])) {
+                $selectedDate = DateTime::createFromFormat('Y-m', $this->request->getQueryParams()['created']);
+            }
         }
 
         $year = $selectedDate->format('Y');
@@ -172,7 +176,7 @@ class PaymentController extends AppController
             $this->Flash->error('Failed to save target.');
         }
 
-        return $this->redirect(['action' => 'index']);
+        return $this->redirect(['action' => 'index', '?' => ['created' => date('Y-m', strtotime($month))]]);
     }
 
 

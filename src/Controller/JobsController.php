@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Datasource\ConnectionManager;
 use Cake\I18n\FrozenTime;
 use Cake\I18n\DateTime;
 
@@ -16,62 +17,60 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-    
+
         $userId = $this->request->getSession()->read('Admin.User.id');
-        $queryParams = $this->request->getQueryParams(); // ← renamed here
-    
+        $query = $this->request->getQueryParams();
         $conditions = [
             'Jobs.status !=' => 'Completed',
-            'Jobs.user_id'   => $userId,
-            "Jobs.paymentStatus IS" => NULL
+            'Jobs.user_id' => $userId
         ];
-       
-        if (!empty($queryParams['month'])) {
-            $monthStart = new \DateTime($queryParams['month'] . '-01');
-            $monthEnd   = clone $monthStart;
+
+        if (!empty($query['month'])) {
+            $monthStart = new \DateTime($query['month'] . '-01');
+            $monthEnd = clone $monthStart;
             $monthEnd->modify('last day of this month');
             $conditions['Jobs.dateStartTime >='] = $monthStart->format('Y-m-d 00:00:00');
             $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
         }
-        if (!empty($queryParams['agency_id'])) {
-            $conditions['Jobs.agency_id'] = $queryParams['agency_id'];
+        if (!empty($query['agency_id'])) {
+            $conditions['Jobs.agency_id'] = $query['agency_id'];
         }
-        if (!empty($queryParams['title'])) {
-            $conditions['Jobs.title'] = $queryParams['title'];
+        if (!empty($query['title'])) {
+            $conditions['Jobs.title'] = $query['title'];
         }
-        // now this will actually fire:
-        if (!empty($queryParams['type'])) {
-            $conditions['Clients.type'] = $queryParams['type'];
+        // Update: filter on the client's type rather than a job field.
+        if (!empty($query['type'])) {
+            $conditions['Clients.type'] = $query['type'];
         }
-        if (!empty($queryParams['duration_min'])) {
-            $conditions['Jobs.duration >='] = $queryParams['duration_min'];
+        if (!empty($query['duration_min'])) {
+            $conditions['Jobs.duration >='] = $query['duration_min'];
         }
-        if (!empty($queryParams['duration_max'])) {
-            $conditions['Jobs.duration <='] = $queryParams['duration_max'];
+        if (!empty($query['duration_max'])) {
+            $conditions['Jobs.duration <='] = $query['duration_max'];
         }
-        if (!empty($queryParams['pay_min'])) {
-            $conditions['Jobs.rate >='] = $queryParams['pay_min'];
+        if (!empty($query['pay_min'])) {
+            $conditions['Jobs.rate >='] = $query['pay_min'];
         }
-        if (!empty($queryParams['pay_max'])) {
-            $conditions['Jobs.rate <='] = $queryParams['pay_max'];
+        if (!empty($query['pay_max'])) {
+            $conditions['Jobs.rate <='] = $query['pay_max'];
         }
-    
-        $jobsQuery = $this->Jobs->find()
+        $query = $this->Jobs->find()
             ->contain(['Clients'])
             ->where($conditions);
-    
-        $jobs = $this->paginate($jobsQuery);
-    
+        $jobs = $this->paginate($query);
+
+        // Apply conditions and order for allJobs.
         $allJobs = $this->Jobs->find()
-            ->contain(['Clients'])
             ->where($conditions)
+            ->contain(['Clients'])
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
-    
         $clients = $this->Jobs->Clients
-            ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
-            ->where(['user_id' => $userId])
-            ->toArray();
+            ->find('list', keyField: 'id', valueField: 'name')
+            ->where([
+        'user_id' => $userId
+    ])
+        ->toArray();
         $justAddedIdSession = $this->request->getSession()->read('JustAddedJobId');
         if (!empty($justAddedIdSession) && time() - $justAddedIdSession['time'] > 60) {
             $this->request->getSession()->delete('JustAddedJobId');
@@ -87,15 +86,16 @@ class JobsController extends AppController
         $justRevertedId = $justRevertedIdSession;
 
         $this->set(compact('jobs', 'allJobs', 'clients', 'justRevertedId', 'justAddedId'));
-    
+
         foreach ($allJobs as $job) {
             $startTime = new FrozenTime($job->dateStartTime);
             $job->status_label = $startTime->isPast() ? 'Past' : 'Upcoming';
             $job->status_class = $job->status_label === 'Upcoming' ? 'success' : 'secondary';
-    
-            $job->type_class = ($job->client->type ?? '') === 'Agency' ? 'primary' : 'warning';
+            // Retrieve type information from the associated client.
+            $clientType = isset($job->client) && isset($job->client->type) ? $job->client->type : null;
+            $job->type_class = $clientType === 'Client' ? 'primary' : 'warning';
         }
-    }    
+    }
 
     public function list()
     {
@@ -104,18 +104,79 @@ class JobsController extends AppController
         }
 
         $userId = $this->request->getSession()->read('Admin.User.id');
-        $jobs = $this->Jobs->find()
+
+        // 设置基本条件
+        $conditions = [
+            'status' => 'Completed',
+            'Jobs.user_id' => $userId
+        ];
+
+        // 处理筛选条件
+        $month = $this->request->getQuery('month');
+        if (!empty($month)) {
+            $monthStart = new \DateTime($month . '-01');
+            $monthEnd = clone $monthStart;
+            $monthEnd->modify('last day of this month');
+            $conditions['Jobs.dateStartTime >='] = $monthStart->format('Y-m-d 00:00:00');
+            $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
+        }
+
+        $agencyId = $this->request->getQuery('agency_id');
+        if (!empty($agencyId)) {
+            $conditions['Jobs.agency_id'] = $agencyId;
+        }
+
+        $title = $this->request->getQuery('title');
+        if (!empty($title)) {
+            $conditions['Jobs.title'] = $title;
+        }
+
+        // 筛选客户类型
+        $type = $this->request->getQuery('type');
+        if (!empty($type)) {
+            $conditions['Clients.type'] = $type;
+        }
+
+        $durationMin = $this->request->getQuery('duration_min');
+        if (!empty($durationMin)) {
+            $conditions['Jobs.duration >='] = $durationMin;
+        }
+
+        $durationMax = $this->request->getQuery('duration_max');
+        if (!empty($durationMax)) {
+            $conditions['Jobs.duration <='] = $durationMax;
+        }
+
+        $payMin = $this->request->getQuery('pay_min');
+        if (!empty($payMin)) {
+            $conditions['Jobs.rate >='] = $payMin;
+        }
+
+        $payMax = $this->request->getQuery('pay_max');
+        if (!empty($payMax)) {
+            $conditions['Jobs.rate <='] = $payMax;
+        }
+
+        $paymentStatus = $this->request->getQuery('payment_status');
+        if (!empty($paymentStatus)) {
+            $conditions['Jobs.paymentStatus'] = $paymentStatus;
+        }
+
+        // 构建查询
+        $query = $this->Jobs->find()
             ->contain(['Clients'])
-            ->where([
-                'Jobs.user_id' => $userId])
-            ->orderBy(['Jobs.dateStartTime' => 'DESC'])
-            ->all();
+            ->where($conditions)
+            ->orderBy(['Jobs.dateStartTime' => 'DESC']);
+
+        $jobs = $query->all();
+
         $allJobs = $this->Jobs->find()
             ->where(['user_id' => $userId])
             ->toArray();
+
         $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs','allJobs', 'clients'));
+        $this->set(compact('jobs', 'allJobs', 'clients'));
     }
 
     public function view($id = null)
@@ -149,7 +210,8 @@ class JobsController extends AppController
             unset($data['duration_hours'], $data['duration_minutes']);
 
             $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
-
+            $r = $this->Jobs->Clients->find()->where(['id' => $data['agency_id']])->first();
+            $data['type'] = $r->type;
             $job = $this->Jobs->patchEntity($job, $data);
 
             if ($this->Jobs->save($job)) {
@@ -246,7 +308,26 @@ class JobsController extends AppController
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been updated.'));
                 return $this->redirect($this->referer() ?: ['action' => 'index']);
+            } else {
+                // 获取具体的错误消息
+                $errorMessages = [];
+
+                foreach ($job->getErrors() as $field => $error) {
+                    foreach ($error as $rule => $message) {
+                        $errorMessages[] = $message;
+                    }
+                }
+
+                // 如果有具体错误消息，则显示第一个错误
+                if (!empty($errorMessages)) {
+                    $this->Flash->error($errorMessages[0]);
+                } else {
+                    $this->Flash->error(__('The job could not be updated. Please try again.'));
+                }
             }
+
+
+
             $this->Flash->error(__('The job could not be updated. Please try again.'));
         }
 
@@ -353,44 +434,23 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-
-        // 1) Treat refDate as the 1st of the month by default
-        $refDate   = $this->request->getQuery('date') ?: date('Y-m-01');
-        $monthDate = new FrozenTime($refDate);
-        $monthStart = $monthDate->startOfMonth();
-        $monthEnd   = $monthDate->endOfMonth();
-
-        // 2) Find the Monday on or before the 1st, and the Sunday on or after the last
-        $weekdayStart   = (int)$monthStart->format('N');   // 1=Mon … 7=Sun
-        $firstGridDay   = (clone $monthStart)->subDays($weekdayStart - 1);
-
-        $weekdayEnd     = (int)$monthEnd->format('N');
-        $lastGridDay    = (clone $monthEnd)->addDays(7 - $weekdayEnd);
-
-        // 3) Fetch all jobs overlapping that full span
-        $userId = $this->request->getSession()->read('Admin.User.id');
+        // Use a date from query string or default to today.
+        $refDate = $this->request->getQuery('date') ?: date('Y-m-d');
+        $date = new FrozenTime($refDate);
+        // Calculate start of week (Monday) and end of week (Sunday)
+        $dayOfWeek = (int)$date->format('N'); // 1 (Monday) to 7 (Sunday)
+        $startOfWeek = clone $date;
+        $startOfWeek->subDays($dayOfWeek - 1);
+        $endOfWeek = clone $startOfWeek;
+        $endOfWeek->addDays(6);
+        // Fetch jobs overlapping this week.
         $jobs = $this->Jobs->find()
-            ->contain(['Clients'])
             ->where([
-                'Jobs.user_id'                 => $userId,
-                'Jobs.dateStartTime <='        => $lastGridDay->format('Y-m-d 23:59:59'),
-                'OR' => [
-                    ['Jobs.dateEndTime >='    => $firstGridDay->format('Y-m-d 00:00:00')],
-                    ['Jobs.dateEndTime IS'    => null],
-                ]
+                'dateStartTime <=' => $endOfWeek->format('Y-m-d 23:59:59'),
+                'dateEndTime >=' => $startOfWeek->format('Y-m-d 00:00:00')
             ])
-            ->order(['Jobs.dateStartTime' => 'ASC'])
             ->all();
-
-        $clients = $this->Jobs->Clients
-            ->find('list', [
-              'keyField' => 'id',
-              'valueField' => 'name'
-            ])
-            ->where(['Clients.user_id' => $userId])
-            ->toArray();
-        
-        $this->set(compact('jobs', 'refDate', 'clients'));
+        $this->set(compact('jobs', 'startOfWeek', 'endOfWeek', 'refDate'));
     }
     */
 
@@ -409,7 +469,7 @@ class JobsController extends AppController
             return $this->redirect(['action' => 'index']);
         }
 
-        $job->status = 'Pending';
+        $job->status = 'Upcoming';
 
         if ($this->Jobs->save($job)) {
             $this->Flash->success(__('The job has been reverted back to upcoming jobs .'));

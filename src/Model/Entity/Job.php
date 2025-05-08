@@ -21,6 +21,7 @@ use Cake\ORM\Entity;
  * @property string|null $status
  * @property string|null $estimate
  * @property string|null $notes
+ * @property string|null $type
  * @property string|null $paymentStatus
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
@@ -46,6 +47,7 @@ class Job extends Entity
         'dateStartTime' => true,
         'dateEndTime' => true,
         'rate' => true,
+        'type' => true,
         'duration' => true,
         'status' => true,
         'estimate' => true,
