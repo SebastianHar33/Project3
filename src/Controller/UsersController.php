@@ -8,6 +8,8 @@ use Cake\Http\Client;
 use Cake\Mailer\Mailer;
 use Cake\Routing\Router;
 use Cake\Utility\Security;
+use Cake\Mailer\MailerAwareTrait;
+
 
 /**
  * Users Controller
@@ -16,6 +18,8 @@ use Cake\Utility\Security;
  */
 class UsersController extends AppController
 {
+    use MailerAwareTrait;
+
     /**
      * 初始化方法
      */
@@ -223,24 +227,7 @@ class UsersController extends AppController
                     'action' => 'verifyEmail',
                     '?' => ['token' => $user->verification_token]
                 ], true);
-
-                $mailer = new Mailer('default');
-                $mailer
-                    ->setEmailFormat('html')
-                    ->setTo($user->email)
-                    ->setFrom(Configure::read('ContactEmail.from'))
-                    ->setSubject('Please verify your email address');
-
-                $mailer->viewBuilder()
-                    ->disableAutoLayout()
-                    ->setTemplate('verify_email');
-
-                $mailer->setViewVars([
-                    'verifyUrl' => $verifyUrl,
-                    'user' => $user
-                ]);
-
-                $email_result = $mailer->deliver();
+                $this->getMailer('User')->send('verificationEmail', [$user, $verifyUrl]);
 
                 $this->Flash->success(__('Registration successful. Please check your email to verify your account.'));
                 return $this->redirect(['action' => 'login']);
@@ -338,22 +325,7 @@ class UsersController extends AppController
                     '?' => ['token' => $token]
                 ], true);
 
-                $mailer = new Mailer('default');
-                $mailer->setTo($user->email)
-                    ->setEmailFormat('html')
-                    ->setSubject('Reset your password')
-                    ->setFrom(Configure::read('ContactEmail.from'));
-
-                $mailer->viewBuilder()
-                    ->disableAutoLayout()
-                    ->setTemplate('reset_password');
-
-                $mailer->setViewVars([
-                    'user' => $user,
-                    'resetUrl' => $resetUrl
-                ]);
-
-                $mailer->deliver();
+                $this->getMailer('User')->send('passwordReset', [$user, $resetUrl]);
 
                 $this->Flash->success('Reset link sent. Please check your email.');
                 return $this->redirect(['action' => 'login']);

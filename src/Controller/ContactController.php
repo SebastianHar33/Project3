@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use Cake\Core\Configure;
 use Cake\Mailer\Mailer;
+use Cake\Mailer\MailerAwareTrait;
 
 /**
  * Contact Controller
@@ -13,6 +14,8 @@ use Cake\Mailer\Mailer;
  */
 class ContactController extends AppController
 {
+    use MailerAwareTrait;
+
     /**
      * Index method
      *
@@ -71,40 +74,15 @@ class ContactController extends AppController
         if ($this->request->is('post')) {
             $contact = $this->Contact->patchEntity($contact, $this->request->getData());
             if ($this->Contact->save($contact)) {
-                $mailer = new Mailer('default');
-                $mailer
-                    ->setEmailFormat('html')
-                    ->setTo(Configure::read('ContactEmail.to'))
-                    ->setFrom(Configure::read('ContactEmail.from'))
-                    ->setReplyTo($contact->email)
-                    ->setSubject($contact->subject)
-                    ->viewBuilder()
-                    ->disableAutoLayout()
-                    ->setTemplate('contact');
+                $contact = $this->Contact->get($contact->id);
 
-                $mailer->setViewVars([
-                    'content' => $contact->text,
-                    'name' => $contact->name,
-                    'email' => $contact->email,
-                    'subject' => $contact->subject,
-                    'phone' => $contact->phone,
-                    'created' => $contact->created,
-                    'id' => $contact->id,
-                ]);
-                $email_result = $mailer->deliver();
+                $this->getMailer('Contact')->send('contactSubmission', [$contact]);
 
-                if ($email_result) {
-                    $this->Contact->save($contact);
-
-                    $this->Flash->success(__('The contact has been saved.'));
-
-                    return $this->redirect(['action' => 'success']);
-                }
-                $this->Flash->error(__('The contact could not be saved. Please, try again.'));
+                return $this->redirect(['action' => 'success']);
             }
+            $this->Flash->error(__('The contact could not be saved. Please, try again.'));
         }
         $this->set(compact('contact'));
-
     }
 
     /**

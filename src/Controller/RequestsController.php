@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Core\Configure;
 use Cake\I18n\DateTime;
+use Cake\Mailer\Mailer;
+use Cake\Mailer\MailerAwareTrait;
 
 /**
  * Requests Controller
@@ -12,6 +15,8 @@ use Cake\I18n\DateTime;
  */
 class RequestsController extends AppController
 {
+    use MailerAwareTrait;
+
     /**
      * Index method
      *
@@ -66,6 +71,7 @@ class RequestsController extends AppController
      */
     public function add()
     {
+
         $this->viewBuilder()->setLayout('landing');
 
         $request = $this->Requests->newEmptyEntity();
@@ -85,6 +91,11 @@ class RequestsController extends AppController
 
             $request = $this->Requests->patchEntity($request, $data);
             if ($this->Requests->save($request)) {
+                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
+
+                $this->getMailer('JobRequest')->send('bookingConfirmation', [$request]);
+                $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
+
                 $this->Flash->success(__('The request has been saved.'));
 
                 return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
@@ -161,12 +172,15 @@ class RequestsController extends AppController
     public function reject($id = null)
     {
         $request = $this->Requests->get($id);
+
         if ($request->status === 'Rejected') {
             $this->Flash->error(__('This request has already been rejected.'));
         } else {
             $request->status = 'Rejected';
             if ($this->Requests->save($request)) {
-                $this->Flash->success(__('The request has been marked as rejected.'));
+                $this->getMailer('JobRequest')->send('requestRejected', [$request]);
+
+                $this->Flash->success(__('The request has been marked as rejected and an email has been sent.'));
             } else {
                 $this->Flash->error(__('The request could not be rejected. Please, try again.'));
             }
@@ -174,6 +188,7 @@ class RequestsController extends AppController
 
         return $this->redirect($this->referer(['action' => 'index']));
     }
+
     public function accept($id)
     {
         $this->request->allowMethod(['post']);
@@ -241,6 +256,8 @@ class RequestsController extends AppController
         }
 
         if ($jobsTable->save($job)) {
+            $this->getMailer('JobRequest')->send('requestAccepted', [$request]);
+
             $this->Flash->success(__('The request has been accepted. Client and job created.'));
         } else {
             $this->Flash->error(__('The client was created, but the job could not be created.'));
@@ -281,6 +298,11 @@ class RequestsController extends AppController
 
             $request = $this->Requests->patchEntity($request, $data);
             if ($this->Requests->save($request)) {
+                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
+
+                $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
+                $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
+
                 $this->Flash->success(__('Your translation request has been submitted.'));
                 return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
             }
