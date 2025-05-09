@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Http\Client;
+use Cake\Mailer\Mailer;
+use Cake\Routing\Router;
+use Cake\Utility\Security;
 
 /**
  * Users Controller
@@ -147,7 +150,6 @@ class UsersController extends AppController
     {
         $this->viewBuilder()->setLayout('auth');
 
-        // 如果用户已登录，重定向到首页
         if ($this->request->getSession()->check('Admin.User')) {
             return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
         }
@@ -156,23 +158,25 @@ class UsersController extends AppController
             $email = $this->request->getData('email');
             $password = $this->request->getData('password');
 
-            // 查找用户
             $user = $this->Users->find()
                 ->where(['email' => $email])
                 ->first();
 
             if ($user && password_verify($password, $user->password)) {
-                // 登录成功，设置session
+                if (!$user->is_verified) {
+                    $this->Flash->error(__('Please verify your email before logging in.'));
+                    return;
+                }
+
                 $this->request->getSession()->write('Admin.User', [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email
                 ]);
-
                 return $this->redirect(['controller' => 'Dashboard', 'action' => 'index']);
-            } else {
-                $this->Flash->error(__('Invalid email or password, please try again.'));
             }
+
+            $this->Flash->error(__('Invalid email or password.'));
         }
     }
 
@@ -184,58 +188,67 @@ class UsersController extends AppController
     public function register()
     {
         $this->viewBuilder()->setLayout('auth');
-
         $user = $this->Users->newEmptyEntity();
 
         if ($this->request->is('post')) {
             $data = $this->request->getData();
 
-            // 验证reCAPTCHA
             $recaptchaResponse = $data['g-recaptcha-response'] ?? '';
-            
             if (!$this->verifyRecaptcha($recaptchaResponse)) {
                 $this->Flash->error(__('reCAPTCHA verification failed. Please try again.'));
                 $this->set(compact('user'));
                 return;
             }
-            
-            // 验证两次密码是否一致
+
             if ($data['password'] !== $data['confirm_password']) {
                 $this->Flash->error(__('Passwords do not match.'));
                 $this->set(compact('user'));
                 return;
             }
 
-            // 哈希密码
             $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
+            $data['verification_token'] = Security::hash(Security::randomBytes(32), 'sha256');
+            $data['token_expires'] = new \DateTime('+1 day');
+            $data['is_verified'] = false;
 
-            // 移除确认密码字段和reCAPTCHA字段
             unset($data['confirm_password']);
             unset($data['g-recaptcha-response']);
 
             $user = $this->Users->patchEntity($user, $data);
 
             if ($this->Users->save($user)) {
-                $this->Flash->success(__('Registration successful. You can now log in.'));
-                return $this->redirect(['action' => 'login']);
-            } else {
-                 // 获取具体的错误消息
-                 $errorMessages = [];
+                $verifyUrl = Router::url([
+                    'controller' => 'Users',
+                    'action' => 'verifyEmail',
+                    '?' => ['token' => $user->verification_token]
+                ], true);
 
-                 foreach ($user->getErrors() as $field => $error) {
-                     foreach ($error as $rule => $message) {
-                         $errorMessages[] = $message;
-                     }
-                 }
- 
-                 
-                 // 如果有具体错误消息，则显示第一个错误
-                 if (!empty($errorMessages)) {
-                     $this->Flash->error($errorMessages[0]);
-                 } else {
-                     $this->Flash->error(__('Registration failed. Please try again.'));
-                 }
+                $mailer = new Mailer('default');
+                $mailer->setTo($user->email)
+                    ->setEmailFormat('html')
+                    ->setSubject('Please verify your email address');
+
+                $mailer->viewBuilder()
+                    ->setTemplate('verify_email')
+                    ->disableAutoLayout()
+                    ->setVars(['verifyUrl' => $verifyUrl, 'user' => $user]);
+
+                $email_result = $mailer->deliver();
+
+
+
+                $this->Flash->success(__('Registration successful. Please check your email to verify your account.'));
+                return $this->redirect(['action' => 'login']);
             }
+
+            $errorMessages = [];
+            foreach ($user->getErrors() as $field => $error) {
+                foreach ($error as $rule => $message) {
+                    $errorMessages[] = $message;
+                }
+            }
+
+            $this->Flash->error($errorMessages[0] ?? __('Registration failed. Please try again.'));
         }
 
         $this->set(compact('user'));
@@ -255,35 +268,35 @@ class UsersController extends AppController
 
         // reCAPTCHA验证Secret Key
         $secretKey = '6Ld1vBorAAAAAAu5BpprAy1F0rJPt9oMq3gTsEum';
-        
+
         // 创建HTTP客户端
         $http = new Client();
-        
+
         // 发送验证请求到Google
         $response = $http->post('https://www.google.com/recaptcha/api/siteverify', [
             'secret' => $secretKey,
             'response' => $recaptchaResponse,
             'remoteip' => $this->request->clientIp()
         ]);
-        
+
         // 解析响应
         $result = $response->getJson();
-        
+
         // 验证成功条件：
         // 1. success为true
         // 2. score大于或等于0.5（可根据需要调整阈值）
         // 3. action为register
         if (
-            isset($result['success']) && 
-            $result['success'] === true && 
-            isset($result['score']) && 
+            isset($result['success']) &&
+            $result['success'] === true &&
+            isset($result['score']) &&
             $result['score'] >= 0.5 &&
-            isset($result['action']) && 
+            isset($result['action']) &&
             $result['action'] === 'register'
         ) {
             return true;
         }
-        
+
         return false;
     }
 
@@ -447,6 +460,37 @@ class UsersController extends AppController
 
         $this->set(compact('user'));
     }
+
+    public function verifyEmail()
+    {
+        $token = $this->request->getQuery('token');
+
+        if (!$token) {
+            $this->Flash->error('Invalid verification token.');
+            return $this->redirect(['action' => 'login']);
+        }
+
+        $user = $this->Users->find()
+            ->where([
+                'verification_token' => $token,
+                'token_expires >=' => new \DateTime()
+            ])
+            ->first();
+
+        if (!$user) {
+            $this->Flash->error('The verification link is invalid or expired.');
+            return $this->redirect(['action' => 'login']);
+        }
+
+        $user->is_verified = true;
+        $user->verification_token = null;
+        $user->token_expires = null;
+        $this->Users->save($user);
+
+        $this->Flash->success('Your email has been verified. You can now log in.');
+        return $this->redirect(['action' => 'login']);
+    }
+
 
 
 }
