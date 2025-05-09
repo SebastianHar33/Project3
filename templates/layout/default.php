@@ -90,7 +90,7 @@
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-dollar-sign"></i>
-                <span>Inquiry List</span>
+                <span>Enquiry List</span>
             </a>
         </li>
         <hr class="sidebar-divider">

@@ -45,6 +45,9 @@ class PagesController extends AppController
      */
     public function display(string ...$path): ?Response
     {
+        $this->viewBuilder()->setLayout('landing');
+
+
         if (!$path) {
             return $this->redirect('/');
         }
