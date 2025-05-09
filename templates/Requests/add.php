@@ -13,6 +13,7 @@
                     <h2>Interpreter Booking Request</h2>
                     <p>Please fill in the details and we'll get back to you.</p>
                 </div>
+
                 <div class="contact form content shadow-sm p-5 bg-white rounded">
                     <?= $this->Form->create($request, ['type' => 'file']) ?>
                     <div class="row">
@@ -24,14 +25,17 @@
                                 'required' => true
                             ]) ?>
                         </div>
+
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('email', [
                                 'label' => 'Email Address',
+                                'type' => 'email',
                                 'class' => 'form-control',
                                 'placeholder' => 'Your Email Address',
                                 'required' => true
                             ]) ?>
                         </div>
+
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('phone', [
                                 'label' => 'Phone Number',
@@ -39,13 +43,22 @@
                                 'placeholder' => 'Contact Phone Number'
                             ]) ?>
                         </div>
+
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('mode', [
                                 'label' => 'Mode of Appointment',
+                                'type' => 'select',
+                                'options' => [
+                                    'Phone' => 'Phone',
+                                    'Video' => 'Video',
+                                    'On-site' => 'On Site'
+                                ],
+                                'empty' => 'Select a mode...',
                                 'class' => 'form-control',
-                                'placeholder' => 'Phone / Video / On-site'
+                                'required' => true
                             ]) ?>
                         </div>
+
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('date', [
                                 'label' => 'Appointment Date & Time',
@@ -53,13 +66,15 @@
                                 'class' => 'form-control'
                             ]) ?>
                         </div>
+
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('duration', [
                                 'label' => 'Duration (in hours)',
                                 'class' => 'form-control',
-                                'placeholder' => 'Example: 1.5'
+                                'placeholder' => 'e.g. 1.5'
                             ]) ?>
                         </div>
+
                         <div class="col-12 mb-4">
                             <?= $this->Form->control('notes', [
                                 'label' => 'Additional Notes',
@@ -76,13 +91,11 @@
                                 'class' => 'form-control'
                             ]) ?>
                         </div>
-
                         <?= $this->Form->hidden('status', ['value' => 'pending']) ?>
 
-                        <div class="col-12 text-center">
-                            <?= $this->Form->button('Submit Booking', ['class' => 'btn btn-primary btn-lg']) ?>
+                        <div class="col-12 text-center mt-3">
+                            <?= $this->Form->button('Submit Booking', ['class' => 'btn btn-primary btn-lg px-5']) ?>
                         </div>
-
                     </div>
                     <?= $this->Form->end() ?>
                 </div>
