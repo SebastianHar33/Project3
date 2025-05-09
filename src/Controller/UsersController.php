@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Core\Configure;
 use Cake\Http\Client;
 use Cake\Mailer\Mailer;
 use Cake\Routing\Router;
@@ -224,18 +225,22 @@ class UsersController extends AppController
                 ], true);
 
                 $mailer = new Mailer('default');
-                $mailer->setTo($user->email)
+                $mailer
                     ->setEmailFormat('html')
+                    ->setTo($user->email)
+                    ->setFrom(Configure::read('ContactEmail.from'))
                     ->setSubject('Please verify your email address');
 
                 $mailer->viewBuilder()
-                    ->setTemplate('verify_email')
                     ->disableAutoLayout()
-                    ->setVars(['verifyUrl' => $verifyUrl, 'user' => $user]);
+                    ->setTemplate('verify_email');
+
+                $mailer->setViewVars([
+                    'verifyUrl' => $verifyUrl,
+                    'user' => $user
+                ]);
 
                 $email_result = $mailer->deliver();
-
-
 
                 $this->Flash->success(__('Registration successful. Please check your email to verify your account.'));
                 return $this->redirect(['action' => 'login']);
@@ -312,64 +317,75 @@ class UsersController extends AppController
         if ($this->request->is('post')) {
             $email = $this->request->getData('email');
             $username = $this->request->getData('username');
-            $password = $this->request->getData('password');
-            $confirmPassword = $this->request->getData('confirm_password');
 
-            // 验证两次密码是否一致
-            if ($password !== $confirmPassword) {
-                $this->Flash->error(__('Passwords do not match.'));
-                return;
-            }
-
-            // 查找匹配的用户（同时匹配邮箱和用户名）
             $user = $this->Users->find()
                 ->where(['email' => $email, 'name' => $username])
                 ->first();
 
             if ($user) {
-                // 更新用户密码
-                $user->password = password_hash($password, PASSWORD_DEFAULT);
+                $token = Security::hash(Security::randomBytes(32), 'sha256');
+                $expires = time() + 3600; // 1 hour
 
-                if ($this->Users->save($user)) {
-                    $this->Flash->success(__('Your password has been reset. You can now log in with your new password.'));
-                    return $this->redirect(['action' => 'login']);
-                } else {
-                    $this->Flash->error(__('Unable to reset your password. Please try again.'));
-                }
-            } else {
-                $this->Flash->error(__('No user found with that email and username combination.'));
+                $this->request->getSession()->write('PasswordReset', [
+                    'token' => $token,
+                    'user_id' => $user->id,
+                    'expires' => $expires
+                ]);
+
+                $resetUrl = Router::url([
+                    'controller' => 'Users',
+                    'action' => 'resetPassword',
+                    '?' => ['token' => $token]
+                ], true);
+
+                $mailer = new Mailer('default');
+                $mailer->setTo($user->email)
+                    ->setEmailFormat('html')
+                    ->setSubject('Reset your password')
+                    ->setFrom(Configure::read('ContactEmail.from'));
+
+                $mailer->viewBuilder()
+                    ->disableAutoLayout()
+                    ->setTemplate('reset_password');
+
+                $mailer->setViewVars([
+                    'user' => $user,
+                    'resetUrl' => $resetUrl
+                ]);
+
+                $mailer->deliver();
+
+                $this->Flash->success('Reset link sent. Please check your email.');
+                return $this->redirect(['action' => 'login']);
             }
+
+            $this->Flash->error('No matching account found.');
         }
     }
+
 
     /**
      * 重置密码方法--drop
      *
      * @return \Cake\Http\Response|null|void
      */
-    public function resetPassword($token = null)
+    public function resetPassword()
     {
         $this->viewBuilder()->setLayout('auth');
-
-        if (!$token) {
-            $this->Flash->error(__('Invalid password reset link.'));
-            return $this->redirect(['action' => 'login']);
-        }
-
-        // 验证令牌
+        $token = $this->request->getQuery('token');
         $resetInfo = $this->request->getSession()->read('PasswordReset');
 
         if (!$resetInfo || $resetInfo['token'] !== $token || time() > $resetInfo['expires']) {
-            $this->Flash->error(__('The password reset link has expired or is invalid.'));
-            return $this->redirect(['action' => 'login']);
+            $this->Flash->error('Invalid or expired reset link.');
+            return $this->redirect(['action' => 'forgotPassword']);
         }
 
         if ($this->request->is(['post', 'put'])) {
             $password = $this->request->getData('password');
-            $confirmPassword = $this->request->getData('confirm_password');
+            $confirm = $this->request->getData('confirm_password');
 
-            if ($password !== $confirmPassword) {
-                $this->Flash->error(__('Passwords do not match.'));
+            if ($password !== $confirm) {
+                $this->Flash->error('Passwords do not match.');
                 return;
             }
 
@@ -377,13 +393,12 @@ class UsersController extends AppController
             $user->password = password_hash($password, PASSWORD_DEFAULT);
 
             if ($this->Users->save($user)) {
-                // 清除会话中的重置信息
                 $this->request->getSession()->delete('PasswordReset');
-                $this->Flash->success(__('Your password has been reset. You can now log in with your new password.'));
+                $this->Flash->success('Password reset successful. You can now log in.');
                 return $this->redirect(['action' => 'login']);
-            } else {
-                $this->Flash->error(__('Unable to reset your password. Please try again.'));
             }
+
+            $this->Flash->error('Failed to reset password. Try again.');
         }
 
         $this->set(compact('token'));
