@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\I18n\DateTime;
+
 /**
  * Requests Controller
  *
@@ -70,6 +72,16 @@ class RequestsController extends AppController
         if ($this->request->is('post')) {
             $data = $this->request->getData();
             $data['reference'] = $this->generateReferenceNumber();
+
+            $file = $this->request->getData('attachment');
+            if ($file && $file->getError() === UPLOAD_ERR_OK) {
+                $filename = time() . '_' . $file->getClientFilename();
+                $targetPath = WWW_ROOT . 'uploads' . DS . $filename;
+                $file->moveTo($targetPath);
+                $data['attachment'] = $filename;
+            } else {
+                unset($data['attachment']);
+            }
 
             $request = $this->Requests->patchEntity($request, $data);
             if ($this->Requests->save($request)) {
@@ -210,14 +222,23 @@ class RequestsController extends AppController
         $job = $jobsTable->newEmptyEntity();
         $job->agency_id = $client->id;
         $job->user_id = $userId;
-        $job->title = $request->mode ?? 'General';
-        $job->location = 'N/A';
-        $job->dateStartTime = $request->date;
-        $job->duration = $request->duration;
-        $job->rate = 100;
         $job->status = 'pending';
-        $job->notes = 'Reference is : ' . ($request->reference ?? 'None');
         $job->created = date('Y-m-d H:i:s');
+        $job->notes = 'Reference is : ' . ($request->reference ?? 'None');
+
+        if (strtolower($request->mode) === 'translation') {
+            $job->title = 'Translation';
+            $job->location = 'N/A';
+            $job->dateStartTime = $request->date;
+            $job->duration = null;
+            $job->rate = 120;
+        } else {
+            $job->title = $request->mode ?? 'General';
+            $job->location = $request->location ?? 'TBD';
+            $job->dateStartTime = $request->date;
+            $job->duration = $request->duration;
+            $job->rate = 120;
+        }
 
         if ($jobsTable->save($job)) {
             $this->Flash->success(__('The request has been accepted. Client and job created.'));
@@ -225,9 +246,49 @@ class RequestsController extends AppController
             $this->Flash->error(__('The client was created, but the job could not be created.'));
         }
 
+
         return $this->redirect(['action' => 'index']);
     }
 
+    public function choose()
+    {
+        $this->viewBuilder()->setLayout('landing');
+    }
+
+    public function translation()
+    {
+        $this->viewBuilder()->setLayout('landing');
+
+        $request = $this->Requests->newEmptyEntity();
+        if ($this->request->is('post')) {
+            $data = $this->request->getData();
+            $data['reference'] = $this->generateReferenceNumber();
+
+            if (!empty($data['date'])) {
+                $date = new DateTime($data['date']);
+                $date = $date->setTime(0, 0, 0);
+                $data['date'] = $date->format('Y-m-d H:i:s');
+            }
+            $file = $this->request->getData('attachment');
+            if ($file && $file->getError() === UPLOAD_ERR_OK) {
+                $filename = time() . '_' . $file->getClientFilename();
+                $targetPath = WWW_ROOT . 'uploads' . DS . $filename;
+                $file->moveTo($targetPath);
+                $data['attachment'] = $filename;
+            } else {
+                unset($data['attachment']);
+            }
+
+            $request = $this->Requests->patchEntity($request, $data);
+            if ($this->Requests->save($request)) {
+                $this->Flash->success(__('Your translation request has been submitted.'));
+                return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
+            }
+            $this->Flash->error(__('The request could not be saved.'));
+        }
+
+        $this->set(compact('request'));
+    }
 
 
 

@@ -13,10 +13,10 @@
                         <li class="breadcrumb-item">
                             <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
                         </li>
-                        <li class="breadcrumb-item active" aria-current="page"><?= __('Inquiries') ?></li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Enquiries') ?></li>
                     </ol>
                 </nav>
-                <h1 class="page-header-title"><?= __('Inquiries') ?></h1>
+                <h1 class="page-header-title"><?= __('Enquiries') ?></h1>
             </div>
         </div>
     </div>
@@ -25,8 +25,8 @@
         <div class="col-12 col-lg-9">
             <?= $this->Form->create(null, ['type' => 'get']) ?>
             <div class="input-group h-100 shadow-sm">
-                <input type="search" name="search" class="form-control" placeholder="<?= __('Search Inquiries') ?>"
-                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="<?= __('Search Inquiries') ?>" />
+                <input type="search" name="search" class="form-control" placeholder="<?= __('Search Enquiries') ?>"
+                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="<?= __('Search Enquiries') ?>" />
                 <?php
                 if ($this->request->getQuery('archived')) {
                     echo $this->Form->hidden('archived', ['value' => '1']);
@@ -48,16 +48,16 @@
         </div>
         <div class="col-12 col-lg-3 text-lg-end">
             <?php if ($this->request->getQuery('archived')): ?>
-                <?= $this->Html->link('Show Active Inquiries', ['action' => 'index'], ['class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm']) ?>
+                <?= $this->Html->link('Show Active Enquiries', ['action' => 'index'], ['class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm']) ?>
             <?php else: ?>
-                <?= $this->Html->link('Show Archived Inquiries', ['action' => 'index', '?' => ['archived' => 1]], ['class' => 'btn btn-secondary w-100 w-lg-auto h-100 shadow-sm']) ?>
+                <?= $this->Html->link('Show Archived Enquiries', ['action' => 'index', '?' => ['archived' => 1]], ['class' => 'btn btn-secondary w-100 w-lg-auto h-100 shadow-sm']) ?>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0"><?= __('Contact Inquiries') ?></h5>
+            <h5 class="card-title mb-0"><?= __('Contact Enquiries') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -108,7 +108,7 @@
                     <?php endforeach; ?>
                     <?php if (empty($contact)): ?>
                         <tr>
-                            <td colspan="7" class="text-center text-muted"><?= __('No inquiries found.') ?></td>
+                            <td colspan="7" class="text-center text-muted"><?= __('No Enquiries found.') ?></td>
                         </tr>
                     <?php endif; ?>
                     </tbody>

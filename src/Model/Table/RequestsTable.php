@@ -88,8 +88,13 @@ class RequestsTable extends Table
 
         $validator
             ->decimal('duration')
-            ->requirePresence('duration', 'create')
-            ->notEmptyString('duration');
+            ->allowEmptyString('duration')
+            ->add('duration', 'requiredForNonTranslation', [
+                'rule' => function ($value, $context) {
+                    return isset($context['data']['mode']) && $context['data']['mode'] === 'Translation' || !empty($value);
+                },
+                'message' => 'Duration is required for interpreting jobs.'
+            ]);
 
         $validator
             ->scalar('notes')

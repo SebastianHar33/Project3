@@ -48,7 +48,7 @@
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>#about">About Us</a></li>
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>#services">Services</a></li>
                         <li><a href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'add', 'plugin' => false]) ?>">Contact Us</a></li>
-                        <li><a href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'add', 'plugin' => false]) ?>"><i class="fas fa-calendar"></i>Make a booking</a></li>
+                        <li><a href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'choose', 'plugin' => false]) ?>"><i class="fas fa-calendar"></i>Make a booking</a></li>
                     </ul>
                     <a class='menu-trigger'>
                         <span>Menu</span>
@@ -62,15 +62,31 @@
 <main>
     <?= $this->fetch('content') ?>
 </main>
-<footer>
+<footer class="bg-dark text-white py-4 mt-5">
     <div class="container">
-        <div class="col-lg-8">
-            <p>Copyright © 2025 Tania Easyworks
-
-                Design: <a rel="nofollow" href="https://templatemo.com" target="_blank">TemplateMo</a></p>
+        <div class="row justify-content-between align-items-center text-center text-lg-start">
+            <div class="col-lg-6 mb-3 mb-lg-0">
+                <p class="mb-0 small">
+                    &copy; <?= date('Y') ?> Tania Easyworks &nbsp;|&nbsp;
+                    Design by <a href="https://templatemo.com" target="_blank" rel="nofollow" class="text-white text-decoration-underline">TemplateMo</a>
+                </p>
+            </div>
+            <div class="col-lg-6 text-lg-end">
+                <ul class="list-inline mb-0 small">
+                    <li class="list-inline-item">
+                        <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'privacy']) ?>" class="text-white text-decoration-none">Privacy Policy</a>
+                    </li>
+                    <li class="list-inline-item">|</li>
+                    <li class="list-inline-item">
+                        <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'terms']) ?>" class="text-white text-decoration-none">Terms & Conditions</a>
+                    </li>
+                </ul>
+            </div>
         </div>
     </div>
 </footer>
+
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
 

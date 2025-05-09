@@ -92,7 +92,7 @@
                                         </button>
                                     <?php endif; ?>
 
-                                    <?php if ($request->status !== 'Rejected'): ?>
+                                    <?php if ($request->status !== 'Rejected' && $request->status !== 'Accepted'): ?>
                                         <button type="button"
                                                 class="btn btn-outline-danger btn-sm custom-reject"
                                                 data-url="<?= $this->Url->build(['action' => 'reject', $request->id]) ?>"
@@ -100,6 +100,7 @@
                                             <?= __('Reject') ?>
                                         </button>
                                     <?php endif; ?>
+
                                 </div>
                             </td>
                         </tr>

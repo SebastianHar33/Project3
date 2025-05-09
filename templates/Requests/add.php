@@ -8,15 +8,13 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-8">
-
                 <div class="section-heading text-center mb-5">
                     <h6>| Book a Job</h6>
                     <h2>Interpreter Booking Request</h2>
                     <p>Please fill in the details and we'll get back to you.</p>
                 </div>
-
                 <div class="contact form content shadow-sm p-5 bg-white rounded">
-                    <?= $this->Form->create($request) ?>
+                    <?= $this->Form->create($request, ['type' => 'file']) ?>
                     <div class="row">
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('name', [
@@ -26,7 +24,6 @@
                                 'required' => true
                             ]) ?>
                         </div>
-
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('email', [
                                 'label' => 'Email Address',
@@ -35,7 +32,6 @@
                                 'required' => true
                             ]) ?>
                         </div>
-
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('phone', [
                                 'label' => 'Phone Number',
@@ -43,7 +39,6 @@
                                 'placeholder' => 'Contact Phone Number'
                             ]) ?>
                         </div>
-
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('mode', [
                                 'label' => 'Mode of Appointment',
@@ -51,7 +46,6 @@
                                 'placeholder' => 'Phone / Video / On-site'
                             ]) ?>
                         </div>
-
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('date', [
                                 'label' => 'Appointment Date & Time',
@@ -59,7 +53,6 @@
                                 'class' => 'form-control'
                             ]) ?>
                         </div>
-
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('duration', [
                                 'label' => 'Duration (in hours)',
@@ -67,7 +60,6 @@
                                 'placeholder' => 'Example: 1.5'
                             ]) ?>
                         </div>
-
                         <div class="col-12 mb-4">
                             <?= $this->Form->control('notes', [
                                 'label' => 'Additional Notes',
@@ -75,6 +67,13 @@
                                 'rows' => 5,
                                 'class' => 'form-control',
                                 'placeholder' => 'Any special requests or instructions...'
+                            ]) ?>
+                        </div>
+                        <div class="col-12 mb-4">
+                            <?= $this->Form->control('attachment', [
+                                'type' => 'file',
+                                'label' => 'Upload Supporting Document (optional)',
+                                'class' => 'form-control'
                             ]) ?>
                         </div>
 
@@ -92,4 +91,3 @@
         </div>
     </div>
 </div>
-
