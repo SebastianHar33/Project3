@@ -233,6 +233,22 @@ class DashboardController extends AppController
     
         $this->set(compact('weekJobs'));
 
+        $blockedTable = $this->fetchTable('BlockedDays');
+        $blockedRecords = $blockedTable->find()
+            ->select(['blocked_on'])
+            ->where(['user_id' => $userId])
+            ->all()
+            ->extract('blocked_on')
+            ->toList();
+
+        // normalize to Y-m-d strings for easy lookup in the template
+        $blockedDays = array_map(
+            fn($d) => $d->format('Y-m-d'),
+            $blockedRecords
+        );
+
+        $this->set(compact('weekJobs', 'blockedDays'));
+
     }
 
     public function setTarget()
@@ -313,5 +329,37 @@ class DashboardController extends AppController
 
         return $this->redirect(['action' => 'index']);
     }
+
+    public function toggleBlock(string $date)
+    {
+        $this->request->allowMethod(['post']);
+        $userId = $this->request->getSession()->read('Admin.User.id');
+        // grab your BlockedDays table
+        $blockedTable = $this->fetchTable('BlockedDays');
+    
+        // see if this day is already blocked
+        $exists = $blockedTable
+            ->find()
+            ->where([
+               'user_id'    => $userId,
+               'blocked_on' => $date,
+            ])
+            ->first();
+    
+        if ($exists) {
+            $blockedTable->delete($exists);
+            $this->Flash->success("Unlocked {$date}");
+        } else {
+            $block = $blockedTable->newEntity([
+                'user_id'    => $userId,
+                'blocked_on' => $date
+            ]);
+            $blockedTable->save($block);
+            $this->Flash->success("Blocked {$date}");
+        }
+    
+        // redirect back to the dashboard index (this-week view)
+        return $this->redirect(['action' => 'index']);
+    }    
 
 }

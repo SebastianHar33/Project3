@@ -62,7 +62,8 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
   </div>
 
   <div class="table-responsive">
-  <table class="table table-bordered text-center" style="table-layout:fixed; width:100%">
+  <table class="table table-bordered text-center mb-0"
+         style="table-layout:fixed; width:100%">
     <thead class="thead-light">
       <tr>
         <?php foreach (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $dow): ?>
@@ -74,25 +75,43 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
       <?php foreach ($weeks as $week): ?>
       <tr>
         <?php foreach ($week as $day):
-          $dayStr = $day->format('Y-m-d');
+          $dayStr    = $day->format('Y-m-d');
+          $isBlocked = in_array($dayStr, $blockedDates, true);
         ?>
-        <td class="schedule-cell position-relative" style="height:180px; vertical-align:top; overflow:hidden;">
-          <!-- 1) fixed day number in corner -->
+
+        <td class="schedule-cell position-relative <?= $isBlocked ? 'blocked-cell' : '' ?>"
+            style="height:180px; vertical-align:top; overflow:hidden;">
+
+          <!-- 1) fixed day number -->
           <div class="position-absolute" style="top:4px; left:4px; z-index:10;">
             <small class="text-muted"><?= h($day->format('j')) ?></small>
           </div>
 
-          <!-- 2) loop jobs that overlap this day -->
+          <!-- 2) block/unblock control -->
+          <div class="position-absolute" style="bottom:4px; right:4px; z-index:10;">
+          <?php if (!$isBlocked): ?>
+            <?= $this->Form->postLink(
+                    'Block',
+                    ['action' => 'toggleBlock', $dayStr],
+                    ['class' => 'block-day-btn']
+                ) ?>
+            <?php else: ?>
+            <?= $this->Form->postLink(
+                    'Unblock',
+                    ['action' => 'toggleBlock', $dayStr],
+                    ['class' => 'block-day-btn']
+                ) ?>
+            <?php endif; ?>
+          </div>
+
+          <!-- 3) jobs overlapping this day -->
           <?php foreach ($jobs as $job):
-            // skip if no start time
             if (empty($job->dateStartTime)) continue;
             $js = new FrozenTime($job->dateStartTime);
             $je = $job->dateEndTime
                   ? new FrozenTime($job->dateEndTime)
-                  : (clone $js)->addHours((float)($job->duration ?? 0));
-
+                  : (clone $js)->addHours((float)$job->duration);
             if ($js->format('Y-m-d') <= $dayStr && $je->format('Y-m-d') >= $dayStr):
-              // compute display values
               $clientName = $job->client->name ?? $clients[$job->agency_id] ?? '—';
               $startFmt   = $js->format('j M, H:i');
               $value      = ($job->rate ?? 0) * ($job->duration ?? 0);
@@ -113,23 +132,14 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
               data-rate="<?= h($job->rate) ?>"
             >
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span>
-                  <i class="fas fa-briefcase mr-1"></i>
-                  <?= h($job->title) ?>
-                </span>
+                <span><i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?></span>
                 <?php if ($job->status === 'Completed'): ?>
                   <i class="fas fa-check-circle completed-icon"></i>
                 <?php endif; ?>
               </div>
-              <small class="d-block text-white-50">
-                <?= h($clientName) ?>
-              </small>
-              <small class="d-block text-white-50">
-                <?= h($startFmt) ?>
-              </small>
-              <small class="d-block font-weight-bold">
-                $<?= h(number_format($value, 2)) ?>
-              </small>
+              <small class="d-block text-white-50"><?= h($clientName) ?></small>
+              <small class="d-block text-white-50"><?= h($startFmt) ?></small>
+              <small class="d-block font-weight-bold">$<?= h(number_format($value, 2)) ?></small>
             </button>
           <?php endif; endforeach; ?>
         </td>
@@ -414,13 +424,15 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 <style>
     .schedule-cell {
         position: relative;
+        padding-bottom: 2.5rem !important;
+        overflow: visible !important;
     }
 
     .schedule-job-card.btn-info {
         background-color: #17a2b8;
         border-color:rgb(6, 70, 79);
-        color:           #fff;
-        transition:      background-color .2s, color .2s;
+        color: #fff;
+        transition: background-color .2s, color .2s;
     }
 
     .day-number {
@@ -430,7 +442,7 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         z-index: 10;
     }
     
-    .schedule-cell .schedule-job-card {
+    .schedule-job-card {
         display: block;
         margin-top: 24px;
         white-space: nowrap;
@@ -443,8 +455,8 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
     }
 
     .schedule-job-card small {
-    white-space: normal !important;
-    word-break: break-word;
+        white-space: normal !important;
+        word-break: break-word;
     }
 
     .schedule-job-card:hover,
@@ -457,6 +469,19 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
     .schedule-job-card:hover .badge,
     .schedule-job-card:focus .badge {
         color: rgba(255,255,255,0.85) !important;
+    }
+
+    .blocked-cell {
+        background-color: #f8d7da;
+    }
+
+    .block-day-btn {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        z-index: 20;
+        font-size: .75rem;
+        color: rgb(236,15,33);
     }
 
 </style>

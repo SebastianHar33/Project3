@@ -256,59 +256,59 @@ use Cake\I18n\FrozenTime;
               for ($i = 0; $i < 7; $i++):
                 $day    = (clone $startOfWeek)->addDays($i);
                 $dayStr = $day->format('Y-m-d');
+                $isBlocked  = in_array($dayStr, $blockedDays, true);
             ?>
-            <td class="schedule-cell"
+            <td class="schedule-cell position-relative <?= $isBlocked ? 'blocked-cell' : '' ?>"
                 style="height:180px; vertical-align:top; overflow:hidden;">
-            <!-- fixed day number -->
-            <div class="day-number">
-                <small class="text-muted"><?= $day->format('j') ?></small>
-            </div>
 
-            <!-- all overlapping jobs -->
-            <?php foreach ($weekJobs as $job):
-                // 1) Client name
-                $clientName = $job->client->name ?? 'No Client';
-                // 2) Formatted start time
-                $startFmt = (new FrozenTime($job->dateStartTime))
-                                ->format('j M, H:i');
-                // 3) Job value = rate × duration
-                $value = $job->rate * $job->duration;
-
-                // compute js/je and dayStr as you already do...
-                $js     = new FrozenTime($job->dateStartTime);
-                $je     = $job->dateEndTime
-                            ? new FrozenTime($job->dateEndTime)
-                            : (clone $js)->addHours($job->duration);
-                $dayStr = $day->format('Y-m-d');
-                if ($js->format('Y-m-d') > $dayStr || $je->format('Y-m-d') < $dayStr) {
-                    continue;
-                }
-            ?>
-                <button
-                type="button"
-                class="schedule-job-card btn btn-sm btn-block btn-info mb-1 text-truncate text-left"
-                data-toggle="modal"
-                data-target="#jobDetailsModal"
-                data-id="<?= $job->id ?>"
-                …
-                style="font-size:.90rem; white-space:nowrap;"
-                >
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span>
-                    <i class="fas fa-briefcase mr-1"></i>
-                    <?= h($job->title) ?>
-                    </span>
-                    <?php if ($job->status === 'Completed'): ?>
-                    <i class="fas fa-check-circle completed-icon"></i>
-                    <?php endif; ?>
+                <!-- 1) fixed day number -->
+                <div class="day-number">
+                    <small class="text-muted"><?= h($day->format('j')) ?></small>
                 </div>
-                <small class="d-block text-white-50"><?= h($clientName) ?></small>
-                <small class="d-block text-white-50"><?= h($startFmt) ?></small>
-                <small class="d-block font-weight-bold">
-                    $<?= number_format($value, 2) ?>
-                </small>
-                </button>
-            <?php endforeach; ?>
+
+                <!-- 2) Block / Unblock control -->
+                <div class="position-absolute" style="bottom:4px; right:4px; z-index:20;">
+                    <?= $this->Form->postLink(
+                            $isBlocked ? 'Unblock' : 'Block',
+                            ['action'=>'toggleBlock', $dayStr],
+                            ['class'=>'block-day-btn btn btn-link p-0', 'escape'=>false]
+                        ) ?>
+                </div>
+
+                <!-- 3) all overlapping jobs -->
+                <?php foreach ($weekJobs as $job):
+                    if (empty($job->dateStartTime)) continue;
+                    $js   = new FrozenTime($job->dateStartTime);
+                    $je   = $job->dateEndTime
+                                ? new FrozenTime($job->dateEndTime)
+                                : (clone $js)->addHours($job->duration);
+                    if ($js->format('Y-m-d') > $dayStr || $je->format('Y-m-d') < $dayStr) {
+                        continue;
+                    }
+                    $clientName = $job->client->name ?? 'No Client';
+                    $startFmt   = $js->format('j M, H:i');
+                    $value      = $job->rate * $job->duration;
+                ?>
+                    <button
+                    type="button"
+                    class="schedule-job-card btn btn-sm btn-block btn-info mb-1 text-truncate text-left"
+                    data-toggle="modal"
+                    data-target="#jobDetailsModal"
+                    data-id="<?= $job->id ?>"
+                    …your other data- attributes…
+                    style="font-size:.90rem; white-space:nowrap;"
+                    >
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span><i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?></span>
+                        <?php if ($job->status === 'Completed'): ?>
+                        <i class="fas fa-check-circle completed-icon"></i>
+                        <?php endif; ?>
+                    </div>
+                    <small class="d-block text-white-50"><?= h($clientName) ?></small>
+                    <small class="d-block text-white-50"><?= h($startFmt) ?></small>
+                    <small class="d-block font-weight-bold">$<?= h(number_format($value, 2)) ?></small>
+                    </button>
+                <?php endforeach; ?>
             </td>
             <?php endfor; ?>
           </tr>
@@ -617,6 +617,19 @@ use Cake\I18n\FrozenTime;
     .schedule-job-card:hover .badge,
     .schedule-job-card:focus .badge {
         color: rgba(255,255,255,0.85) !important;
+    }
+
+    .blocked-cell {
+        background-color: #f8d7da;
+    }
+
+    .block-day-btn {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        z-index: 20;
+        font-size: .75rem;
+        color: rgb(236,15,33);
     }
 
 </style>

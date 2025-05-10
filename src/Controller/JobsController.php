@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use Cake\I18n\FrozenTime;
 use Cake\I18n\DateTime;
+use Cake\Utility\Text;
 
 class JobsController extends AppController
 {
@@ -68,7 +69,7 @@ class JobsController extends AppController
             ->toArray();
     
         $clients = $this->Jobs->Clients
-            ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
+            ->find('list', keyField: 'id', valueField: 'name')
             ->where(['user_id' => $userId])
             ->toArray();
         $justAddedIdSession = $this->request->getSession()->read('JustAddedJobId');
@@ -165,6 +166,12 @@ class JobsController extends AppController
                 return $this->redirect(['action' => 'index']);
             }
 
+            $errors = $job->getErrors();
+                if (!empty($errors['dateStartTime']['notOnBlockedDay'])) {
+                    $this->Flash->error($errors['dateStartTime']['notOnBlockedDay']);
+                    return $this->redirect(['action' => 'index']);
+                }
+
             $this->Flash->error(__('The job could not be saved. Please, try again.'));
         }
 
@@ -218,7 +225,14 @@ class JobsController extends AppController
                 $this->Flash->success(__('The job has been updated.'));
                 return $this->redirect($this->referer() ?: ['action' => 'index']);
             }
-            $this->Flash->error(__('The job could not be updated. Please try again.'));
+
+            $errors = $job->getErrors();
+            if (!empty($errors['dateStartTime']['notOnBlockedDay'])) {
+                $this->Flash->error($errors['dateStartTime']['notOnBlockedDay']);
+                return $this->redirect(['action' => 'index']);
+            }
+
+        $this->Flash->error(__('The job could not be saved. Please, try again.'));
         }
 
         $clients = $this->Jobs->Clients->find('list')->all()->toArray();
@@ -323,44 +337,91 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-
-        // 1) Treat refDate as the 1st of the month by default
-        $refDate   = $this->request->getQuery('date') ?: date('Y-m-01');
-        $monthDate = new FrozenTime($refDate);
-        $monthStart = $monthDate->startOfMonth();
-        $monthEnd   = $monthDate->endOfMonth();
-
-        // 2) Find the Monday on or before the 1st, and the Sunday on or after the last
-        $weekdayStart   = (int)$monthStart->format('N');   // 1=Mon … 7=Sun
-        $firstGridDay   = (clone $monthStart)->subDays($weekdayStart - 1);
-
-        $weekdayEnd     = (int)$monthEnd->format('N');
-        $lastGridDay    = (clone $monthEnd)->addDays(7 - $weekdayEnd);
-
-        // 3) Fetch all jobs overlapping that full span
-        $userId = $this->request->getSession()->read('Admin.User.id');
+    
+        $userId   = $this->request->getSession()->read('Admin.User.id');
+        $refDate  = $this->request->getQuery('date') ?: date('Y-m-01');
+        $month    = new DateTime($refDate);
+        $monthStart = $month->startOfMonth();
+        $monthEnd   = $month->endOfMonth();
+    
+        // grid boundaries
+        $wdStart     = (int)$monthStart->format('N');      // 1=Mon…7=Sun
+        $firstGrid   = (clone $monthStart)->subDays($wdStart - 1);
+        $wdEnd       = (int)$monthEnd->format('N');
+        $lastGrid    = (clone $monthEnd)->addDays(7 - $wdEnd);
+    
+        // fetch overlapping jobs
         $jobs = $this->Jobs->find()
             ->contain(['Clients'])
             ->where([
-                'Jobs.user_id'                 => $userId,
-                'Jobs.dateStartTime <='        => $lastGridDay->format('Y-m-d 23:59:59'),
+                'Jobs.user_id'            => $userId,
+                'Jobs.dateStartTime <='   => $lastGrid->format('Y-m-d 23:59:59'),
                 'OR' => [
-                    ['Jobs.dateEndTime >='    => $firstGridDay->format('Y-m-d 00:00:00')],
+                    ['Jobs.dateEndTime >='    => $firstGrid->format('Y-m-d 00:00:00')],
                     ['Jobs.dateEndTime IS'    => null],
                 ]
             ])
             ->order(['Jobs.dateStartTime' => 'ASC'])
             ->all();
-
+    
+        // fetch blocked days
+        $blockedTable = $this->fetchTable('BlockedDays');
+        $blockedDates = $blockedTable->find()
+            ->select(['d' => 'blocked_on'])
+            ->where(['user_id' => $userId])
+            ->all()
+            ->extract('d')
+            ->map(fn($dt) => $dt->format('Y-m-d'))
+            ->toList();
+    
+        // client list for lookup
         $clients = $this->Jobs->Clients
-            ->find('list', [
-              'keyField' => 'id',
-              'valueField' => 'name'
-            ])
-            ->where(['Clients.user_id' => $userId])
+            ->find('list', keyField: 'id', valueField: 'name')
+            ->where(['Clients.user_id'=>$userId])
             ->toArray();
-        
-        $this->set(compact('jobs', 'refDate', 'clients'));
+    
+        $this->set(compact(
+            'jobs',
+            'refDate',
+            'clients',
+            'blockedDates'
+        ));
+    }
+
+    /**
+     * Toggle blocking a day (mark unavailable / available).
+     *
+     * @param string $date  in "YYYY-MM-DD" format
+     */
+    public function toggleBlock($date)
+    {
+        $this->request->allowMethod(['post']);
+        $userId = $this->request->getSession()->read('Admin.User.id');
+        $blockedTable = $this->fetchTable('BlockedDays');
+
+        // see if this day is already blocked
+        $exists = $blockedTable
+            ->find()
+            ->where(['user_id' => $userId, 'blocked_on' => $date])
+            ->first();
+
+        if ($exists) {
+            $blockedTable->delete($exists);
+            $this->Flash->success("Unlocked {$date}");
+        } else {
+            $block = $blockedTable->newEntity([
+                'user_id'    => $userId,
+                'blocked_on' => $date
+            ]);
+            $blockedTable->save($block);
+            $this->Flash->success("Blocked {$date}");
+        }
+
+        // redirect back to the same month view
+        return $this->redirect([
+        'action' => 'schedule',
+        '?'      => ['date' => substr($date, 0, 7) . '-01']
+        ]);
     }
 
     public function revert($id = null)

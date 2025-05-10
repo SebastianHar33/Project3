@@ -6,6 +6,7 @@ namespace App\Model\Table;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 use Cake\I18n\DateTime;
 use Cake\Event\EventInterface;
@@ -168,7 +169,25 @@ class JobsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['agency_id'], 'Clients'), ['errorField' => 'agency_id']);
+        $rules->add($rules->existsIn(['agency_id'], 'Clients'), [
+            'errorField' => 'agency_id'
+        ]);
+
+        // new: reject any job whose start date is blocked
+        $rules->add(function (EntityInterface $entity, $options) {
+            if (empty($entity->dateStartTime) || empty($entity->user_id)) {
+                return true;
+            }
+            $blockedDays = TableRegistry::getTableLocator()
+                ->get('BlockedDays');
+            return !$blockedDays->exists([
+                'user_id'    => $entity->user_id,
+                'blocked_on' => $entity->dateStartTime->format('Y-m-d')
+            ]);
+        }, 'notOnBlockedDay', [
+            'errorField' => 'dateStartTime',
+            'message'    => 'That day is marked unavailable.'
+        ]);
 
         return $rules;
     }
