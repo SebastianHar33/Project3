@@ -19,13 +19,13 @@
                     <div class="col-lg-12 mb-4">
                         <div class="item phone d-flex align-items-center">
                             <img src="<?= $this->Url->image('images/phone-icon.png') ?>" alt="Phone Icon" style="max-width: 52px; margin-right:15px;">
-                            <h6>010-020-0340<br><span>Phone Number</span></h6>
+                            <h6><?= $this->ContentBlock->text("contact-phone") ?><br><span>Phone Number</span></h6>
                         </div>
                     </div>
                     <div class="col-lg-12">
                         <div class="item email d-flex align-items-center">
                             <img src="<?= $this->Url->image('images/email-icon.png') ?>" alt="Email Icon" style="max-width: 52px; margin-right:15px;">
-                            <h6>info@villa.co<br><span>Business Email</span></h6>
+                            <h6><?= $this->ContentBlock->text("contact-email") ?><br><span>Business Email</span></h6>
                         </div>
                     </div>
                 </div>
@@ -55,7 +55,10 @@
                             <?= $this->Form->control('phone', [
                                 'label' => 'Phone Number',
                                 'class' => 'form-control',
-                                'placeholder' => 'Your Phone Number...'
+                                'placeholder' => 'Your Phone Number...',
+                                'maxlength' => 10,
+                                'pattern' => '[0-9]{10}',
+                                'title' => 'Please enter a valid 10 digit phone number'
                             ]) ?>
                         </div>
                         <div class="col-lg-12 mb-3">

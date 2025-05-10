@@ -40,7 +40,10 @@
                             <?= $this->Form->control('phone', [
                                 'label' => 'Phone Number',
                                 'class' => 'form-control',
-                                'placeholder' => 'Contact Phone Number'
+                                'placeholder' => 'Contact Phone Number',
+                                'maxlength' => 10,
+                                'pattern' => '[0-9]{10}',
+                                'title' => 'Please enter a valid 10 digit phone number'
                             ]) ?>
                         </div>
 
