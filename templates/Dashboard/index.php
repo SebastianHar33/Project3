@@ -295,7 +295,15 @@ use Cake\I18n\FrozenTime;
                     data-toggle="modal"
                     data-target="#jobDetailsModal"
                     data-id="<?= $job->id ?>"
-                    …your other data- attributes…
+                    data-title="<?= h($job->title) ?>"
+                    data-agency="<?= h($clientName) ?>"
+                    data-agencyid="<?= h($job->agency_id) ?>"
+                    data-duration="<?= h($job->duration) ?>"
+                    data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
+                    data-address="<?= h($job->location) ?>"
+                    data-notes="<?= h($job->notes) ?>"
+                    data-type="<?= h($job->client->type ?? '') ?>"
+                    data-rate="<?= h($job->rate) ?>"
                     style="font-size:.90rem; white-space:nowrap;"
                     >
                     <div class="d-flex justify-content-between align-items-center mb-1">
@@ -327,6 +335,15 @@ use Cake\I18n\FrozenTime;
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
+                    <a
+                        href="#" 
+                        id="exportIcsBtn" 
+                        data-url-template="<?= h($this->Url->build(['action'=>'exportIcs','__ID__'])) ?>"
+                        class="btn btn-large btn-light d-flex align-items-center"
+                        >
+                        <i class="fas fa-calendar-alt mr-1"></i>
+                        Export to iCal
+                    </a>
                     <button class="btn btn-large btn-light d-flex align-items-center" id="toggleEditBtn">
                         <i class="fas fa-edit mr-2"></i> Edit
                     </button>
@@ -590,6 +607,18 @@ use Cake\I18n\FrozenTime;
 </div>
 
 <style>
+  .schedule-cell {
+    position: relative;
+    padding-bottom: 2.5rem !important;
+    overflow: visible !important;
+  }
+
+  .schedule-job-card {
+    display: block;
+    margin-top: 5px;
+    white-space: nowrap;
+  }
+
   .completed-icon {
     color: #28a745;
     -webkit-text-stroke: 0.5px #000;
@@ -673,6 +702,9 @@ use Cake\I18n\FrozenTime;
             const address = button.data('address');
             const notes = button.data('notes');
             const type = button.data('type');
+            const tpl = modal.find('#exportIcsBtn').data('url-template');
+
+            modal.find('#exportIcsBtn').attr('href', tpl.replace('__ID__', jobId));
 
             modal.find('#editJobIdQuick').val(jobId);
             modal.find('#jobTitle').text(title);

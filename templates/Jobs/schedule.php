@@ -159,6 +159,15 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
+                    <a 
+                        href="#" 
+                        id="exportIcsBtn" 
+                        data-url-template="<?= h($this->Url->build(['action'=>'exportIcs','__ID__'])) ?>"
+                        class="btn btn-large btn-light d-flex align-items-center"
+                        >
+                        <i class="fas fa-calendar-alt mr-1"></i>
+                        Export to iCal
+                    </a>
                     <button class="btn btn-large btn-light d-flex align-items-center" id="toggleEditBtn">
                         <i class="fas fa-edit mr-2"></i> Edit
                     </button>
@@ -509,6 +518,9 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
             const address = button.data('address');
             const notes = button.data('notes');
             const type = button.data('type');
+            const tpl = modal.find('#exportIcsBtn').data('url-template');
+
+            modal.find('#exportIcsBtn').attr('href', tpl.replace('__ID__', jobId));
 
             modal.find('#editJobIdQuick').val(jobId);
             modal.find('#jobTitle').text(title);

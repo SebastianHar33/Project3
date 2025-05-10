@@ -454,4 +454,50 @@ class JobsController extends AppController
 
         return $this->redirect($this->referer(['action' => 'completed']));
     }
+
+    public function exportIcs(int $id)
+    {
+        $this->request->allowMethod(['get']);
+        $job = $this->Jobs->get($id, contain: ['Clients']);
+    
+        // compute start & end as you already have…
+        $start = new FrozenTime($job->dateStartTime);
+        if ($job->dateEndTime) {
+            $end = new FrozenTime($job->dateEndTime);
+        } else {
+            $total = (float)$job->duration;
+            $hrs   = (int)floor($total);
+            $mins  = (int)round(($total - $hrs) * 60);
+            $end   = $start->addHours($hrs)->addMinutes($mins);
+        }
+    
+        // build VEVENT
+        $uid         = Text::uuid() . '@yourapp.example';
+        $dtstamp     = gmdate('Ymd\THis\Z');
+        $dtstart     = $start->format('Ymd\THis\Z');
+        $dtend       = $end->format('Ymd\THis\Z');
+        $summary     = preg_replace('/[\r\n,]+/', ' ', $job->title);
+        $location    = preg_replace('/[\r\n,]+/', ' ', $job->location);
+        $description = 'Client: ' . ($job->client->name ?? '—');
+    
+        $ics = <<<ICS
+    BEGIN:VCALENDAR
+    VERSION:2.0
+    PRODID:-//YourApp//EN
+    BEGIN:VEVENT
+    UID:{$uid}
+    DTSTAMP:{$dtstamp}
+    DTSTART:{$dtstart}
+    DTEND:{$dtend}
+    SUMMARY:{$summary}
+    LOCATION:{$location}
+    DESCRIPTION:{$description}
+    END:VEVENT
+    END:VCALENDAR
+    ICS;
+    
+        return $this->response
+            ->withType('text/calendar')
+            ->withStringBody($ics);
+    }
 }

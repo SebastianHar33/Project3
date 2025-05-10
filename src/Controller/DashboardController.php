@@ -4,6 +4,8 @@ namespace App\Controller;
 use App\Controller\AppController;
 use Cake\I18n\DateTime;
 use Cake\I18n\FrozenTime;
+use Cake\Utility\Text;
+use Cake\ORM\TableRegistry;
 
 class DashboardController extends AppController
 {
@@ -361,5 +363,55 @@ class DashboardController extends AppController
         // redirect back to the dashboard index (this-week view)
         return $this->redirect(['action' => 'index']);
     }    
+
+    public function exportIcs(int $id)
+    {
+        $this->request->allowMethod(['get']);
+        $jobsTable = $this->fetchTable('Jobs');
+        $job       = $jobsTable->get(
+            $id,
+            ['contain' => ['Clients']]
+        );
+    
+        // compute start & end as you already have…
+        $start = new FrozenTime($job->dateStartTime);
+        if ($job->dateEndTime) {
+            $end = new FrozenTime($job->dateEndTime);
+        } else {
+            $total = (float)$job->duration;
+            $hrs   = (int)floor($total);
+            $mins  = (int)round(($total - $hrs) * 60);
+            $end   = $start->addHours($hrs)->addMinutes($mins);
+        }
+    
+        // build VEVENT
+        $uid         = Text::uuid() . '@yourapp.example';
+        $dtstamp     = gmdate('Ymd\THis\Z');
+        $dtstart     = $start->format('Ymd\THis\Z');
+        $dtend       = $end->format('Ymd\THis\Z');
+        $summary     = preg_replace('/[\r\n,]+/', ' ', $job->title);
+        $location    = preg_replace('/[\r\n,]+/', ' ', $job->location);
+        $description = 'Client: ' . ($job->client->name ?? '—');
+    
+        $ics = <<<ICS
+    BEGIN:VCALENDAR
+    VERSION:2.0
+    PRODID:-//YourApp//EN
+    BEGIN:VEVENT
+    UID:{$uid}
+    DTSTAMP:{$dtstamp}
+    DTSTART:{$dtstart}
+    DTEND:{$dtend}
+    SUMMARY:{$summary}
+    LOCATION:{$location}
+    DESCRIPTION:{$description}
+    END:VEVENT
+    END:VCALENDAR
+    ICS;
+    
+        return $this->response
+            ->withType('text/calendar')
+            ->withStringBody($ics);
+    }
 
 }
