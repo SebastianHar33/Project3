@@ -169,7 +169,7 @@
                                             <span class="label">Duration:</span>
                                             <span class="value"><?php
                                                 $duration = $job->duration;
-                                                $hours = floor($duration);
+                                                $hours = is_numeric($duration) ? floor($duration) : 0;
                                                 $minutes = round(($duration - $hours) * 60);
                                                 ?>
 
@@ -192,7 +192,7 @@
                                                 data-confirm="Are you sure you want to mark the job for <?= h($clients[$job->agency_id]) ?> as complete?">
                                             Mark as Complete
                                         </button>
-                                        
+
 
                                         <?= $this->Form->end() ?>
                                         <button class="btn btn-outline-primary btn-sm px-3"
@@ -218,7 +218,7 @@
                                         </button>
 
                                     </div>
-                                    
+
                                 </div>
                             </div>
                         </div>
@@ -271,7 +271,7 @@
                     </div>
 
             <?php endforeach; ?>
-        </div>  
+        </div>
     </div>
 </div>
         </div>
