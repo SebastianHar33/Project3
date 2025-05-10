@@ -41,7 +41,7 @@
 <body id="page-top">
 <div id="wrapper">
     <ul class="navbar-nav sidebar shadow-sm bg-white sidebar-light accordion" id="accordionSidebar">
-        <a class="sidebar-brand d-flex align-items-center justify-content-center py-3 mb-3 border-bottom" href="<?= $this->Url->build('/') ?>">
+        <a class="sidebar-brand d-flex align-items-center justify-content-center py-3 mb-3 border-bottom" href="<?= $this->Url->build('/dashboard') ?>">
             <div class="sidebar-brand-icon">
                 <?= $this->ContentBlock->image('logo', ['style' => 'max-width: 100px; height: auto;']); ?>
             </div>
@@ -50,7 +50,7 @@
 
         <hr class="sidebar-divider my-0">
         <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build('/') ?>">
+            <a class="nav-link" href="<?= $this->Url->build('/dashboard') ?>">
                 <i class="fas fa-fw fa-tachometer-alt"></i>
                 <span>Dashboard</span>
             </a>

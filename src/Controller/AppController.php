@@ -49,4 +49,21 @@ class AppController extends Controller
          */
         //$this->loadComponent('FormProtection');
     }
+    public function beforeFilter(\Cake\Event\EventInterface $event)
+    {
+        parent::beforeFilter($event);
+
+        $request = $this->getRequest();
+        $session = $request->getSession();
+        $currentPath = $request->getPath();
+
+        $lastPath = $session->read('currentPath');
+
+        if (!str_contains($currentPath, '/error')) {
+            $session->write('lastVisited', $lastPath);
+            $session->write('currentPath', $request->getRequestTarget());
+        }
+    }
+
+
 }

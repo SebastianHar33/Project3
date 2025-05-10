@@ -20,7 +20,6 @@
                     <h4 class="card-title mb-0">Actions</h4>
                 </div>
                 <div class="card-body">
-                    <?= $this->Html->link(__('Edit Inquiry'), ['action' => 'edit', $contact->id], ['class' => 'btn btn-outline-primary w-100 mb-2']) ?>
                     <button type="button"
                             class="btn btn-outline-danger w-100 mb-2 custom-delete"
                             data-url="<?= $this->Url->build(['action' => 'archive', $contact->id]) ?>"

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Core\Configure;
+use Cake\Http\Exception\NotFoundException;
 use Cake\Mailer\Mailer;
 use Cake\Mailer\MailerAwareTrait;
 
@@ -56,7 +57,9 @@ class ContactController extends AppController
      */
     public function view($id = null)
     {
-
+        if ($id === null) {
+            throw new NotFoundException(__('Invalid enquiry ID'));
+        }
         $contact = $this->Contact->get($id, contain: []);
         $this->set(compact('contact'));
     }
