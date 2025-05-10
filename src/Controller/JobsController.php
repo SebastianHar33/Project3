@@ -99,17 +99,39 @@ class JobsController extends AppController
 
     public function list()
     {
+        $userId = $this->request->getSession()->read('Admin.User.id');
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+        if ($this->request->is('post')) {
+            $paymentStatus = $this->request->getData("paymentStatus");
 
-        $userId = $this->request->getSession()->read('Admin.User.id');
-        $jobs = $this->Jobs->find()
+            if($paymentStatus == "all"){
+                $conditions = [
+                    'Jobs.user_id' => $userId
+                ];
+            }else{
+                $conditions = [
+                    'Jobs.user_id' => $userId,
+                    'paymentStatus' => $paymentStatus
+                ];
+            }
+            $jobs = $this->Jobs->find()
+            ->contain(['Clients'])
+            ->where($conditions)
+            ->orderBy(['Jobs.dateStartTime' => 'DESC'])
+            ->all();
+        }else{
+            $jobs = $this->Jobs->find()
             ->contain(['Clients'])
             ->where([
                 'Jobs.user_id' => $userId])
             ->orderBy(['Jobs.dateStartTime' => 'DESC'])
             ->all();
+        }
+       
+       
+        
         $allJobs = $this->Jobs->find()
             ->where(['user_id' => $userId])
             ->toArray();
@@ -409,7 +431,7 @@ class JobsController extends AppController
             return $this->redirect(['action' => 'index']);
         }
 
-        $job->status = 'Pending';
+        $job->status = 'upcoming';
 
         if ($this->Jobs->save($job)) {
             $this->Flash->success(__('The job has been reverted back to upcoming jobs .'));

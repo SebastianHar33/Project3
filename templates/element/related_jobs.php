@@ -21,7 +21,7 @@
                             <td>$<?= h($job->rate) ?></td>
                             <td><?= h($job->duration) ?> hrs</td>
                             <td><?= h($job->dateStartTime) ?></td>
-                            <td><?= h($job->status ?? 'Pending') ?></td>
+                            <td><?= h($job->status ?? 'upcoming') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
