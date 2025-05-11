@@ -274,37 +274,30 @@
     'url' => ['controller' => 'Jobs', 'action' => 'list'],
     'method' => 'post'
 ]) ?>
-<div class="modal fade" id="cancelFilterModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content p-4">
-            <div class="modal-header">
-                <h5 class="modal-title" id="jobDetailsLabel">Filter Cancelled Jobs</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body">
-                <?= $this->Form->control('paymentStatus', [
-                    'label' => 'Choose payments tatus',
-                    'type' => 'select',
-                    'options' => [
-                        "all" => "All",
-                        'cancelled_with_pay' => 'Cancelled With Pay',
-                        'cancelled_no_pay' => 'Cancelled No Pay',
-                    ],
-                    'value'=> "all",
-                    'class' => 'form-control'
-                ]) ?>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <?= $this->Form->button('Apply Filter', ['class' => 'btn btn-primary']) ?>
-            </div>
-        </div>
-    </div>
+<div class="col-12 col-lg-3 text-lg-end mb-3">
+    <?php if ($this->request->getQuery('paymentStatus') === 'cancelled_with_pay'): ?>
+        <?= $this->Html->link(
+            'Show Cancelled Without Pay',
+            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_no_pay']],
+            ['class' => 'btn btn-outline-primary w-100 w-lg-auto']
+        ) ?>
+    <?php elseif ($this->request->getQuery('paymentStatus') === 'cancelled_no_pay'): ?>
+        <?= $this->Html->link(
+            'Show Cancelled With Pay',
+            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_with_pay']],
+            ['class' => 'btn btn-outline-primary w-100 w-lg-auto']
+        ) ?>
+    <?php else: ?>
+        <?= $this->Html->link(
+            'Show Cancelled With Pay',
+            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_with_pay']],
+            ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']
+        ) ?>
+    <?php endif; ?>
 </div>
+
+
+
 <?= $this->Form->end() ?>
 
 <!-- <div class="modal fade" id="cancelFilterModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
@@ -463,29 +456,3 @@
     });
 </script>
 
-<script>
-    $(document).ready(function () {
-
-        $('#dataTable').DataTable({
-            "paging": true,
-            "searching": true,
-            "info": true,
-            "order": [[4, "desc"]],
-            "pageLength": 10,
-            //dom: '<"top"l>rt<"bottom"ip><"clear">',
-            initComplete: function() {
-               
-                $('.dt-search').before(
-                    '<div class="custom-filter" style="display:inline-block; margin-right:20px;">' +
-                    '<button id="openCancelFilter" class="btn btn-sm btn-outline-secondary mr-1" data-toggle="modal"  data-target="#cancelFilterModal">Cancel Filter</button>' +
-                    '</div>'
-                );
-                
-                $('#openCancelFilter').on('click', function() {
-                    //$('#example').DataTable().search(this.value).draw();
-
-                });
-            }
-        });
-    });
-</script>

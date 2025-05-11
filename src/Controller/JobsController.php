@@ -25,6 +25,7 @@ class JobsController extends AppController
             'Jobs.user_id'   => $userId,
             "Jobs.paymentStatus IS" => NULL
         ];
+
        
         if (!empty($queryParams['month'])) {
             $monthStart = new \DateTime($queryParams['month'] . '-01');
@@ -100,44 +101,40 @@ class JobsController extends AppController
     public function list()
     {
         $userId = $this->request->getSession()->read('Admin.User.id');
-        if (!$this->request->getSession()->read('Admin.User')) {
-            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
-        }
-        if ($this->request->is('post')) {
-            $paymentStatus = $this->request->getData("paymentStatus");
+            if (!$this->request->getSession()->read('Admin.User')) {
+        return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+    }
 
-            if($paymentStatus == "all"){
-                $conditions = [
-                    'Jobs.user_id' => $userId
-                ];
-            }else{
-                $conditions = [
-                    'Jobs.user_id' => $userId,
-                    'paymentStatus' => $paymentStatus
-                ];
-            }
-            $jobs = $this->Jobs->find()
-            ->contain(['Clients'])
-            ->where($conditions)
-            ->orderBy(['Jobs.dateStartTime' => 'DESC'])
-            ->all();
-        }else{
-            $jobs = $this->Jobs->find()
-            ->contain(['Clients'])
-            ->where([
-                'Jobs.user_id' => $userId])
-            ->orderBy(['Jobs.dateStartTime' => 'DESC'])
-            ->all();
-        }
-       
-       
-        
-        $allJobs = $this->Jobs->find()
-            ->where(['user_id' => $userId])
-            ->toArray();
-        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
+    
+    $paymentStatus = $this->request->getData("paymentStatus") ?? $this->request->getQuery("paymentStatus");
 
-        $this->set(compact('jobs','allJobs', 'clients'));
+    
+    if ($paymentStatus === 'all' || empty($paymentStatus)) {
+        $conditions = ['Jobs.user_id' => $userId];
+    } else {
+        $conditions = [
+            'Jobs.user_id' => $userId,
+            'paymentStatus' => $paymentStatus
+        ];
+    }
+
+    
+    $jobs = $this->Jobs->find()
+        ->contain(['Clients'])
+        ->where($conditions)
+        ->orderBy(['Jobs.dateStartTime' => 'DESC'])
+        ->all();
+
+    
+    $allJobs = $this->Jobs->find()
+        ->where(['user_id' => $userId])
+        ->toArray();
+
+    $clients = $this->Jobs->Clients
+        ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
+        ->toArray();
+
+    $this->set(compact('jobs', 'allJobs', 'clients'));
     }
 
     public function view($id = null)
