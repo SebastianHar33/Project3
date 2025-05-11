@@ -82,63 +82,71 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         <td class="schedule-cell position-relative <?= $isBlocked ? 'blocked-cell' : '' ?>"
             style="height:180px; vertical-align:top; overflow:hidden;">
 
-          <!-- 1) fixed day number -->
-          <div class="position-absolute" style="top:4px; left:4px; z-index:10;">
-            <small class="text-muted"><?= h($day->format('j')) ?></small>
-          </div>
+            <!-- 1) fixed day number -->
+            <div class="position-absolute" style="top:4px; left:4px; z-index:10;">
+                <small class="text-muted"><?= h($day->format('j')) ?></small>
+            </div>
 
-          <!-- 2) block/unblock control -->
-          <div class="position-absolute" style="bottom:4px; right:4px; z-index:10;">
-          <?php if (!$isBlocked): ?>
-            <?= $this->Form->postLink(
-                    'Block',
-                    ['action' => 'toggleBlock', $dayStr],
-                    ['class' => 'block-day-btn']
-                ) ?>
-            <?php else: ?>
-            <?= $this->Form->postLink(
-                    'Unblock',
-                    ['action' => 'toggleBlock', $dayStr],
-                    ['class' => 'block-day-btn']
-                ) ?>
-            <?php endif; ?>
-          </div>
+            <!-- 2) block/unblock control -->
+            <div class="position-absolute" style="bottom:4px; right:4px; z-index:10;">
+                <?php if (!$isBlocked): ?>
+                <?= $this->Form->postLink(
+                        '<i class="fas fa-times" aria-hidden="true"></i>',
+                        ['action' => 'toggleBlock', $dayStr],
+                        [
+                        'class'      => 'block-day-btn block-icon block',
+                        'escape'     => false,
+                        'title'      => 'Block this day',
+                        ]
+                    ) ?>
+                <?php else: ?>
+                <?= $this->Form->postLink(
+                        '<i class="fas fa-check" aria-hidden="true"></i>',
+                        ['action' => 'toggleBlock', $dayStr],
+                        [
+                        'class'      => 'block-day-btn block-icon unblock',
+                        'escape'     => false,
+                        'title'      => 'Unblock this day',
+                        ]
+                    ) ?>
+                <?php endif; ?>
+            </div>
 
-          <!-- 3) jobs overlapping this day -->
-          <?php foreach ($jobs as $job):
-            if (empty($job->dateStartTime)) continue;
-            $js = new FrozenTime($job->dateStartTime);
-            $je = $job->dateEndTime
-                  ? new FrozenTime($job->dateEndTime)
-                  : (clone $js)->addHours((float)$job->duration);
-            if ($js->format('Y-m-d') <= $dayStr && $je->format('Y-m-d') >= $dayStr):
-              $clientName = $job->client->name ?? $clients[$job->agency_id] ?? '—';
-              $startFmt   = $js->format('j M, H:i');
-              $value      = ($job->rate ?? 0) * ($job->duration ?? 0);
-               
-            $start = new FrozenTime($job->dateStartTime);
-            if ($job->dateEndTime) {
-                $end = new FrozenTime($job->dateEndTime);
-            } else {
-                $total = (float)$job->duration;
-                $hrs   = (int)floor($total);
-                $mins  = (int)round(($total - $hrs) * 60);
-                $end   = $start->addHours($hrs)->addMinutes($mins);
-            }
+            <!-- 3) jobs overlapping this day -->
+             <?php foreach ($jobs as $job):
+                if (empty($job->dateStartTime)) continue;
+                $js = new FrozenTime($job->dateStartTime);
+                $je = $job->dateEndTime
+                    ? new FrozenTime($job->dateEndTime)
+                    : (clone $js)->addHours((float)$job->duration);
+                if ($js->format('Y-m-d') <= $dayStr && $je->format('Y-m-d') >= $dayStr):
+                $clientName = $job->client->name ?? $clients[$job->agency_id] ?? '—';
+                $startFmt   = $js->format('j M, H:i');
+                $value      = ($job->rate ?? 0) * ($job->duration ?? 0);
+                
+                $start = new FrozenTime($job->dateStartTime);
+                if ($job->dateEndTime) {
+                    $end = new FrozenTime($job->dateEndTime);
+                } else {
+                    $total = (float)$job->duration;
+                    $hrs   = (int)floor($total);
+                    $mins  = (int)round(($total - $hrs) * 60);
+                    $end   = $start->addHours($hrs)->addMinutes($mins);
+                }
 
-            $startDay  = $start->startOfDay();
-            $endDay    = $end->startOfDay();
-            $totalDays = $startDay->diffInDays($endDay) + 1;
-            
-            if ($totalDays > 1) {
-                // dayStr (“YYYY-MM-DD”) is already at midnight
-                $dayDate  = new FrozenTime($dayStr);
-                $dayIndex = $startDay->diffInDays($dayDate) + 1;
-                $marker   = "{$dayIndex}/{$totalDays}";
-            } else {
-                $marker = null;
-            }
-          ?>
+                $startDay  = $start->startOfDay();
+                $endDay    = $end->startOfDay();
+                $totalDays = $startDay->diffInDays($endDay) + 1;
+                
+                if ($totalDays > 1) {
+                    // dayStr (“YYYY-MM-DD”) is already at midnight
+                    $dayDate  = new FrozenTime($dayStr);
+                    $dayIndex = $startDay->diffInDays($dayDate) + 1;
+                    $marker   = "{$dayIndex}/{$totalDays}";
+                } else {
+                    $marker = null;
+                }
+            ?>
             <button
               type="button"
               class="schedule-job-card btn btn-sm btn-block btn-info mb-1 text-left text-truncate"
@@ -537,8 +545,24 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         bottom: 4px;
         right: 4px;
         z-index: 20;
-        font-size: .75rem;
-        color: rgb(236,15,33);
+        font-size: 1rem;
+        padding: 4px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .block-day-btn.block i {
+        color: #dc3545;
+    }
+
+    .block-day-btn.unblock i {
+        color: #28a745;
+    }
+
+    .block-day-btn:hover {
+        background: rgba(0,0,0,0.1);
     }
 
     .multi-day-marker {

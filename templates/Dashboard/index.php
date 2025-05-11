@@ -266,13 +266,29 @@ use Cake\I18n\FrozenTime;
                     <small class="text-muted"><?= h($day->format('j')) ?></small>
                 </div>
 
-                <!-- 2) Block / Unblock control -->
-                <div class="position-absolute" style="bottom:4px; right:4px; z-index:20;">
+               <!-- 2) block/unblock control -->
+                <div class="position-absolute" style="bottom:4px; right:4px; z-index:10;">
+                    <?php if (!$isBlocked): ?>
                     <?= $this->Form->postLink(
-                            $isBlocked ? 'Unblock' : 'Block',
-                            ['action'=>'toggleBlock', $dayStr],
-                            ['class'=>'block-day-btn btn btn-link p-0', 'escape'=>false]
+                            '<i class="fas fa-times" aria-hidden="true"></i>',
+                            ['action' => 'toggleBlock', $dayStr],
+                            [
+                            'class'      => 'block-day-btn block-icon block',
+                            'escape'     => false,
+                            'title'      => 'Block this day',
+                            ]
                         ) ?>
+                    <?php else: ?>
+                    <?= $this->Form->postLink(
+                            '<i class="fas fa-check" aria-hidden="true"></i>',
+                            ['action' => 'toggleBlock', $dayStr],
+                            [
+                            'class'      => 'block-day-btn block-icon unblock',
+                            'escape'     => false,
+                            'title'      => 'Unblock this day',
+                            ]
+                        ) ?>
+                    <?php endif; ?>
                 </div>
 
                 <!-- 3) all overlapping jobs -->
@@ -705,8 +721,24 @@ use Cake\I18n\FrozenTime;
         bottom: 4px;
         right: 4px;
         z-index: 20;
-        font-size: .75rem;
-        color: rgb(236,15,33);
+        font-size: 1rem;
+        padding: 4px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .block-day-btn.block i {
+        color: #dc3545;
+    }
+
+    .block-day-btn.unblock i {
+        color: #28a745;
+    }
+
+    .block-day-btn:hover {
+        background: rgba(0,0,0,0.1);
     }
 
     .multi-day-marker {
