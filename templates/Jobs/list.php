@@ -235,7 +235,7 @@
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="jobPaymentStatus">Not set</p>
                             <select class="form-control d-none editable-input" id="editPaymentStatusQuick" name="paymentStatus">
-                                <option value="Received">Received</option>
+                                <option value="Paid">Paid</option>
                                 <option value="Invoiced">Invoiced</option>
                                 <option value="Billable">Billable</option>
                             </select>
@@ -354,8 +354,7 @@
     @keyframes pulseUpdate {
         0% { box-shadow: 0 0 8px rgba(40, 167, 69, 0.4); }
         50% { box-shadow: 0 0 14px rgba(40, 167, 69, 0.6); }
-        100% { box-shadow: 0 0 8px rgba(40, 167, 69, 0.4);
-        ); }
+        100% { box-shadow: 0 0 8px rgba(40, 167, 69, 0.4); }
     }
 </style>
 
@@ -378,7 +377,7 @@
             const duration = parseFloat(button.data('duration'));
             const rate = button.data('rate');
             const address = button.data('address');
-            const notes = button.data('notes');
+            const notes = button.data('notes') || 'No notes';
             const paymentStatus = button.data('paymentstatus');
 
             modal.find('#editJobIdQuick').val(jobId);
@@ -418,7 +417,8 @@
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
 
-            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
+            // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
+            modal.find('#jobNotes').html(notes);
             modal.find('#editNotesQuick').val(notes);
 
             modal.find('#jobPaymentStatus').text(paymentStatus ? paymentStatus : 'Not set');

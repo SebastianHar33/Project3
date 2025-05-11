@@ -32,6 +32,9 @@ class User extends Entity
         'password' => true,
         'created' => true,
         'modified' => true,
+        'is_verified' => true,
+        'verification_token' => true,
+        'token_expires' => true
     ];
 
     /**

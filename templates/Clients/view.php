@@ -93,7 +93,7 @@ $clients = $clients ?? []; // make sure $clients is available for modal data
                                                 <td>$<?= h($job->rate) ?></td>
                                                 <td><?= h($job->duration) ?> hrs</td>
                                                 <td><?= h($job->dateStartTime) ?></td>
-                                                <td><?= h($job->status ?? 'upcoming') ?></td>
+                                                <td><?= h($job->status ?? 'Upcoming') ?></td>
                                                 <td>
                                                     <button class="btn btn-primary"
                                                             data-toggle="modal"

@@ -57,6 +57,9 @@ class ErrorController extends AppController
 
         $statusCode = $this->response->getStatusCode();
 
+        $this->viewBuilder()->disableAutoLayout();
+
+
         if ($statusCode === 404) {
             $this->viewBuilder()->setTemplate('error404');
 

@@ -105,7 +105,7 @@
                     </div>
                 </div>
                 <div class="form-group col-md-3">
-                    <label><i class="fas fa-dollar-sign mr-1 text-secondary"></i> Pay ($)</label>
+                    <label><i class="fas fa-dollar-sign mr-1 text-secondary"></i> Job Value ($)</label>
                     <div class="input-group">
                         <?= $this->Form->text('pay_min', ['class' => 'form-control', 'placeholder' => 'Min', 'value' => $this->request->getQuery('pay_min')]) ?>
                         <div class="input-group-append input-group-prepend">
@@ -184,7 +184,7 @@
                                         </div>
                                         <div class="detail-item">
                                             <i class="fas fa-dollar-sign text-secondary"></i>
-                                            <span class="label">Pay:</span>
+                                            <span class="label">Job Value:</span>
                                             <span class="value">$<?= h($job->rate) ?></span>
                                         </div>
                                         <div class="detail-item">
@@ -192,7 +192,7 @@
                                             <span class="label">Duration:</span>
                                             <span class="value"><?php
                                                 $duration = $job->duration;
-                                                $hours = floor($duration);
+                                                $hours = is_numeric($duration) ? floor($duration) : 0;
                                                 $minutes = round(($duration - $hours) * 60);
                                                 ?>
 
@@ -215,7 +215,7 @@
                                                 data-confirm="Are you sure you want to mark the job for <?= h($clients[$job->agency_id]) ?> as complete?">
                                             Mark as Complete
                                         </button>
-                                        
+
 
                                         <?= $this->Form->end() ?>
                                         <button class="btn btn-outline-primary btn-sm px-3"
@@ -241,7 +241,7 @@
                                         </button>
 
                                     </div>
-                                    
+
                                 </div>
                             </div>
                         </div>
@@ -294,7 +294,7 @@
                     </div>
 
             <?php endforeach; ?>
-        </div>  
+        </div>
     </div>
 </div>
         </div>
@@ -528,16 +528,16 @@
 
                     <div class="form-group">
                         <?= $this->Form->control('rate', [
-                            'label' => 'Hourly Pay rate ($)',
+                            'label' => 'Hourly Rate ($)',
                             'class' => 'form-control',
                             'type' => 'number',
-                            'placeholder' => 'Enter hourly pay rate',
+                            'placeholder' => 'Enter hourly Job Value rate',
                             'min' => 1,
                             'max' => 9999,
                             'step' => '0.01',
                             'required' => true,
                             'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Pay must be between $1 and $9999 per hour</div></div>'
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Job Value must be between $1 and $9999 per hour</div></div>'
                             ]
                         ]) ?>
                     </div>
@@ -959,7 +959,7 @@
             const duration = button.data('duration');
             const rate = button.data('rate');
             const address = button.data('address');
-            const notes = button.data('notes');
+            const notes = button.data('notes') || 'No notes';
             const type = button.data('type');
 
             modal.find('#editJobIdQuick').val(jobId);
@@ -998,7 +998,8 @@
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
 
-            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
+            // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
+            modal.find('#jobNotes').html(notes);
             modal.find('#editNotesQuick').val(notes);
 
             $('.editable-input').addClass('d-none');
