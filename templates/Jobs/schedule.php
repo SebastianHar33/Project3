@@ -125,6 +125,19 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                 $mins  = (int)round(($total - $hrs) * 60);
                 $end   = $start->addHours($hrs)->addMinutes($mins);
             }
+
+            $startDay  = $start->startOfDay();
+            $endDay    = $end->startOfDay();
+            $totalDays = $startDay->diffInDays($endDay) + 1;
+            
+            if ($totalDays > 1) {
+                // dayStr (“YYYY-MM-DD”) is already at midnight
+                $dayDate  = new FrozenTime($dayStr);
+                $dayIndex = $startDay->diffInDays($dayDate) + 1;
+                $marker   = "{$dayIndex}/{$totalDays}";
+            } else {
+                $marker = null;
+            }
           ?>
             <button
               type="button"
@@ -142,7 +155,14 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
               data-rate="<?= h($job->rate) ?>"
             >
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span><i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?></span>
+                <span>
+                    <i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?>
+                    <?php if ($marker): ?>
+                        <small class="multi-day-marker text-white-50 ml-1">
+                        (<?= h($marker) ?>)
+                        </small>
+                    <?php endif; ?>
+                </span>
                 <?php if ($job->status === 'Completed'): ?>
                   <i class="fas fa-check-circle completed-icon"></i>
                 <?php endif; ?>
@@ -519,6 +539,12 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         z-index: 20;
         font-size: .75rem;
         color: rgb(236,15,33);
+    }
+
+    .multi-day-marker {
+        font-size: 0.8rem;
+        opacity: 0.85;
+        color:rgb(251, 255, 0) !important;
     }
 
 </style>
