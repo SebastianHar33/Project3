@@ -156,7 +156,7 @@ class UsersController extends AppController
         $this->viewBuilder()->setLayout('auth');
 
         if ($this->request->getSession()->check('Admin.User')) {
-            return $this->redirect(['controller' => 'Pages', 'action' => 'display', 'home']);
+            return $this->redirect(['controller' => 'Dashboard', 'action' => 'index']);
         }
 
         if ($this->request->is('post')) {

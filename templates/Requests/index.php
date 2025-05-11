@@ -169,6 +169,7 @@
             </div>
             <div class="modal-body">
                 <p id="rejectConfirmationMessage"></p>
+                <textarea id="rejectReasonInput" class="form-control mt-3" rows="3" placeholder="Enter reason for rejection..."></textarea>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal"><?= __('Cancel') ?></button>
@@ -177,6 +178,7 @@
         </div>
     </div>
 </div>
+
 <?= $this->Html->scriptBlock(<<<'JS'
 
 $(document).ready(function() {
@@ -216,21 +218,48 @@ $(document).ready(function() {
             $('#rejectConfirmationModal').modal('show');
         });
 
-        $('#confirmRejectButton').on('click', function() {
-            const form = $('<form>', {
-                'method': 'post',
-                'action': rejectUrl
-            });
-            const csrfToken = $('meta[name="csrfToken"]').attr('content');
-            if (csrfToken) {
-                form.append($('<input>', {
-                    'type': 'hidden',
-                    'name': '_csrfToken',
-                    'value': csrfToken
-                }));
-            }
-            form.appendTo('body').submit();
+        $(document).ready(function () {
+    let rejectUrl = '';
+    $('.custom-reject').on('click', function (e) {
+        e.preventDefault();
+        rejectUrl = $(this).data('url');
+        const requestName = $(this).data('name');
+        $('#rejectReasonInput').val('');
+        $('#rejectConfirmationMessage').text('Are you sure you want to reject ' + requestName + '?');
+        $('#rejectConfirmationModal').modal('show');
+    });
+
+    $('#confirmRejectButton').on('click', function () {
+        const reason = $('#rejectReasonInput').val().trim();
+        if (!reason) {
+            alert('Please enter a reason for rejection.');
+            return;
+        }
+
+        const form = $('<form>', {
+            method: 'post',
+            action: rejectUrl
         });
+
+        const csrfToken = $('meta[name="csrfToken"]').attr('content');
+        if (csrfToken) {
+            form.append($('<input>', {
+                type: 'hidden',
+                name: '_csrfToken',
+                value: csrfToken
+            }));
+        }
+
+        form.append($('<input>', {
+            type: 'hidden',
+            name: 'rejection_reason',
+            value: reason
+        }));
+
+        form.appendTo('body').submit();
+    });
+});
+
     });
 JS
 ) ?>

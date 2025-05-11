@@ -25,7 +25,12 @@ class RequestsController extends AppController
     public function index()
     {
 
-        $query = $this->Requests->find();
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
+        $query = $this->Requests->find()
+            ->orderBy(['Requests.created' => 'DESC']);
 
         if ($this->request->getQuery('status') === 'rejected') {
             $query->where(['status' => 'Rejected']);
@@ -59,6 +64,9 @@ class RequestsController extends AppController
      */
     public function view($id = null)
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
 
         $request = $this->Requests->get($id, contain: []);
         $this->set(compact('request'));
@@ -177,8 +185,10 @@ class RequestsController extends AppController
             $this->Flash->error(__('This request has already been rejected.'));
         } else {
             $request->status = 'Rejected';
+            $reason = $this->request->getData('rejection_reason') ?? 'No reason provided.';
+
             if ($this->Requests->save($request)) {
-                $this->getMailer('JobRequest')->send('requestRejected', [$request]);
+                $this->getMailer('JobRequest')->send('requestRejected', [$request, $reason]);
 
                 $this->Flash->success(__('The request has been marked as rejected and an email has been sent.'));
             } else {
@@ -188,6 +198,7 @@ class RequestsController extends AppController
 
         return $this->redirect($this->referer(['action' => 'index']));
     }
+
 
     public function accept($id)
     {

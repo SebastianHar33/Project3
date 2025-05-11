@@ -212,8 +212,28 @@ class JobsController extends AppController
             $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
             $r = $this->Jobs->Clients->find()->where(['id' => $data['agency_id']])->first();
             $data['type'] = $r->type;
-            $job = $this->Jobs->patchEntity($job, $data);
 
+            $startTime = new \DateTime($data['dateStartTime']);
+            $endTime = (clone $startTime)->modify("+{$data['duration']} hours");
+
+            $conflict = $this->Jobs->find()
+                ->where([
+                    'Jobs.user_id' => $data['user_id'],
+                    "(
+            Jobs.dateStartTime < :endTime
+            AND DATE_ADD(Jobs.dateStartTime, INTERVAL Jobs.duration * 60 MINUTE) > :startTime
+        )"
+                ])
+                ->bind(':startTime', $startTime->format('Y-m-d H:i:s'), 'datetime')
+                ->bind(':endTime', $endTime->format('Y-m-d H:i:s'), 'datetime')
+                ->first();
+
+            if ($conflict) {
+                $this->Flash->error(__('You already have a job that overlaps with this time slot.'));
+                return $this->redirect($this->referer());
+            }
+
+            $job = $this->Jobs->patchEntity($job, $data);
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been saved.'));
                 $this->request->getSession()->write('JustAddedJobId', [
@@ -229,31 +249,32 @@ class JobsController extends AppController
         $clients = $this->Jobs->Clients->find('list')->toArray();
         $this->set(compact('job', 'clients'));
     }
+
     public function cancel($id = null)
 {
     $this->request->allowMethod(['post']);
 
-    
+
     $job = $this->Jobs->get($id);
     if (!$job) {
         $this->Flash->error('Unable to find a job');
         return $this->redirect(['action' => 'index']);
     }
 
-    
+
     $type = $this->request->getData('cancel_type');
     if (!in_array($type, ['with_pay','without_pay'])) {
         $this->Flash->error('Invalid cancellation type.');
         return $this->redirect($this->referer());
     }
 
-    
+
     $job = $this->Jobs->patchEntity($job, [
         'paymentStatus'      => ($type === 'with_pay' ? 'cancelled_with_pay' : 'cancelled_no_pay'),
         'cancel_type' => $type,
     ]);
 
-    
+
     if ($this->Jobs->save($job)) {
         $this->Flash->success('jobs have been cancelled：' . ($type === 'with_pay' ? 'with pay' : 'without pay'));
     } else {

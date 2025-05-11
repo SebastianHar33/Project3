@@ -70,23 +70,21 @@ class JobRequestMailer extends Mailer
         ]);
     }
 
-    public function requestRejected($request)
+    public function requestRejected($request ,string $reason)
     {
         $this
             ->setTo($request->email)
-            ->setFrom('no-reply@easyworks.com')
-            ->setSubject('Your booking request has been rejected')
+            ->setSubject('Booking Request Rejected')
             ->setEmailFormat('html')
+            ->setViewVars([
+                'name' => $request->name,
+                'reference' => $request->reference,
+                'mode' => $request->mode,
+                'date' => $request->date,
+                'reason' => $reason,
+            ])
             ->viewBuilder()
-            ->disableAutoLayout()
             ->setTemplate('request_rejected');
-
-        $this->setViewVars([
-            'name' => $request->name,
-            'reference' => $request->reference,
-            'mode' => $request->mode,
-            'date' => $request->date,
-        ]);
     }
 
     public function requestAccepted($request)

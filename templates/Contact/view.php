@@ -20,20 +20,32 @@
                     <h4 class="card-title mb-0">Actions</h4>
                 </div>
                 <div class="card-body">
-                    <button type="button"
-                            class="btn btn-outline-danger w-100 mb-2 custom-delete"
-                            data-url="<?= $this->Url->build(['action' => 'archive', $contact->id]) ?>"
-                            data-name="<?= h($contact->name) ?>">
-                        <?= __('Archive Inquiry') ?>
-                    </button>
-
-                    <?= $this->Html->link(__('Back to Inquiries'), ['action' => 'index'], ['class' => 'btn btn-outline-secondary w-100 mb-2']) ?>
-
-                    <?php if (!$contact->sent): ?>
-                        <?= $this->Html->link(__('Mark as Sent'), ['action' => 'mark', $contact->id], ['class' => 'btn btn-success w-100']) ?>
+                    <?php if (!$contact->archived): ?>
+                        <button type="button"
+                                class="btn btn-outline-danger w-100 mb-2 custom-delete"
+                                data-url="<?= $this->Url->build(['action' => 'archive', $contact->id]) ?>"
+                                data-name="<?= h($contact->name) ?>">
+                            <?= __('Archive Enquiry') ?>
+                        </button>
                     <?php else: ?>
-                        <button class="btn btn-secondary w-100" disabled><?= __('Already Marked as Sent') ?></button>
+                        <?= $this->Html->link(__('Revert Enquiry'), ['action' => 'revert', $contact->id], [
+                            'class' => 'btn btn-outline-warning w-100 mb-2',
+                            'confirm' => __('Are you sure you want to restore this enquiry?')
+                        ]) ?>
                     <?php endif; ?>
+
+
+                    <?= $this->Html->link(__('Back to Enquiries'), ['action' => 'index'], ['class' => 'btn btn-outline-secondary w-100 mb-2']) ?>
+
+                    <?php if (!$contact->sent && !$contact->archived): ?>
+                        <?= $this->Html->link(__('Mark as Sent'), ['action' => 'mark', $contact->id], ['class' => 'btn btn-success w-100']) ?>
+                    <?php elseif ($contact->sent): ?>
+                        <button class="btn btn-secondary w-100" disabled><?= __('Already Marked as Sent') ?></button>
+                    <?php elseif ($contact->archived): ?>
+                        <button class="btn btn-secondary w-100" hidden><?= __('Cannot mark as sent (archived)') ?></button>
+                    <?php endif; ?>
+
+
                 </div>
 
             </aside>
@@ -42,7 +54,7 @@
         <div class="col-12 col-md-9">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0">Inquiry Details</h4>
+                    <h4 class="card-title mb-0">Enquiry Details</h4>
                 </div>
                 <div class="card-body">
                     <table class="table">

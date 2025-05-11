@@ -24,8 +24,13 @@ class ContactController extends AppController
      */
     public function index()
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
 
-        $query = $this->Contact->find();
+        $query = $this->Contact->find()
+            ->orderBy(['Contact.created' => 'DESC']);
+
         if (!$this->request->getQuery('archived')) {
             $query->where(['archived' => 0]);
         } else {
@@ -57,6 +62,9 @@ class ContactController extends AppController
      */
     public function view($id = null)
     {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
         if ($id === null) {
             throw new NotFoundException(__('Invalid enquiry ID'));
         }
@@ -166,5 +174,18 @@ class ContactController extends AppController
         }
         return $this->redirect(['action' => 'index']);
     }
+
+    public function revert($id = null)
+    {
+        $contact = $this->Contact->get($id);
+        $contact->archived = 0;
+        if ($this->Contact->save($contact)) {
+            $this->Flash->success(__('The enquiry has been restored to active.'));
+        } else {
+            $this->Flash->error(__('The enquiry could not be restored. Please, try again.'));
+        }
+        return $this->redirect(['action' => 'index', '?' => ['archived' => 1]]);
+    }
+
 
 }

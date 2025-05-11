@@ -61,6 +61,8 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/booking', ['controller' => 'Requests', 'action' => 'choose']);
         $builder->connect('/booking/interpretation', ['controller' => 'Requests', 'action' => 'add']);
         $builder->connect('/booking/translation', ['controller' => 'Requests', 'action' => 'translation']);
+        $builder->connect('/privacy', ['controller' => 'Pages', 'action' => 'privacy']);
+        $builder->connect('/terms', ['controller' => 'Pages', 'action' => 'terms']);
 
 
         //Admin side
@@ -73,6 +75,7 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/upcoming-jobs', ['controller' => 'Jobs', 'action' => 'index']);
         $builder->connect('/jobs', ['controller' => 'Jobs', 'action' => 'list']);
         $builder->connect('/payments', ['controller' => 'Payment', 'action' => 'index']);
+
 
 
 

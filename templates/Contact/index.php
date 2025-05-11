@@ -91,9 +91,11 @@
                             <td>
                                 <div class="d-flex justify-content-center gap-2 flex-wrap">
                                     <?= $this->Html->link(__('View'), ['action' => 'view', $entry->id], ['class' => 'btn btn-outline-primary btn-sm']) ?>
+
                                     <?php if (!$entry->sent && !$entry->archived): ?>
                                         <?= $this->Html->link(__('Mark as Sent'), ['action' => 'mark', $entry->id], ['class' => 'btn btn-outline-success btn-sm']) ?>
                                     <?php endif; ?>
+
                                     <?php if (!$entry->archived): ?>
                                         <button type="button"
                                                 class="btn btn-outline-danger btn-sm custom-delete"
@@ -101,6 +103,11 @@
                                                 data-name="<?= h($entry->name) ?>">
                                             <?= __('Archive') ?>
                                         </button>
+                                    <?php else: ?>
+                                        <?= $this->Html->link(__('Revert'), ['action' => 'revert', $entry->id], [
+                                            'class' => 'btn btn-outline-secondary btn-sm',
+                                            'confirm' => __('Are you sure you want to restore this enquiry?')
+                                        ]) ?>
                                     <?php endif; ?>
                                 </div>
                             </td>

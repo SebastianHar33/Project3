@@ -52,7 +52,7 @@
         <p><strong>Reference:</strong> <?= h($reference) ?></p>
         <p><strong>Mode:</strong> <?= h($mode) ?></p>
         <p><strong>Date:</strong> <?= h($date) ?></p>
-        <p><strong>Reason for Rejection:</strong> Busy Schedule<br></p>
+        <p><strong>Reason for Rejection:</strong> <?= h($reason) ?></p>
     </div>
 
     <p>If you believe this was a mistake or would like to clarify anything, feel free to contact us and we’ll be happy to assist you.</p>
