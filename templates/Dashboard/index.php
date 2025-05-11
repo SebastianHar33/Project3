@@ -275,7 +275,7 @@ use Cake\I18n\FrozenTime;
                             [
                             'class'      => 'block-day-btn block-icon block',
                             'escape'     => false,
-                            'title'      => 'Block this day',
+                            'title'      => 'Mark day as unavailable',
                             ]
                         ) ?>
                     <?php else: ?>
@@ -285,7 +285,7 @@ use Cake\I18n\FrozenTime;
                             [
                             'class'      => 'block-day-btn block-icon unblock',
                             'escape'     => false,
-                            'title'      => 'Unblock this day',
+                            'title'      => 'Mark day as available',
                             ]
                         ) ?>
                     <?php endif; ?>
