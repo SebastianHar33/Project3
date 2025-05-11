@@ -99,10 +99,6 @@ class JobsController extends AppController
 
     public function list()
     {
-        if (!$this->request->getSession()->read('Admin.User')) {
-            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
-        }
-
         $userId = $this->request->getSession()->read('Admin.User.id');
 
         // 设置基本条件

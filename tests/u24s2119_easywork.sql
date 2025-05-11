@@ -130,7 +130,7 @@ CREATE TABLE `jobs` (
   `dateEndTime` datetime DEFAULT NULL,
   `rate` decimal(10,0) DEFAULT NULL,
   `duration` decimal(10,0) DEFAULT NULL,
-  `status` varchar(64) DEFAULT 'pending',
+  `status` varchar(64) DEFAULT 'upcoming',
   `estimate` decimal(10,0) DEFAULT NULL,
   `notes` text DEFAULT NULL,
   `paymentStatus` varchar(64) DEFAULT NULL,
