@@ -350,14 +350,14 @@ class DashboardController extends AppController
     
         if ($exists) {
             $blockedTable->delete($exists);
-            $this->Flash->success("Unlocked {$date}");
+            $this->Flash->success("{$date} Marked as available");
         } else {
             $block = $blockedTable->newEntity([
                 'user_id'    => $userId,
                 'blocked_on' => $date
             ]);
             $blockedTable->save($block);
-            $this->Flash->success("Blocked {$date}");
+            $this->Flash->success("{$date} Marked as unavailable");
         }
     
         // redirect back to the dashboard index (this-week view)
@@ -413,7 +413,7 @@ class DashboardController extends AppController
             ->withType('text/calendar')
             ->withStringBody($ics);
     }
-    
+
     public function calendarFeed(string $token = null)
     {
         // 1) Authenticate: either via session or token
