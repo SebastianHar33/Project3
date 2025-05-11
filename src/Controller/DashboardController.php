@@ -413,5 +413,73 @@ class DashboardController extends AppController
             ->withType('text/calendar')
             ->withStringBody($ics);
     }
+    
+    public function calendarFeed(string $token = null)
+    {
+        // 1) Authenticate: either via session or token
+        if ($token) {
+            $user = $this->Jobs->Users->findByCalendarToken($token)->firstOrFail();
+            $userId = $user->id;
+        } else {
+            $this->request->getSession()->read('Admin.User') ||
+                $this->redirect(['controller'=>'Users','action'=>'login']);
+            $userId = $this->request->getSession()->read('Admin.User.id');
+        }
+
+        // 2) Pull *future* jobs only
+        $now = FrozenTime::now();
+        $jobs = $this->Jobs->find()
+            ->contain(['Clients'])
+            ->where([
+                'Jobs.user_id' => $userId,
+                'Jobs.dateStartTime >=' => $now
+            ])
+            ->order(['Jobs.dateStartTime' => 'ASC'])
+            ->all();
+
+        // 3) Build the ICS body
+        $lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//YourApp//EN',
+        ];
+        foreach ($jobs as $job) {
+            $start = new FrozenTime($job->dateStartTime);
+            if ($job->dateEndTime) {
+                $end = new FrozenTime($job->dateEndTime);
+            } else {
+                $dur   = (float)$job->duration;
+                $h = (int)floor($dur);
+                $m = (int)round(($dur - $h) * 60);
+                $end = $start->addHours($h)->addMinutes($m);
+            }
+            $uid   = Text::uuid() . '@thelanguagedesk.com.au';
+            $dtstart = $start->format('Ymd\THis\Z');
+            $dtend   = $end->format('Ymd\THis\Z');
+            $summary = preg_replace("/[\r\n,]+/", ' ', $job->title);
+            $loc     = preg_replace("/[\r\n,]+/", ' ', $job->location);
+            $desc    = 'Client: ' . ($job->client->name ?? '—');
+
+            $lines[] = 'BEGIN:VEVENT';
+            $lines[] = "UID:{$uid}";
+            $lines[] = "DTSTAMP:" . gmdate('Ymd\THis\Z');
+            $lines[] = "DTSTART:{$dtstart}";
+            $lines[] = "DTEND:{$dtend}";
+            $lines[] = "SUMMARY:{$summary}";
+            $lines[] = "LOCATION:{$loc}";
+            $lines[] = "DESCRIPTION:{$desc}";
+            $lines[] = 'END:VEVENT';
+        }
+        $lines[] = 'END:VCALENDAR';
+        $ics = implode("\r\n", $lines) . "\r\n";
+
+        $filename = 'my-jobs-feed.ics';
+
+        // 4) Send as calendar mime‐type
+        return $this->response
+            ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->withType('text/calendar')
+            ->withStringBody($ics);
+    }
 
 }
