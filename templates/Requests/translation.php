@@ -40,7 +40,11 @@
                             <?= $this->Form->control('phone', [
                                 'label' => 'Phone Number',
                                 'class' => 'form-control',
-                                'placeholder' => 'Contact Phone Number'
+                                'placeholder' => 'Contact Phone Number',
+                                'maxlength' => 10,
+                                'type' => 'number',
+                                'pattern' => '[0-9]{10}',
+                                'title' => 'Please enter a valid 10 digit phone number'
                             ]) ?>
                         </div>
 
@@ -49,7 +53,8 @@
                                 'label' => 'Deadline (Preferred Completion Date)',
                                 'type' => 'date',
                                 'class' => 'form-control',
-                                'placeholder' => 'Select a deadline'
+                                'placeholder' => 'Select a deadline',
+                                'min' => date('Y-m-d')
                             ]) ?>
                         </div>
 
@@ -66,8 +71,9 @@
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('attachment', [
                                 'type' => 'file',
-                                'label' => 'Upload Document (PDF, DOCX, etc.)',
-                                'class' => 'form-control'
+                                'label' => 'Upload Document (PDF, DOCX, Image)',
+                                'class' => 'form-control',
+                                'accept' => 'application/pdf, image/*, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document'
                             ]) ?>
                         </div>
 

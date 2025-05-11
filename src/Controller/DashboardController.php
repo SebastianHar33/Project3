@@ -167,6 +167,7 @@ class DashboardController extends AppController
 
 
         $user = $this->request->getSession()->read('Admin.User.name');
+        $userEmail = $this->request->getSession()->read('Admin.User.email');
 
         $hour = (int)(new DateTime())->format('H');
         if ($hour >= 5 && $hour < 12) {
@@ -208,6 +209,7 @@ class DashboardController extends AppController
             'now',
             'upcomingJobsCount',
             'user',
+            'userEmail',
             'greeting',
             'jobsToday'
         ));

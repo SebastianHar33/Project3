@@ -29,7 +29,7 @@
         </div>
 
         <div class="col-md-6 mb-3">
-            <?php if (strtolower($user) === 'tania'): ?>
+            <?php if (strtolower($userEmail) === 'taniapineda.stuart@gmail.com'): ?>
             <div class="d-flex justify-content-end flex-wrap">
                 <a href="<?= $this->Url->build(['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>"
                    class="btn btn-outline-primary mr-2 mb-2 d-flex align-items-center">

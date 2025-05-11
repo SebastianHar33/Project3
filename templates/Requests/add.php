@@ -39,6 +39,7 @@
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('phone', [
                                 'label' => 'Phone Number',
+                                'type' => 'number',
                                 'class' => 'form-control',
                                 'placeholder' => 'Contact Phone Number',
                                 'maxlength' => 10,
@@ -66,7 +67,8 @@
                             <?= $this->Form->control('date', [
                                 'label' => 'Appointment Date & Time',
                                 'type' => 'datetime-local',
-                                'class' => 'form-control'
+                                'class' => 'form-control',
+                                'min' => date('Y-m-d')
                             ]) ?>
                         </div>
 
