@@ -18,10 +18,12 @@
                 <i class="fas fa-clipboard-list mr-2 text-muted"></i> Jobs
             </h6>
         </div>
-
-        <div class="card-body">
+        <div class="card-header">
+            <h5 class="card-title mb-0"></h5>
+        </div>
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover" id="dataTable">
+                <table class="table table-borderless table-thead-bordered table-nowrap text-center mb-0">
                     <thead class="thead-light">
                     <tr>
                         <th>Job Mode</th>
