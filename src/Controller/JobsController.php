@@ -19,40 +19,42 @@ class JobsController extends AppController
         }
 
         $userId = $this->request->getSession()->read('Admin.User.id');
-        $query = $this->request->getQueryParams();
+        $queryParams = $this->request->getQueryParams();
         $conditions = [
             'Jobs.status !=' => 'Completed',
-            'Jobs.user_id' => $userId
+            'Jobs.user_id'   => $userId,
+            "Jobs.paymentStatus IS" => NULL
         ];
 
-        if (!empty($query['month'])) {
-            $monthStart = new \DateTime($query['month'] . '-01');
+
+        if (!empty($queryParams['month'])) {
+            $monthStart = new \DateTime($queryParams['month'] . '-01');
             $monthEnd = clone $monthStart;
             $monthEnd->modify('last day of this month');
             $conditions['Jobs.dateStartTime >='] = $monthStart->format('Y-m-d 00:00:00');
             $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
         }
-        if (!empty($query['agency_id'])) {
-            $conditions['Jobs.agency_id'] = $query['agency_id'];
+        if (!empty($queryParams['agency_id'])) {
+            $conditions['Jobs.agency_id'] = $queryParams['agency_id'];
         }
-        if (!empty($query['title'])) {
-            $conditions['Jobs.title'] = $query['title'];
+        if (!empty($queryParams['title'])) {
+            $conditions['Jobs.title'] = $queryParams['title'];
         }
         // Update: filter on the client's type rather than a job field.
-        if (!empty($query['type'])) {
-            $conditions['Clients.type'] = $query['type'];
+        if (!empty($queryParams['type'])) {
+            $conditions['Clients.type'] = $queryParams['type'];
         }
-        if (!empty($query['duration_min'])) {
-            $conditions['Jobs.duration >='] = $query['duration_min'];
+        if (!empty($queryParams['duration_min'])) {
+            $conditions['Jobs.duration >='] = $queryParams['duration_min'];
         }
-        if (!empty($query['duration_max'])) {
-            $conditions['Jobs.duration <='] = $query['duration_max'];
+        if (!empty($queryParams['duration_max'])) {
+            $conditions['Jobs.duration <='] = $queryParams['duration_max'];
         }
-        if (!empty($query['pay_min'])) {
+        if (!empty($queryParams['pay_min'])) {
             $conditions['Jobs.rate >='] = $query['pay_min'];
         }
-        if (!empty($query['pay_max'])) {
-            $conditions['Jobs.rate <='] = $query['pay_max'];
+        if (!empty($queryParams['pay_max'])) {
+            $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
         $query = $this->Jobs->find()
             ->contain(['Clients'])
