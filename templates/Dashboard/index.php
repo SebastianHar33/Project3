@@ -134,6 +134,150 @@ use Cake\I18n\FrozenTime;
             <?php endif; ?>
         </div>
     </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-bottom">
+            <h6 class="font-weight-bold text-primary mb-0">This Week’s Schedule</h6>
+        </div>
+        <div class="card-body p-2">
+            <div class="table-responsive">
+            <table class="table table-bordered text-center mb-0"
+                    style="table-layout:fixed; width:100%">
+                <thead class="thead-light">
+                <tr>
+                    <?php
+                    $now    = FrozenTime::now();
+                    $wd     = (int)$now->format('N');
+                    $monday = $now->subDays($wd - 1)->startOfDay();
+                    for ($i = 0; $i < 7; $i++):
+                        $d = (clone $monday)->addDays($i);
+                    ?>
+                    <th class="px-1 py-2"><?= h($d->format('D j M')) ?></th>
+                    <?php endfor; ?>
+                </tr>
+                </thead>
+                <tbody class="table table-bordered text-left mb-0">
+                <tr style="height:100px;">
+                    <?php
+                    $startOfWeek = $monday;
+                    for ($i = 0; $i < 7; $i++):
+                        $day    = (clone $startOfWeek)->addDays($i);
+                        $dayStr = $day->format('Y-m-d');
+                        $isBlocked  = in_array($dayStr, $blockedDays, true);
+                    ?>
+                    <td class="schedule-cell position-relative <?= $isBlocked ? 'blocked-cell' : '' ?>"
+                        style="height:180px; vertical-align:top; overflow:hidden;">
+
+                        <!-- 1) fixed day number -->
+                        <div class="day-number">
+                            <small class="text-muted"><?= h($day->format('j')) ?></small>
+                        </div>
+
+                    <!-- 2) block/unblock control -->
+                        <div class="position-absolute" style="bottom:4px; right:4px; z-index:10;">
+                            <?php if (!$isBlocked): ?>
+                            <?= $this->Form->postLink(
+                                    '<i class="fas fa-times" aria-hidden="true"></i>',
+                                    ['action' => 'toggleBlock', $dayStr],
+                                    [
+                                    'class'      => 'block-day-btn block-icon block',
+                                    'escape'     => false,
+                                    'title'      => 'Mark day as unavailable',
+                                    ]
+                                ) ?>
+                            <?php else: ?>
+                            <?= $this->Form->postLink(
+                                    '<i class="fas fa-check" aria-hidden="true"></i>',
+                                    ['action' => 'toggleBlock', $dayStr],
+                                    [
+                                    'class'      => 'block-day-btn block-icon unblock',
+                                    'escape'     => false,
+                                    'title'      => 'Mark day as available',
+                                    ]
+                                ) ?>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- 3) all overlapping jobs -->
+                        <?php foreach ($weekJobs as $job):
+                            if (empty($job->dateStartTime)) continue;
+                            $js   = new FrozenTime($job->dateStartTime);
+                            $je   = $job->dateEndTime
+                                        ? new FrozenTime($job->dateEndTime)
+                                        : (clone $js)->addHours($job->duration);
+                            if ($js->format('Y-m-d') > $dayStr || $je->format('Y-m-d') < $dayStr) {
+                                continue;
+                            }
+                            $clientName = $job->client->name ?? 'No Client';
+                            $startFmt   = $js->format('j M, H:i');
+                            $value      = $job->rate * $job->duration;
+
+                            $start = new FrozenTime($job->dateStartTime);
+                            if ($job->dateEndTime) {
+                                $end = new FrozenTime($job->dateEndTime);
+                            } else {
+                                $total = (float)$job->duration;
+                                $hrs   = (int)floor($total);
+                                $mins  = (int)round(($total - $hrs) * 60);
+                                $end   = $start->addHours($hrs)->addMinutes($mins);
+                            }
+                            
+                            $startDay  = $start->startOfDay();
+                            $endDay    = $end->startOfDay();
+                            $totalDays = $startDay->diffInDays($endDay) + 1;
+                            
+                            if ($totalDays > 1) {
+                                // dayStr (“YYYY-MM-DD”) is already at midnight
+                                $dayDate  = new FrozenTime($dayStr);
+                                $dayIndex = $startDay->diffInDays($dayDate) + 1;
+                                $marker   = "{$dayIndex}/{$totalDays}";
+                            } else {
+                                $marker = null;
+                            }
+                        ?>
+                            <button
+                            type="button"
+                            class="schedule-job-card btn btn-sm btn-block btn-info mb-1 text-truncate text-left"
+                            data-toggle="modal"
+                            data-target="#jobDetailsModal"
+                            data-id="<?= $job->id ?>"
+                            data-title="<?= h($job->title) ?>"
+                            data-agency="<?= h($clientName) ?>"
+                            data-agencyid="<?= h($job->agency_id) ?>"
+                            data-duration="<?= h($job->duration) ?>"
+                            data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
+                            data-address="<?= h($job->location) ?>"
+                            data-notes="<?= h($job->notes) ?>"
+                            data-type="<?= h($job->client->type ?? '') ?>"
+                            data-rate="<?= h($job->rate) ?>"
+                            style="font-size:.90rem; white-space:nowrap;"
+                            >
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span>
+                                    <i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?>
+                                    <?php if ($marker): ?>
+                                        <small class="multi-day-marker text-white-50 ml-1">
+                                        (<?= h($marker) ?>)
+                                        </small>
+                                    <?php endif; ?>
+                                </span>
+                                <?php if ($job->status === 'Completed'): ?>
+                                <i class="fas fa-check-circle completed-icon"></i>
+                                <?php endif; ?>
+                            </div>
+                            <small class="d-block text-white-50"><?= h($clientName) ?></small>
+                            <small class="d-block text-white-50"><?= h($startFmt) ?></small>
+                            <small class="d-block font-weight-bold">$<?= h(number_format($value, 2)) ?></small>
+                            </button>
+                        <?php endforeach; ?>
+                    </td>
+                    <?php endfor; ?>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="modal fade" id="setDailyTargetModal" tabindex="-1" role="dialog" aria-labelledby="setDailyTargetModalLabel" aria-hidden="true">
@@ -228,150 +372,6 @@ use Cake\I18n\FrozenTime;
             </div>
         </div>
     </div>
-</div>
-
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-header bg-white border-bottom">
-    <h6 class="font-weight-bold text-primary mb-0">This Week’s Schedule</h6>
-  </div>
-  <div class="card-body p-2">
-    <div class="table-responsive">
-      <table class="table table-bordered text-center mb-0"
-             style="table-layout:fixed; width:100%">
-        <thead class="thead-light">
-          <tr>
-            <?php
-              $now    = FrozenTime::now();
-              $wd     = (int)$now->format('N');
-              $monday = $now->subDays($wd - 1)->startOfDay();
-              for ($i = 0; $i < 7; $i++):
-                $d = (clone $monday)->addDays($i);
-            ?>
-            <th class="px-1 py-2"><?= h($d->format('D j M')) ?></th>
-            <?php endfor; ?>
-          </tr>
-        </thead>
-        <tbody class="table table-bordered text-left mb-0">
-          <tr style="height:100px;">
-            <?php
-              $startOfWeek = $monday;
-              for ($i = 0; $i < 7; $i++):
-                $day    = (clone $startOfWeek)->addDays($i);
-                $dayStr = $day->format('Y-m-d');
-                $isBlocked  = in_array($dayStr, $blockedDays, true);
-            ?>
-            <td class="schedule-cell position-relative <?= $isBlocked ? 'blocked-cell' : '' ?>"
-                style="height:180px; vertical-align:top; overflow:hidden;">
-
-                <!-- 1) fixed day number -->
-                <div class="day-number">
-                    <small class="text-muted"><?= h($day->format('j')) ?></small>
-                </div>
-
-               <!-- 2) block/unblock control -->
-                <div class="position-absolute" style="bottom:4px; right:4px; z-index:10;">
-                    <?php if (!$isBlocked): ?>
-                    <?= $this->Form->postLink(
-                            '<i class="fas fa-times" aria-hidden="true"></i>',
-                            ['action' => 'toggleBlock', $dayStr],
-                            [
-                            'class'      => 'block-day-btn block-icon block',
-                            'escape'     => false,
-                            'title'      => 'Mark day as unavailable',
-                            ]
-                        ) ?>
-                    <?php else: ?>
-                    <?= $this->Form->postLink(
-                            '<i class="fas fa-check" aria-hidden="true"></i>',
-                            ['action' => 'toggleBlock', $dayStr],
-                            [
-                            'class'      => 'block-day-btn block-icon unblock',
-                            'escape'     => false,
-                            'title'      => 'Mark day as available',
-                            ]
-                        ) ?>
-                    <?php endif; ?>
-                </div>
-
-                <!-- 3) all overlapping jobs -->
-                <?php foreach ($weekJobs as $job):
-                    if (empty($job->dateStartTime)) continue;
-                    $js   = new FrozenTime($job->dateStartTime);
-                    $je   = $job->dateEndTime
-                                ? new FrozenTime($job->dateEndTime)
-                                : (clone $js)->addHours($job->duration);
-                    if ($js->format('Y-m-d') > $dayStr || $je->format('Y-m-d') < $dayStr) {
-                        continue;
-                    }
-                    $clientName = $job->client->name ?? 'No Client';
-                    $startFmt   = $js->format('j M, H:i');
-                    $value      = $job->rate * $job->duration;
-
-                    $start = new FrozenTime($job->dateStartTime);
-                    if ($job->dateEndTime) {
-                        $end = new FrozenTime($job->dateEndTime);
-                    } else {
-                        $total = (float)$job->duration;
-                        $hrs   = (int)floor($total);
-                        $mins  = (int)round(($total - $hrs) * 60);
-                        $end   = $start->addHours($hrs)->addMinutes($mins);
-                    }
-                    
-                    $startDay  = $start->startOfDay();
-                    $endDay    = $end->startOfDay();
-                    $totalDays = $startDay->diffInDays($endDay) + 1;
-                    
-                    if ($totalDays > 1) {
-                        // dayStr (“YYYY-MM-DD”) is already at midnight
-                        $dayDate  = new FrozenTime($dayStr);
-                        $dayIndex = $startDay->diffInDays($dayDate) + 1;
-                        $marker   = "{$dayIndex}/{$totalDays}";
-                    } else {
-                        $marker = null;
-                    }
-                ?>
-                    <button
-                    type="button"
-                    class="schedule-job-card btn btn-sm btn-block btn-info mb-1 text-truncate text-left"
-                    data-toggle="modal"
-                    data-target="#jobDetailsModal"
-                    data-id="<?= $job->id ?>"
-                    data-title="<?= h($job->title) ?>"
-                    data-agency="<?= h($clientName) ?>"
-                    data-agencyid="<?= h($job->agency_id) ?>"
-                    data-duration="<?= h($job->duration) ?>"
-                    data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
-                    data-address="<?= h($job->location) ?>"
-                    data-notes="<?= h($job->notes) ?>"
-                    data-type="<?= h($job->client->type ?? '') ?>"
-                    data-rate="<?= h($job->rate) ?>"
-                    style="font-size:.90rem; white-space:nowrap;"
-                    >
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span>
-                            <i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?>
-                            <?php if ($marker): ?>
-                                <small class="multi-day-marker text-white-50 ml-1">
-                                (<?= h($marker) ?>)
-                                </small>
-                            <?php endif; ?>
-                        </span>
-                        <?php if ($job->status === 'Completed'): ?>
-                        <i class="fas fa-check-circle completed-icon"></i>
-                        <?php endif; ?>
-                    </div>
-                    <small class="d-block text-white-50"><?= h($clientName) ?></small>
-                    <small class="d-block text-white-50"><?= h($startFmt) ?></small>
-                    <small class="d-block font-weight-bold">$<?= h(number_format($value, 2)) ?></small>
-                    </button>
-                <?php endforeach; ?>
-            </td>
-            <?php endfor; ?>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
 </div>
 
 <!-- Job Details Modal -->
