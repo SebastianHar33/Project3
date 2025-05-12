@@ -5,6 +5,7 @@
  * @var iterable<\App\Model\Entity\Job> $jobspag
  * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
+    use Cake\I18n\FrozenTime;
 ?>
 <div class="container mt-4">
     <div class="card-body">
@@ -131,6 +132,15 @@
                                 $isNew = ($interval->i < 1 && $interval->days === 0 && $interval->h === 0) || $isJustAdded;
                             } catch (\Exception $e) {
                                 $isNew = $isJustAdded;
+                            }                  
+                            $start = new FrozenTime($job->dateStartTime);
+                            if ($job->dateEndTime) {
+                                $end = new FrozenTime($job->dateEndTime);
+                            } else {
+                                $total = (float)$job->duration;
+                                $hrs   = (int)floor($total);
+                                $mins  = (int)round(($total - $hrs) * 60);
+                                $end   = $start->addHours($hrs)->addMinutes($mins);
                             }
                         }
                         ?>
@@ -298,7 +308,34 @@
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
-                    <button class="btn btn-light d-flex align-items-center" id="toggleEditBtn">
+                    <?= $this->Html->link(
+                        '<i class="fas fa-link mr-1"></i> Subscribe to Calendar',
+                        '#',
+                        [
+                        'escape'            => false,
+                        'class'             => 'btn btn-large btn-light d-flex align-items-center',
+                        'id'                => 'subscribeCalBtn',
+                        'data-url-template' => $this->Url->build(['controller'=>'Jobs','action'=>'calendarFeed','__TOKEN__'])
+                        ]
+                    )?>
+                    <a
+                        href="#"
+                        id="addGoogleBtn"
+                        data-url-template="https://calendar.google.com/calendar/r/eventedit?text=__TEXT__&dates=__DATES__&details=__DETAILS__"
+                        class="btn btn-large btn-light d-flex align-items-center"
+                        >
+                        <i class="fas fa-calendar-plus mr-1"></i> Add to Calendar
+                    </a>
+                    <a 
+                        href="#" 
+                        id="exportIcsBtn" 
+                        data-url-template="<?= h($this->Url->build(['action'=>'exportIcs','__ID__'])) ?>"
+                        class="btn btn-large btn-light d-flex align-items-center"
+                        >
+                        <i class="fas fa-calendar-alt mr-1"></i>
+                        Export to iCal
+                    </a>
+                    <button class="btn btn-large btn-light d-flex align-items-center" id="toggleEditBtn">
                         <i class="fas fa-edit mr-2"></i> Edit
                     </button>
                     <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
@@ -982,15 +1019,40 @@
             const agency = button.data('agency');
             const agencyId = button.data('agencyid');
             const startTime = button.data('starttime');
-            const duration = button.data('duration');
+            const duration = parseFloat(button.data('duration'));
             const rate = button.data('rate');
             const address = button.data('address');
             const notes = button.data('notes') || 'No notes';
             const type = button.data('type');
-            const estimate = button.data('estimate');
+            const tpl = modal.find('#exportIcsBtn').data('url-template');
+            const subTpl = modal.find('#subscribeCalBtn').data('url-template');
+            const token = '<?= h($this->request->getSession()->read("Admin.User.calendar_token")) ?>';
 
-            modal.find('#jobValueDisplay').text('$' + estimate);
-            modal.find('#editJobValueQuick').val(estimate);
+            const startDt = new Date(startTime);
+            const endDt   = new Date(startDt.getTime() + duration * 3600 * 1000);
+
+            function fmt(d) {
+                const z = (n) => String(n).padStart(2,'0');
+                return d.getFullYear()
+                + z(d.getMonth()+1)
+                + z(d.getDate())
+                + 'T' + z(d.getHours())
+                + z(d.getMinutes())
+                + z(d.getSeconds());
+            }
+
+            const dates = fmt(startDt) + '/' + fmt(endDt);
+            const tpl2  = modal.find('#addGoogleBtn').data('url-template');
+            const url  = tpl2
+                .replace('__TEXT__',    encodeURIComponent(agency))
+                .replace('__DATES__',   encodeURIComponent(dates))
+                .replace('__DETAILS__', encodeURIComponent(notes));
+
+            modal.find('#addGoogleBtn').attr('href', url);
+
+            modal.find('#subscribeCalBtn').attr('href', subTpl.replace('__TOKEN__', token));
+
+            modal.find('#exportIcsBtn').attr('href', tpl.replace('__ID__', jobId));
 
             modal.find('#editJobIdQuick').val(jobId);
             modal.find('#jobTitle').text(title);

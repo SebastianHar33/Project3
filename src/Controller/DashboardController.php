@@ -3,6 +3,9 @@ namespace App\Controller;
 
 use App\Controller\AppController;
 use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime;
+use Cake\Utility\Text;
+use Cake\ORM\TableRegistry;
 
 class DashboardController extends AppController
 {
@@ -212,6 +215,41 @@ class DashboardController extends AppController
             'jobsToday'
         ));
 
+        $now        = FrozenTime::now();
+        $weekday    = (int)$now->format('N');
+        $startWeek  = $now->subDays($weekday-1)->startOfDay();
+        $endWeek    = (clone $startWeek)->addDays(6)->endOfDay();
+
+        $weekJobs = $jobsTable->find()
+            ->contain(['Clients'])
+            ->where([
+                'Jobs.user_id'           => $userId,
+                'Jobs.dateStartTime <='  => $endWeek,
+                'OR' => [
+                    ['Jobs.dateEndTime >=' => $startWeek],
+                    ['Jobs.dateEndTime IS' => null]
+                ]
+            ])
+            ->order(['Jobs.dateStartTime' => 'ASC'])
+            ->all();
+    
+        $this->set(compact('weekJobs'));
+
+        $blockedTable = $this->fetchTable('BlockedDays');
+        $blockedRecords = $blockedTable->find()
+            ->select(['blocked_on'])
+            ->where(['user_id' => $userId])
+            ->all()
+            ->extract('blocked_on')
+            ->toList();
+
+        // normalize to Y-m-d strings for easy lookup in the template
+        $blockedDays = array_map(
+            fn($d) => $d->format('Y-m-d'),
+            $blockedRecords
+        );
+
+        $this->set(compact('weekJobs', 'blockedDays'));
 
     }
 
@@ -292,6 +330,156 @@ class DashboardController extends AppController
         }
 
         return $this->redirect(['action' => 'index']);
+    }
+
+    public function toggleBlock(string $date)
+    {
+        $this->request->allowMethod(['post']);
+        $userId = $this->request->getSession()->read('Admin.User.id');
+        // grab your BlockedDays table
+        $blockedTable = $this->fetchTable('BlockedDays');
+    
+        // see if this day is already blocked
+        $exists = $blockedTable
+            ->find()
+            ->where([
+               'user_id'    => $userId,
+               'blocked_on' => $date,
+            ])
+            ->first();
+    
+        if ($exists) {
+            $blockedTable->delete($exists);
+            $this->Flash->success("{$date} Marked as available");
+        } else {
+            $block = $blockedTable->newEntity([
+                'user_id'    => $userId,
+                'blocked_on' => $date
+            ]);
+            $blockedTable->save($block);
+            $this->Flash->success("{$date} Marked as unavailable");
+        }
+    
+        // redirect back to the dashboard index (this-week view)
+        return $this->redirect(['action' => 'index']);
+    }    
+
+    public function exportIcs(int $id)
+    {
+        $this->request->allowMethod(['get']);
+        $jobsTable = $this->fetchTable('Jobs');
+        $job       = $jobsTable->get(
+            $id,
+            ['contain' => ['Clients']]
+        );
+    
+        // compute start & end as you already have…
+        $start = new FrozenTime($job->dateStartTime);
+        if ($job->dateEndTime) {
+            $end = new FrozenTime($job->dateEndTime);
+        } else {
+            $total = (float)$job->duration;
+            $hrs   = (int)floor($total);
+            $mins  = (int)round(($total - $hrs) * 60);
+            $end   = $start->addHours($hrs)->addMinutes($mins);
+        }
+    
+        // build VEVENT
+        $uid         = Text::uuid() . '@yourapp.example';
+        $dtstamp     = gmdate('Ymd\THis\Z');
+        $dtstart     = $start->format('Ymd\THis\Z');
+        $dtend       = $end->format('Ymd\THis\Z');
+        $summary     = preg_replace('/[\r\n,]+/', ' ', $job->title);
+        $location    = preg_replace('/[\r\n,]+/', ' ', $job->location);
+        $description = 'Client: ' . ($job->client->name ?? '—');
+    
+        $ics = <<<ICS
+    BEGIN:VCALENDAR
+    VERSION:2.0
+    PRODID:-//YourApp//EN
+    BEGIN:VEVENT
+    UID:{$uid}
+    DTSTAMP:{$dtstamp}
+    DTSTART:{$dtstart}
+    DTEND:{$dtend}
+    SUMMARY:{$summary}
+    LOCATION:{$location}
+    DESCRIPTION:{$description}
+    END:VEVENT
+    END:VCALENDAR
+    ICS;
+    
+        return $this->response
+            ->withType('text/calendar')
+            ->withStringBody($ics);
+    }
+
+    public function calendarFeed(string $token = null)
+    {
+        // 1) Authenticate: either via session or token
+        if ($token) {
+            $user = $this->Jobs->Users->findByCalendarToken($token)->firstOrFail();
+            $userId = $user->id;
+        } else {
+            $this->request->getSession()->read('Admin.User') ||
+                $this->redirect(['controller'=>'Users','action'=>'login']);
+            $userId = $this->request->getSession()->read('Admin.User.id');
+        }
+
+        // 2) Pull *future* jobs only
+        $now = FrozenTime::now();
+        $jobs = $this->Jobs->find()
+            ->contain(['Clients'])
+            ->where([
+                'Jobs.user_id' => $userId,
+                'Jobs.dateStartTime >=' => $now
+            ])
+            ->order(['Jobs.dateStartTime' => 'ASC'])
+            ->all();
+
+        // 3) Build the ICS body
+        $lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//YourApp//EN',
+        ];
+        foreach ($jobs as $job) {
+            $start = new FrozenTime($job->dateStartTime);
+            if ($job->dateEndTime) {
+                $end = new FrozenTime($job->dateEndTime);
+            } else {
+                $dur   = (float)$job->duration;
+                $h = (int)floor($dur);
+                $m = (int)round(($dur - $h) * 60);
+                $end = $start->addHours($h)->addMinutes($m);
+            }
+            $uid   = Text::uuid() . '@thelanguagedesk.com.au';
+            $dtstart = $start->format('Ymd\THis\Z');
+            $dtend   = $end->format('Ymd\THis\Z');
+            $summary = preg_replace("/[\r\n,]+/", ' ', $job->title);
+            $loc     = preg_replace("/[\r\n,]+/", ' ', $job->location);
+            $desc    = 'Client: ' . ($job->client->name ?? '—');
+
+            $lines[] = 'BEGIN:VEVENT';
+            $lines[] = "UID:{$uid}";
+            $lines[] = "DTSTAMP:" . gmdate('Ymd\THis\Z');
+            $lines[] = "DTSTART:{$dtstart}";
+            $lines[] = "DTEND:{$dtend}";
+            $lines[] = "SUMMARY:{$summary}";
+            $lines[] = "LOCATION:{$loc}";
+            $lines[] = "DESCRIPTION:{$desc}";
+            $lines[] = 'END:VEVENT';
+        }
+        $lines[] = 'END:VCALENDAR';
+        $ics = implode("\r\n", $lines) . "\r\n";
+
+        $filename = 'my-jobs-feed.ics';
+
+        // 4) Send as calendar mime‐type
+        return $this->response
+            ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->withType('text/calendar')
+            ->withStringBody($ics);
     }
 
 }
