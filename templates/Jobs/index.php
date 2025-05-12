@@ -28,29 +28,7 @@
             </button>
         </div>
 
-        <div class="mb-3 d-flex flex-wrap gap-2">
-            <?php if ($this->request->getQuery('cancel') === 'withpay'): ?>
-                <?= $this->Html->link(
-                    'Show Cancelled Without Pay',
-                    ['action' => 'index', '?' => ['cancel' => 'withoutpay']],
-                    ['class' => 'btn btn-outline-primary']
-                ) ?>
-            <?php elseif ($this->request->getQuery('cancel') === 'withoutpay'): ?>
-                <?= $this->Html->link(
-                    'Show Cancelled With Pay',
-                    ['action' => 'index', '?' => ['cancel' => 'withpay']],
-                    ['class' => 'btn btn-outline-primary']
-                ) ?>
-            <?php else: ?>
-                <?= $this->Html->link(
-                    'Show Cancelled With Pay',
-                    ['action' => 'index', '?' => ['cancel' => 'withpay']],
-                    ['class' => 'btn btn-outline-secondary']
-                ) ?>
-            <?php endif; ?>
-        </div>
-
-
+        
         <div class="collapse" id="advancedFilterCollapse">
             <?= $this->Form->create(null, ['type' => 'get', 'class' => 'card card-body shadow-sm border-left border-primary mb-4']) ?>
             <div class="form-row">
