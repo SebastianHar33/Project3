@@ -20,9 +20,7 @@ class UsersController extends AppController
 {
     use MailerAwareTrait;
 
-    /**
-     * 初始化方法
-     */
+    
     public function initialize(): void
     {
         parent::initialize();
@@ -147,7 +145,7 @@ class UsersController extends AppController
 //    }
 
     /**
-     * 用户登录方法
+     * 
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -186,7 +184,7 @@ class UsersController extends AppController
     }
 
     /**
-     * 用户注册方法
+     * 
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -247,10 +245,10 @@ class UsersController extends AppController
     }
 
     /**
-     * 验证reCAPTCHA响应
+     * 
      *
-     * @param string $recaptchaResponse 从前端获取的reCAPTCHA响应token
-     * @return bool 验证是否通过
+     * @param string
+     * @return bool 
      */
     private function verifyRecaptcha($recaptchaResponse)
     {
@@ -258,26 +256,22 @@ class UsersController extends AppController
             return false;
         }
 
-        // reCAPTCHA验证Secret Key
+        
         $secretKey = '6Ld1vBorAAAAAAu5BpprAy1F0rJPt9oMq3gTsEum';
 
-        // 创建HTTP客户端
+       
         $http = new Client();
 
-        // 发送验证请求到Google
+       
         $response = $http->post('https://www.google.com/recaptcha/api/siteverify', [
             'secret' => $secretKey,
             'response' => $recaptchaResponse,
             'remoteip' => $this->request->clientIp()
         ]);
 
-        // 解析响应
+        
         $result = $response->getJson();
 
-        // 验证成功条件：
-        // 1. success为true
-        // 2. score大于或等于0.5（可根据需要调整阈值）
-        // 3. action为register
         if (
             isset($result['success']) &&
             $result['success'] === true &&
@@ -293,7 +287,7 @@ class UsersController extends AppController
     }
 
     /**
-     * 忘记密码
+     * 
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -337,7 +331,7 @@ class UsersController extends AppController
 
 
     /**
-     * 重置密码方法--drop
+     * 
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -377,20 +371,20 @@ class UsersController extends AppController
     }
 
     /**
-     * 用户登出方法
+     *
      *
      * @return \Cake\Http\Response|null
      */
     public function logout()
     {
-        // 清除用户session
+        
         $this->request->getSession()->delete('Admin.User');
         $this->Flash->success(__('You have been successfully logged out.'));
         return $this->redirect(['action' => 'login']);
     }
 
     /**
-     * 用户个人资料
+     * 
      *
      * @return \Cake\Http\Response|null|void
      */
