@@ -21,9 +21,8 @@ class JobsController extends AppController
         $userId = $this->request->getSession()->read('Admin.User.id');
         $queryParams = $this->request->getQueryParams();
         $conditions = [
-            'Jobs.status !=' => 'Completed',
+            'Jobs.status IN' => ['pending', 'Upcoming', 'Pending'],
             'Jobs.user_id'   => $userId,
-            "Jobs.paymentStatus IS" => NULL
         ];
 
 
@@ -103,13 +102,15 @@ class JobsController extends AppController
     {
         $userId = $this->request->getSession()->read('Admin.User.id');
 
-        // 设置基本条件
+        $statusFilter = $this->request->getQuery('status');
         $conditions = [
-            'status' => 'Completed',
-            'Jobs.user_id' => $userId
+            'Jobs.user_id' => $userId,
         ];
-
-        // 处理筛选条件
+        if ($statusFilter === 'cancelled') {
+            $conditions['Jobs.status'] = 'Cancelled';
+        } else {
+            $conditions['Jobs.status'] = 'Completed';
+        }
         $month = $this->request->getQuery('month');
         if (!empty($month)) {
             $monthStart = new \DateTime($month . '-01');
@@ -119,62 +120,52 @@ class JobsController extends AppController
             $conditions['Jobs.dateStartTime <='] = $monthEnd->format('Y-m-d 23:59:59');
         }
 
-        $agencyId = $this->request->getQuery('agency_id');
-        if (!empty($agencyId)) {
+        if ($agencyId = $this->request->getQuery('agency_id')) {
             $conditions['Jobs.agency_id'] = $agencyId;
         }
 
-        $title = $this->request->getQuery('title');
-        if (!empty($title)) {
+        if ($title = $this->request->getQuery('title')) {
             $conditions['Jobs.title'] = $title;
         }
 
-        // 筛选客户类型
-        $type = $this->request->getQuery('type');
-        if (!empty($type)) {
+        if ($type = $this->request->getQuery('type')) {
             $conditions['Clients.type'] = $type;
         }
 
-        $durationMin = $this->request->getQuery('duration_min');
-        if (!empty($durationMin)) {
-            $conditions['Jobs.duration >='] = $durationMin;
+        if ($min = $this->request->getQuery('duration_min')) {
+            $conditions['Jobs.duration >='] = $min;
         }
 
-        $durationMax = $this->request->getQuery('duration_max');
-        if (!empty($durationMax)) {
-            $conditions['Jobs.duration <='] = $durationMax;
+        if ($max = $this->request->getQuery('duration_max')) {
+            $conditions['Jobs.duration <='] = $max;
         }
 
-        $payMin = $this->request->getQuery('pay_min');
-        if (!empty($payMin)) {
+        if ($payMin = $this->request->getQuery('pay_min')) {
             $conditions['Jobs.rate >='] = $payMin;
         }
 
-        $payMax = $this->request->getQuery('pay_max');
-        if (!empty($payMax)) {
+        if ($payMax = $this->request->getQuery('pay_max')) {
             $conditions['Jobs.rate <='] = $payMax;
         }
 
-        $paymentStatus = $this->request->getQuery('payment_status');
-        if (!empty($paymentStatus)) {
+        if ($paymentStatus = $this->request->getQuery('payment_status')) {
             $conditions['Jobs.paymentStatus'] = $paymentStatus;
         }
 
-        // 构建查询
         $query = $this->Jobs->find()
             ->contain(['Clients'])
             ->where($conditions)
             ->orderBy(['Jobs.dateStartTime' => 'DESC']);
 
-        $jobs = $query->all();
+        $jobs = $this->paginate($query);
 
-        $allJobs = $this->Jobs->find()
+        $clients = $this->Jobs->Clients
+            ->find('list', keyField: 'id', valueField: 'name')
             ->where(['user_id' => $userId])
             ->toArray();
 
-        $clients = $this->Jobs->Clients->find('list', keyField: 'id', valueField: 'name')->toArray();
 
-        $this->set(compact('jobs', 'allJobs', 'clients'));
+        $this->set(compact('jobs', 'clients', 'statusFilter'));
     }
 
     public function view($id = null)
@@ -189,6 +180,8 @@ class JobsController extends AppController
             $this->Flash->error(__('You are not authorized to view this job.'));
             return $this->redirect(['action' => 'index']);
         }
+        $this->set(compact('job'));
+
     }
 
     public function add()
@@ -206,6 +199,15 @@ class JobsController extends AppController
 
             $data['duration'] = $hours + ($minutes / 60);
             unset($data['duration_hours'], $data['duration_minutes']);
+
+            if (empty($data['rate']) && empty($data['estimate'])) {
+                $this->Flash->error(__('You must enter either an Hourly Rate or a Job Value.'));
+                return $this->redirect($this->referer());
+            }
+
+            if (!empty($data['rate'])) {
+                $data['estimate'] = $data['rate'] * $data['duration'];
+            }
 
             $data['user_id'] = $this->request->getSession()->read('Admin.User.id');
             $r = $this->Jobs->Clients->find()->where(['id' => $data['agency_id']])->first();
@@ -268,7 +270,8 @@ class JobsController extends AppController
 
 
     $job = $this->Jobs->patchEntity($job, [
-        'paymentStatus'      => ($type === 'with_pay' ? 'cancelled_with_pay' : 'cancelled_no_pay'),
+        'status'         => 'Cancelled',
+        'paymentStatus'  => ($type === 'with_pay' ? 'Cancelled with pay' : 'Cancelled with no pay'),
         'cancel_type' => $type,
     ]);
 
@@ -310,16 +313,35 @@ class JobsController extends AppController
         if ($this->request->is(['patch', 'post', 'put'])) {
             $data = $this->request->getData();
 
-            $hours = isset($data['duration_hours']) && $data['duration_hours'] !== '' ? (int)$data['duration_hours'] : 0;
-            $minutes = isset($data['duration_minutes']) && $data['duration_minutes'] !== '' ? (int)$data['duration_minutes'] : 0;
-            $totalDuration = $hours + ($minutes / 60);
+            $isTranslation = isset($data['title']) && $data['title'] === 'Translation';
 
-            if ($totalDuration <= 0) {
-                $this->Flash->error(__('Please enter a valid job duration.'));
-                return $this->redirect($this->referer());
+            if (!$isTranslation) {
+                $hours = isset($data['duration_hours']) ? (int)$data['duration_hours'] : 0;
+                $minutes = isset($data['duration_minutes']) ? (int)$data['duration_minutes'] : 0;
+                $totalDuration = $hours + ($minutes / 60);
+
+                if ($totalDuration <= 0) {
+                    $this->Flash->error(__('Please enter a valid job duration.'));
+                    return $this->redirect($this->referer());
+                }
+
+                if (empty($data['rate'])) {
+                    $this->Flash->error(__('Please enter an hourly rate.'));
+                    return $this->redirect($this->referer());
+                }
+
+                $data['duration'] = $totalDuration;
+                $data['estimate'] = $data['rate'] * $totalDuration;
+            } else {
+                if (empty($data['estimate']) || $data['estimate'] <= 0) {
+                    $this->Flash->error(__('Please enter a valid job value for a translation job.'));
+                    return $this->redirect($this->referer());
+                }
+
+                $data['duration'] = 0;
+                $data['rate'] = null;
             }
 
-            $data['duration'] = $totalDuration;
             unset($data['duration_hours'], $data['duration_minutes']);
 
             $job = $this->Jobs->patchEntity($job, $data);
@@ -327,30 +349,19 @@ class JobsController extends AppController
             if ($this->Jobs->save($job)) {
                 $this->Flash->success(__('The job has been updated.'));
                 return $this->redirect($this->referer() ?: ['action' => 'index']);
-            } else {
-                // 获取具体的错误消息
-                $errorMessages = [];
+            }
 
-                foreach ($job->getErrors() as $field => $error) {
-                    foreach ($error as $rule => $message) {
-                        $errorMessages[] = $message;
-                    }
-                }
-
-                // 如果有具体错误消息，则显示第一个错误
-                if (!empty($errorMessages)) {
-                    $this->Flash->error($errorMessages[0]);
-                } else {
-                    $this->Flash->error(__('The job could not be updated. Please try again.'));
+            $errorMessages = [];
+            foreach ($job->getErrors() as $field => $error) {
+                foreach ($error as $rule => $message) {
+                    $errorMessages[] = $message;
                 }
             }
 
-
-
-            $this->Flash->error(__('The job could not be updated. Please try again.'));
+            $this->Flash->error($errorMessages[0] ?? __('The job could not be updated. Please try again.'));
         }
 
-        $clients = $this->Jobs->Clients->find('list')->all()->toArray();
+        $clients = $this->Jobs->Clients->find('list')->toArray();
         $this->set(compact('job', 'clients'));
     }
 

@@ -256,8 +256,9 @@ class RequestsController extends AppController
             $job->title = 'Translation';
             $job->location = 'N/A';
             $job->dateStartTime = $request->date;
-            $job->duration = null;
-            $job->rate = 120;
+            $job->duration = 0;
+            $job->rate = null;
+            $job->estimate = 120.00;
         } else {
             $job->title = $request->mode ?? 'General';
             $job->location = $request->location ?? 'TBD';

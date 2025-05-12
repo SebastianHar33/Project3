@@ -5,130 +5,152 @@
  * @var \Cake\Collection\CollectionInterface|string[] $clients
  */
 ?>
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 text-gray-800">
-            <i class="fas fa-check-circle text-success mr-2"></i> Jobs
-        </h1>
-    </div>
-
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
-            <h6 class="m-0 font-weight-bold text-dark">
-                <i class="fas fa-clipboard-list mr-2 text-muted"></i> Jobs
-            </h6>
+<?php
+/**
+ * @var \App\View\AppView $this
+ * @var iterable<\App\Model\Entity\Job> $jobs
+ * @var \Cake\Collection\CollectionInterface|string[] $clients
+ * @var string $statusFilter
+ */
+?>
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm mb-2 mb-sm-0">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Job History') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('Job History') ?></h1>
+            </div>
         </div>
+    </div>
+    <div class="row mb-4 gx-3 gy-3 align-items-stretch">
+        <div class="col-12 col-lg-9">
+            <?= $this->Form->create(null, ['type' => 'get']) ?>
+            <div class="input-group h-100 shadow-sm">
+                <input type="search" name="search" class="form-control" placeholder="Search jobs"
+                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="Search Jobs" />
+                <button class="btn btn-outline-primary" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+                <?= $this->Html->link(__('Reset'),
+                    ['action' => 'list'] + ($statusFilter === 'cancelled' ? ['?' => ['status' => 'cancelled']] : []),
+                    ['class' => 'btn btn-outline-secondary'])
+                ?>
+            </div>
+            <?= $this->Form->end() ?>
+        </div>
+        <div class="col-12 col-lg-3 text-lg-end">
+            <?php if ($statusFilter === 'cancelled'): ?>
+                <?= $this->Html->link('Show Completed Jobs', ['action' => 'list'], ['class' => 'btn btn-outline-primary w-100 w-lg-auto']) ?>
+            <?php else: ?>
+                <?= $this->Html->link('Show Cancelled Jobs', ['action' => 'list', '?' => ['status' => 'cancelled']], ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0"></h5>
+            <h5 class="card-title mb-0"><?= $statusFilter === 'cancelled' ? __('Cancelled Jobs') : __('Completed Jobs') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-borderless table-thead-bordered table-nowrap text-center mb-0">
                     <thead class="thead-light">
                     <tr>
-                        <th>Job Mode</th>
-                        <th>Client</th>
-                        <th>($) Pay per hour</th>
-                        <th>Duration (hrs)</th>
-                        <th>Start Time</th>
-                        <th>Status</th>
-                        <th>Payment</th>
-                        <th class="text-center">Actions</th>
-
+                        <th><?= __('Mode') ?></th>
+                        <th><?= __('Client') ?></th>
+                        <th><?= __('Rate') ?></th>
+                        <th><?= __('Duration') ?></th>
+                        <th><?= __('Start Time') ?></th>
+                        <th><?= __('Status') ?></th>
+                        <th><?= __('Payment') ?></th>
+                        <th><?= __('Actions') ?></th>
                     </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($jobs as $job): ?>
+                    <?php foreach ($jobs as $job): ?>
+                        <tr>
+                            <td><?= h($job->title) ?></td>
+                            <td><?= h($clients[$job->agency_id] ?? '-') ?></td>
+                            <td>$<?= h($job->rate) ?></td>
+                            <td>
                                 <?php
-                                    $isUpdated = false;
-                                    if (!empty($job->modified)) {
-                                        try {
-                                            $now = new \DateTime();
-                                            $modified = $job->modified;
-                                            $interval = $modified->diff($now);
-                                            $isUpdated = $interval->i < 5 && $interval->h === 0 && $interval->days === 0;
-                                        } catch (\Exception $e) {
-                                            $isUpdated = false;
-                                        }
-                                    }
-                                
+                                $hours = floor((float)$job->duration);
+                                $minutes = round(((float)$job->duration - $hours) * 60);
+                                echo "{$hours} hr" . ($hours != 1 ? 's' : '');
+                                if ($minutes) echo " {$minutes} mins";
                                 ?>
-                            <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">
-                                <td><?= h($job->title) ?></td>
-                                <td><?= h($clients[$job->agency_id]) ?></td>
-                                <td>$<?= h($job->rate) ?></td>
-                                <td>
-                                    <?php
-                                    $duration = (float)$job->duration;
-                                    $hours = floor($duration);
-                                    $minutes = round(($duration - $hours) * 60);
-                                    echo h($hours) . ' hr' . ($hours != 1 ? 's' : '');
-                                    if ($minutes > 0) {
-                                        echo ' ' . $minutes . ' minutes';
-                                    }
-                                    ?>
-                                </td>
-                                <td data-order="<?= $job->dateStartTime->format('Y-m-d H:i:s') ?>">
-                                    <?= h($job->dateStartTime->format('d/m/y, g:i a')) ?>
-                                </td>
-                                <td><span class="badge badge-pill badge-success"><?= h($job->status) ?></span></td>
-                                <td><span class="badge badge-pill badge-info"><?= h($job->paymentStatus) ?></span></td>
-                                <td class="text-center">
-                                    <button class="btn btn-sm btn-outline-secondary mr-1"
+                            </td>
+                            <td><?= h($job->dateStartTime->format('d/m/y, g:i a')) ?></td>
+                            <td><span class="badge badge-success"><?= h($job->status) ?></span></td>
+                            <td><span class="badge badge-info"><?= h($job->paymentStatus) ?></span></td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary"
                                             data-toggle="modal"
                                             data-target="#jobDetailsModal"
-                                            data-id="<?= $job->id ?>"
+                                            data-id="<?= h($job->id) ?>"
                                             data-title="<?= h($job->title) ?>"
-                                            data-agency="<?= h($clients[$job->agency_id]) ?>"
-                                            data-agencyid="<?= $job->agency_id ?>"
-                                            data-duration="<?= h($job->duration) ?>"
-                                            data-address="<?= h($job->location) ?>"
+                                            data-agency="<?= h($clients[$job->agency_id] ?? '-') ?>"
+                                            data-agencyid="<?= h($job->agency_id) ?>"
+                                            data-type="<?= h($job->client->type ?? '') ?>"
                                             data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
-                                            data-notes="<?= h($job->notes) ?>"
-                                            data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
+                                            data-duration="<?= h($job->duration) ?>"
                                             data-rate="<?= h($job->rate) ?>"
-                                            data-paymentstatus="<?= h($job->paymentStatus ?? '') ?>"
-                                            title="View Details">
-                                        <i class="fas fa-eye"></i>
+                                            data-address="<?= h($job->location) ?>"
+                                            data-notes="<?= h($job->notes) ?>"
+                                            data-paymentstatus="<?= h($job->paymentStatus) ?>"
+                                    >
+                                        View
                                     </button>
-
-                                        <?= $this->Form->create(null, [
-                                            'url' => ['action' => 'delete', $job->id],
-                                            'method' => 'post',
-                                            'style' => 'display:inline-block;'
-                                        ]) ?>
-                                        <button type="submit"
-                                                class="btn btn-sm btn-outline-danger ml-1 delete-job"
-                                                data-toggle="tooltip"
-                                                title="Delete Job"
-                                                data-confirm="Deleting a job for <?= h($clients[$job->agency_id]) ?> is permanent. Are you sure?">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </button>
-                                        <?= $this->Form->end() ?>
-
-                                        <?= $this->Form->create(null, [
-                                            'url' => ['action' => 'revert', $job->id],
-                                            'method' => 'post',
-                                            'style' => 'display:inline-block;'
-                                        ]) ?>
-                                        <button type="submit"
-                                                class="btn btn-sm btn-outline-warning ml-1 revert-job"
-                                                data-toggle="tooltip"
-                                                title="Revert to upcoming"
-                                                data-confirm="Are you sure you want to move <?= h($clients[$job->agency_id]) ?> back to upcoming jobs?">
-                                            <i class="fas fa-undo"></i>
-                                        </button>
-                                        <?= $this->Form->end() ?>
-                                    </td>
-                                </tr>
-                        <?php endforeach; ?>
+                                    <?= $this->Form->postLink(__('Revert'), ['action' => 'revert', $job->id], [
+                                        'class' => 'btn btn-sm btn-outline-warning',
+                                        'confirm' => 'Move this job back to Upcoming?'
+                                    ]) ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($jobs)): ?>
+                        <tr>
+                            <td colspan="8" class="text-center text-muted"><?= __('No jobs found.') ?></td>
+                        </tr>
+                    <?php endif; ?>
                     </tbody>
                 </table>
-
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-md-auto mb-3 mb-md-0">
+                    <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} of {{count}} total')) ?>
+                </div>
+                <div class="col-md-auto">
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <?= $this->Paginator->prev('<span class="page-link">Prev</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                            <?= $this->Paginator->numbers([
+                                'modulus' => 3,
+                                'templates' => [
+                                    'number' => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+                                    'current' => '<li class="page-item active"><span class="page-link">{{text}}</span></li>'
+                                ]
+                            ]) ?>
+                            <?= $this->Paginator->next('<span class="page-link">Next</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
 
 <!-- Job Details Modal -->
 <div class="modal fade" id="jobDetailsModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
@@ -276,27 +298,7 @@
     'url' => ['controller' => 'Jobs', 'action' => 'list'],
     'method' => 'post'
 ]) ?>
-<div class="col-12 col-lg-3 text-lg-end mb-3">
-    <?php if ($this->request->getQuery('paymentStatus') === 'cancelled_with_pay'): ?>
-        <?= $this->Html->link(
-            'Show Cancelled Without Pay',
-            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_no_pay']],
-            ['class' => 'btn btn-outline-primary w-100 w-lg-auto']
-        ) ?>
-    <?php elseif ($this->request->getQuery('paymentStatus') === 'cancelled_no_pay'): ?>
-        <?= $this->Html->link(
-            'Show Cancelled With Pay',
-            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_with_pay']],
-            ['class' => 'btn btn-outline-primary w-100 w-lg-auto']
-        ) ?>
-    <?php else: ?>
-        <?= $this->Html->link(
-            'Show Cancelled With Pay',
-            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_with_pay']],
-            ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']
-        ) ?>
-    <?php endif; ?>
-</div>
+
 
 
 

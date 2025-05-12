@@ -66,7 +66,7 @@
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-check-circle"></i>
-                <span>Jobs</span>
+                <span>Job History</span>
             </a>
         </li>
 
