@@ -24,16 +24,25 @@
     <div class="row mb-4 gx-3 gy-3 align-items-stretch">
         <div class="col-12 col-lg-9">
             <?= $this->Form->create(null, ['type' => 'get']) ?>
-            <div class="input-group h-100 shadow-sm">
-                <input type="search" name="search" class="form-control" placeholder="<?= __('Search Requests') ?>"
-                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="<?= __('Search Requests') ?>" />
-                <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
+            <div class="input-group mb-3 shadow-sm">
+                <input type="search" name="search" class="form-control" style="flex: 4;" placeholder="Search Requests"
+                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="Search" />
+                <select name="mode" class="form-control" style="flex: 1;">
+                    <option value=""><?= __('All Modes') ?></option>
+                    <option value="Phone" <?= $this->request->getQuery('mode') === 'Phone' ? 'selected' : '' ?>>Phone</option>
+                    <option value="On Site" <?= $this->request->getQuery('mode') === 'On Site' ? 'selected' : '' ?>>On Site</option>
+                    <option value="Video" <?= $this->request->getQuery('mode') === 'Video' ? 'selected' : '' ?>>Video</option>
+                    <option value="Translation" <?= $this->request->getQuery('mode') === 'Translation' ? 'selected' : '' ?>>Translation</option>
+                </select>
+                <select name="status" class="form-control" style="flex: 1;">
+                    <option value=""><?= __('Status') ?></option>
+                    <option value="pending" <?= $this->request->getQuery('status') === 'Pending' ? 'selected' : '' ?>>Pending</option>
+                    <option value="Accepted" <?= $this->request->getQuery('status') === 'Accepted' ? 'selected' : '' ?>>Accepted</option>
+                </select>
+                <button class="btn btn-outline-primary" type="submit">
                     <i class="bi bi-search"></i>
                 </button>
-                <?= $this->Html->link(__('Reset'),
-                    ['action' => 'index'] + ($this->request->getQuery('status') === 'rejected' ? ['?' => ['status' => 'rejected']] : []),
-                    ['class' => 'btn btn-outline-secondary'])
-                ?>
+                <?= $this->Html->link(__('Reset'), ['action' => 'index'], ['class' => 'btn btn-outline-secondary']) ?>
             </div>
             <?= $this->Form->end() ?>
         </div>
@@ -56,29 +65,25 @@
                 <table class="table table-borderless table-thead-bordered table-nowrap text-center mb-0">
                     <thead class="thead-light">
                     <tr>
-                        <th><?= $this->Paginator->sort('name') ?></th>
-                        <th><?= $this->Paginator->sort('email') ?></th>
-                        <th><?= $this->Paginator->sort('phone') ?></th>
-                        <th><?= $this->Paginator->sort('date') ?></th>
-                        <th><?= $this->Paginator->sort('status') ?></th>
-                        <th><?= $this->Paginator->sort('mode') ?></th>
-                        <th><?= $this->Paginator->sort('duration') ?></th>
-                        <th><?= $this->Paginator->sort('reference') ?></th>
-                        <th><?= $this->Paginator->sort('created') ?></th>
+                        <th><?= __('Reference') ?></th>
+                        <th><?= __('Name') ?></th>
+                        <th><?= __('Email') ?></th>
+                        <th><?= __('Status') ?></th>
+                        <th><?= __('Mode') ?></th>
+                        <th><?= __('Duration') ?></th>
+                        <th><?= __('Requested Date') ?></th>
                         <th><?= __('Actions') ?></th>
                     </tr>
                     </thead>
                     <tbody>
                     <?php foreach ($requests as $request): ?>
                         <tr>
+                            <td><?= h($request->reference) ?></td>
                             <td><?= h($request->name) ?></td>
                             <td><?= h($request->email) ?></td>
-                            <td><?= h($request->phone) ?></td>
-                            <td><?= h($request->date) ?></td>
                             <td><?= h(ucfirst($request->status)) ?></td>
                             <td><?= h($request->mode) ?></td>
-                            <td><?= h($request->duration) ?> hrs</td>
-                            <td><?= h($request->reference) ?></td>
+                            <td><?= h($request->mode === 'Translation' ? '-' : $request->duration . ' hrs') ?></td>
                             <td><?= h($request->created) ?></td>
                             <td>
                                 <div class="d-flex justify-content-center gap-2 flex-wrap">

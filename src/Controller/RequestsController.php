@@ -32,6 +32,17 @@ class RequestsController extends AppController
         $query = $this->Requests->find()
             ->orderBy(['Requests.created' => 'DESC']);
 
+        $status = $this->request->getQuery('status');
+        if (!empty($status)) {
+            $query->where(['Requests.status' => $status]);
+        }
+
+        // Filter by mode
+        $mode = $this->request->getQuery('mode');
+        if (!empty($mode)) {
+            $query->where(['Requests.mode' => $mode]);
+        }
+
         if ($this->request->getQuery('status') === 'rejected') {
             $query->where(['status' => 'Rejected']);
         } else {
@@ -50,7 +61,7 @@ class RequestsController extends AppController
             ]);
         }
 
-        $requests = $this->paginate($query);
+        $requests = $this->paginate($query ,['limit' => 10]);
 
         $this->set(compact('requests'));
     }
@@ -67,9 +78,11 @@ class RequestsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
+        $request = $this->Requests->get($id);
 
+        $isTranslation = strtolower($request->mode) === 'translation';
         $request = $this->Requests->get($id, contain: []);
-        $this->set(compact('request'));
+        $this->set(compact('request', 'isTranslation'));
     }
 
     /**

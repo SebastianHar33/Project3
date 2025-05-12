@@ -26,15 +26,19 @@
             <?= $this->Form->create(null, ['type' => 'get']) ?>
             <div class="input-group h-100 shadow-sm">
                 <input type="search" name="search" class="form-control" placeholder="<?= __('Search Enquiries') ?>"
-                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="<?= __('Search Enquiries') ?>" />
-                <?php
-                if ($this->request->getQuery('archived')) {
-                    echo $this->Form->hidden('archived', ['value' => '1']);
-                }
-                ?>
-                <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
-                    <i class="bi bi-search"></i>
-                </button>
+                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="Search Enquiries" style="flex: 3; font-weight: 500;" />
+
+                <select name="sent" class="form-control" style="flex: 1;">
+                    <option value=""><?= __('Sent Status') ?></option>
+                    <option value="1" <?= $this->request->getQuery('sent') === '1' ? 'selected' : '' ?>><?= __('Sent') ?></option>
+                    <option value="0" <?= $this->request->getQuery('sent') === '0' ? 'selected' : '' ?>><?= __('Not Sent') ?></option>
+                </select>
+
+                <?php if ($this->request->getQuery('archived')): ?>
+                    <?= $this->Form->hidden('archived', ['value' => '1']) ?>
+                <?php endif; ?>
+
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
                 <?php
                 $resetParams = ['action' => 'index'];
                 if ($this->request->getQuery('archived')) {
@@ -44,7 +48,6 @@
                 <?= $this->Html->link(__('Reset'), $resetParams, ['class' => 'btn btn-outline-secondary']) ?>
             </div>
             <?= $this->Form->end() ?>
-
         </div>
         <div class="col-12 col-lg-3 text-lg-end">
             <?php if ($this->request->getQuery('archived')): ?>
@@ -64,12 +67,11 @@
                 <table class="table table-borderless table-thead-bordered table-nowrap table-align-middle mb-0 text-center">
                     <thead class="thead-light">
                     <tr>
-                        <th><?= $this->Paginator->sort('name') ?></th>
-                        <th><?= $this->Paginator->sort('email') ?></th>
-                        <th><?= $this->Paginator->sort('phone') ?></th>
-                        <th><?= $this->Paginator->sort('subject') ?></th>
-                        <th><?= $this->Paginator->sort('created', 'Received') ?></th>
-                        <th><?= $this->Paginator->sort('sent', 'Marked as Sent?') ?></th>
+                        <th><?= __('Name') ?></th>
+                        <th><?= __('Email') ?></th>
+                        <th><?= __('Subject') ?></th>
+                        <th><?= __('Received') ?></th>
+                        <th><?= __('Marked as Sent?') ?></th>
                         <th><?= __('Actions') ?></th>
                     </tr>
                     </thead>
@@ -78,7 +80,6 @@
                         <tr>
                             <td><?= h($entry->name) ?></td>
                             <td><?= h($entry->email) ?></td>
-                            <td><?= h($entry->phone) ?></td>
                             <td><?= h($entry->subject) ?></td>
                             <td><?= h($entry->created) ?></td>
                             <td>

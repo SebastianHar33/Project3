@@ -36,6 +36,11 @@ class ContactController extends AppController
         } else {
             $query->where(['archived' => 1]);
         }
+        $sent = $this->request->getQuery('sent');
+        if ($sent !== null && $sent !== '') {
+            $query->where(['Contact.sent' => (bool)$sent]);
+        }
+
 
         $search = $this->request->getQuery('search');
         if (!empty($search)) {

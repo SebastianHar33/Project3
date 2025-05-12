@@ -20,11 +20,8 @@
             <i class="fas fa-plus"></i>
         </button>
 
-        <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="mb-0 font-weight-bold text-primary">
-                <i class="fas fa-filter mr-2"></i> Filter Results
-            </h5>
-            <button class="btn btn-outline-primary" type="button" data-toggle="collapse" data-target="#advancedFilterCollapse" aria-expanded="false" aria-controls="advancedFilterCollapse">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-outline-primary" type="button" data-toggle="collapse" data-target="#advancedFilterCollapse" aria-expanded="true" aria-controls="advancedFilterCollapse">
                 <i class="fas fa-sliders-h mr-1"></i> Show/Hide
             </button>
         </div>

@@ -25,16 +25,30 @@
     <div class="row mb-4 gx-3 gy-3 align-items-stretch">
         <div class="col-12 col-lg-9">
             <?= $this->Form->create(null, ['type' => 'get']) ?>
-            <div class="input-group h-100 shadow-sm">
-                <input type="search" name="search" class="form-control" placeholder="Search jobs"
-                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="Search Jobs" />
+            <div class="input-group shadow-sm mb-3 align-items-stretch">
+                <input type="search" name="search" class="form-control me-2"
+                       style="min-width: 220px; font-weight: 500;"
+                       placeholder="Search jobs" value="<?= h($this->request->getQuery('search')) ?>" />
+
+                <select name="title" class="form-control me-2" style="max-width: 140px;">
+                    <option value=""><?= __('All Modes') ?></option>
+                    <option value="Phone" <?= $this->request->getQuery('title') === 'Phone' ? 'selected' : '' ?>>Phone</option>
+                    <option value="On Site" <?= $this->request->getQuery('title') === 'On Site' ? 'selected' : '' ?>>On Site</option>
+                    <option value="Video" <?= $this->request->getQuery('title') === 'Video' ? 'selected' : '' ?>>Video</option>
+                    <option value="Translation" <?= $this->request->getQuery('title') === 'Translation' ? 'selected' : '' ?>>Translation</option>
+                </select>
+
+                <select name="payment_status" class="form-control me-2" style="max-width: 140px;">
+                    <option value=""><?= __('Payment') ?></option>
+                    <option value="Paid" <?= $this->request->getQuery('payment_status') === 'Paid' ? 'selected' : '' ?>>Paid</option>
+                    <option value="Invoiced" <?= $this->request->getQuery('payment_status') === 'Invoiced' ? 'selected' : '' ?>>Invoiced</option>
+                    <option value="Billable" <?= $this->request->getQuery('payment_status') === 'Billable' ? 'selected' : '' ?>>Billable</option>
+                </select>
+
                 <button class="btn btn-outline-primary" type="submit">
                     <i class="bi bi-search"></i>
                 </button>
-                <?= $this->Html->link(__('Reset'),
-                    ['action' => 'list'] + ($statusFilter === 'cancelled' ? ['?' => ['status' => 'cancelled']] : []),
-                    ['class' => 'btn btn-outline-secondary'])
-                ?>
+                <?= $this->Html->link(__('Reset'), ['action' => 'list'], ['class' => 'btn btn-outline-secondary ms-2']) ?>
             </div>
             <?= $this->Form->end() ?>
         </div>
