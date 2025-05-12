@@ -76,7 +76,7 @@
                 </label>
                 <?= $this->Form->control('paymentStatus', [
                     'label' => false,
-                    'options' => ['Received' => 'Received', 'Invoiced' => 'Invoiced', 'Billable' => 'Billable'],
+                    'options' => ['Paid' => 'Paid', 'Invoiced' => 'Invoiced', 'Billable' => 'Billable'],
                     'empty' => 'Select Payment Status',
                     'class' => 'form-control rounded'
                 ]) ?>

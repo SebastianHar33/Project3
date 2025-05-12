@@ -77,7 +77,7 @@
                 <li class="nav-item">
                     <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list', 'plugin' => false]) ?>">
                         <i class="menu-icon mdi mdi-check"></i>
-                        <span class="menu-title">Completed Jobs</span>
+                        <span class="menu-title">Jobs</span>
                     </a>
                 </li>
                 <li class="nav-item">

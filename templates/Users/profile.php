@@ -83,9 +83,9 @@
                     <h6 class="m-0 font-weight-bold text-primary">Account Information</h6>
                 </div>
                 <div class="card-body">
-                    <div class="text-center mb-4">
+                    <!-- <div class="text-center mb-4">
                         <img class="img-profile rounded-circle" src="<?= $this->Url->image('/img/undraw_profile.svg') ?>" style="width: 150px; height: 150px;">
-                    </div>
+                    </div> -->
                     <div class="mb-3">
                         <h5 class="font-weight-bold"><?= h($user->name) ?></h5>
                         <p class="text-muted"><?= h($user->email) ?></p>

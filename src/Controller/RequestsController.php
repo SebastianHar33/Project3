@@ -1,0 +1,330 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use Cake\Core\Configure;
+use Cake\I18n\DateTime;
+use Cake\Mailer\Mailer;
+use Cake\Mailer\MailerAwareTrait;
+
+/**
+ * Requests Controller
+ *
+ * @property \App\Model\Table\RequestsTable $Requests
+ */
+class RequestsController extends AppController
+{
+    use MailerAwareTrait;
+
+    /**
+     * Index method
+     *
+     * @return \Cake\Http\Response|null|void Renders view
+     */
+    public function index()
+    {
+
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
+        $query = $this->Requests->find()
+            ->orderBy(['Requests.created' => 'DESC']);
+
+        if ($this->request->getQuery('status') === 'rejected') {
+            $query->where(['status' => 'Rejected']);
+        } else {
+            $query->where(['status !=' => 'Rejected']);
+        }
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query->where([
+                'OR' => [
+                    'Requests.name LIKE' => '%' . $search . '%',
+                    'Requests.email LIKE' => '%' . $search . '%',
+                    'Requests.phone LIKE' => '%' . $search . '%',
+                    'Requests.reference LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
+
+        $requests = $this->paginate($query);
+
+        $this->set(compact('requests'));
+    }
+
+    /**
+     * View method
+     *
+     * @param string|null $id Request id.
+     * @return \Cake\Http\Response|null|void Renders view
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function view($id = null)
+    {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
+        $request = $this->Requests->get($id, contain: []);
+        $this->set(compact('request'));
+    }
+
+    /**
+     * Add method
+     *
+     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
+     */
+    public function add()
+    {
+
+        $this->viewBuilder()->setLayout('landing');
+
+        $request = $this->Requests->newEmptyEntity();
+        if ($this->request->is('post')) {
+            $data = $this->request->getData();
+            $data['reference'] = $this->generateReferenceNumber();
+
+            $file = $this->request->getData('attachment');
+            if ($file && $file->getError() === UPLOAD_ERR_OK) {
+                $filename = time() . '_' . $file->getClientFilename();
+                $targetPath = WWW_ROOT . 'uploads' . DS . $filename;
+                $file->moveTo($targetPath);
+                $data['attachment'] = $filename;
+            } else {
+                unset($data['attachment']);
+            }
+
+            $request = $this->Requests->patchEntity($request, $data);
+            if ($this->Requests->save($request)) {
+                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
+
+                $this->getMailer('JobRequest')->send('bookingConfirmation', [$request]);
+                $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
+
+                $this->Flash->success(__('The request has been saved.'));
+
+                return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
+            }
+            $this->Flash->error(__('The request could not be saved. Please, try again.'));
+        }
+        $this->set(compact('request'));
+    }
+
+    /**
+     * Edit method
+     *
+     * @param string|null $id Request id.
+     * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function edit($id = null)
+    {
+        $this->viewBuilder()->setLayout('landing');
+
+        $request = $this->Requests->get($id, contain: []);
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $request = $this->Requests->patchEntity($request, $this->request->getData());
+            if ($this->Requests->save($request)) {
+                $this->Flash->success(__('The request has been saved.'));
+
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error(__('The request could not be saved. Please, try again.'));
+        }
+        $this->set(compact('request'));
+    }
+
+    /**
+     * Delete method
+     *
+     * @param string|null $id Request id.
+     * @return \Cake\Http\Response|null Redirects to index.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function delete($id = null)
+    {
+
+        $this->request->allowMethod(['post', 'delete']);
+        $request = $this->Requests->get($id);
+        if ($this->Requests->delete($request)) {
+            $this->Flash->success(__('The request has been deleted.'));
+        } else {
+            $this->Flash->error(__('The request could not be deleted. Please, try again.'));
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+    private function generateReferenceNumber()
+    {
+        $randomNum = str_pad((string)rand(0, 999), 3, '0', STR_PAD_LEFT);
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $letter1 = $alphabet[rand(0, 25)];
+        $letter2 = $alphabet[rand(0, 25)];
+        $letter3 = $alphabet[rand(0, 25)];
+
+        return $letter1 . $letter2 . $letter3 . '-' . $randomNum;
+    }
+
+    public function success()
+    {
+        $this->viewBuilder()->setLayout('landing');
+
+        $reference = $this->request->getQuery('reference');
+
+        $this->set(compact('reference'));
+    }
+    public function reject($id = null)
+    {
+        $request = $this->Requests->get($id);
+
+        if ($request->status === 'Rejected') {
+            $this->Flash->error(__('This request has already been rejected.'));
+        } else {
+            $request->status = 'Rejected';
+            $reason = $this->request->getData('rejection_reason') ?? 'No reason provided.';
+
+            if ($this->Requests->save($request)) {
+                $this->getMailer('JobRequest')->send('requestRejected', [$request, $reason]);
+
+                $this->Flash->success(__('The request has been marked as rejected and an email has been sent.'));
+            } else {
+                $this->Flash->error(__('The request could not be rejected. Please, try again.'));
+            }
+        }
+
+        return $this->redirect($this->referer(['action' => 'index']));
+    }
+
+
+    public function accept($id)
+    {
+        $this->request->allowMethod(['post']);
+
+        $request = $this->Requests->get($id);
+
+        if ($request->status === 'Accepted') {
+            $this->Flash->warning(__('This request has already been accepted.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $request->status = 'Accepted';
+        $this->Requests->save($request);
+
+        $userId = $this->request->getSession()->read('Admin.User.id');
+
+        $clientsTable = $this->fetchTable('Clients');
+
+        $existingClient = $clientsTable->find()
+            ->where([
+                'name' => $request->name,
+                'email' => $request->email,
+                'type' => 'private',
+                'user_id' => $userId
+            ])
+            ->first();
+
+        if ($existingClient) {
+            $client = $existingClient;
+        } else {
+            $client = $clientsTable->newEmptyEntity();
+            $client->name = $request->name;
+            $client->email = $request->email;
+            $client->phone = $request->phone;
+            $client->type = 'Private';
+            $client->user_id = $userId;
+            $client->created = date('Y-m-d H:i:s');
+
+            if (!$clientsTable->save($client)) {
+                $this->Flash->error(__('The client could not be created.'));
+                return $this->redirect(['action' => 'index']);
+            }
+        }
+
+        $jobsTable = $this->fetchTable('Jobs');
+        $job = $jobsTable->newEmptyEntity();
+        $job->agency_id = $client->id;
+        $job->user_id = $userId;
+        $job->status = 'pending';
+        $job->created = date('Y-m-d H:i:s');
+        $job->notes = 'Reference is : ' . ($request->reference ?? 'None');
+
+        if (strtolower($request->mode) === 'translation') {
+            $job->title = 'Translation';
+            $job->location = 'N/A';
+            $job->dateStartTime = $request->date;
+            $job->duration = 0;
+            $job->rate = null;
+            $job->estimate = 120.00;
+        } else {
+            $job->title = $request->mode ?? 'General';
+            $job->location = $request->location ?? 'TBD';
+            $job->dateStartTime = $request->date;
+            $job->duration = $request->duration;
+            $job->rate = 120;
+        }
+
+        if ($jobsTable->save($job)) {
+            $this->getMailer('JobRequest')->send('requestAccepted', [$request]);
+
+            $this->Flash->success(__('The request has been accepted. Client and job created.'));
+        } else {
+            $this->Flash->error(__('The client was created, but the job could not be created.'));
+        }
+
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+    public function choose()
+    {
+        $this->viewBuilder()->setLayout('landing');
+    }
+
+    public function translation()
+    {
+        $this->viewBuilder()->setLayout('landing');
+
+        $request = $this->Requests->newEmptyEntity();
+        if ($this->request->is('post')) {
+            $data = $this->request->getData();
+            $data['reference'] = $this->generateReferenceNumber();
+
+            if (!empty($data['date'])) {
+                $date = new DateTime($data['date']);
+                $date = $date->setTime(0, 0, 0);
+                $data['date'] = $date->format('Y-m-d H:i:s');
+            }
+            $file = $this->request->getData('attachment');
+            if ($file && $file->getError() === UPLOAD_ERR_OK) {
+                $filename = time() . '_' . $file->getClientFilename();
+                $targetPath = WWW_ROOT . 'uploads' . DS . $filename;
+                $file->moveTo($targetPath);
+                $data['attachment'] = $filename;
+            } else {
+                unset($data['attachment']);
+            }
+
+            $request = $this->Requests->patchEntity($request, $data);
+            if ($this->Requests->save($request)) {
+                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
+
+                $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
+                $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
+
+                $this->Flash->success(__('Your translation request has been submitted.'));
+                return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
+            }
+            $this->Flash->error(__('The request could not be saved.'));
+        }
+
+        $this->set(compact('request'));
+    }
+
+
+
+}
+

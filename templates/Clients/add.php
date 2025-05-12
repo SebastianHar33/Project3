@@ -73,12 +73,12 @@ $duplicates = $session->read('DuplicateFields');
                                 <div class="form-group">
                                     <label class="form-label"><?= __('Type') ?></label>
                                     <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-                                        <label class="btn btn-outline-primary flex-fill">
-                                            <input type="radio" name="type" value="Agency" autocomplete="off" required>
+                                        <label class="btn btn-outline-primary flex-fill <?= ($client === 'Agency') ? 'active' : '' ?>">
+                                            <input type="radio" name="type" value="Agency" autocomplete="off" required <?= ($client === 'Agency') ? 'checked' : '' ?>>
                                             <?= __('Agency') ?>
                                         </label>
-                                        <label class="btn btn-outline-primary flex-fill">
-                                            <input type="radio" name="type" value="Private" autocomplete="off" required>
+                                        <label class="btn btn-outline-primary flex-fill <?= ($client === 'Private') ? 'active' : '' ?>">
+                                            <input type="radio" name="type" value="Private" autocomplete="off" required <?= ($client === 'Private') ? 'checked' : '' ?>>
                                             <?= __('Private') ?>
                                         </label>
                                     </div>

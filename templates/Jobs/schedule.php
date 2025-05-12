@@ -2,40 +2,24 @@
 /**
  * @var \App\View\AppView $this
  * @var \Cake\Collection\CollectionInterface|\App\Model\Entity\Job[] $jobs
- * @var string $refDate    // in "YYYY-MM-DD" or "YYYY-MM-01" format
+ * @var \Cake\I18n\DateTime $startOfWeek
+ * @var \Cake\I18n\DateTime $endOfWeek
+ * @var string $refDate
  */
-use Cake\I18n\FrozenTime;
-
-// 1) Interpret the picker date as the month
-$monthDate  = new FrozenTime($refDate);
-$monthStart = $monthDate->startOfMonth();
-$monthEnd   = $monthDate->endOfMonth();
-
-// 2) Back up to Monday ≤ 1st, and forward to Sunday ≥ last
-$wdStart       = (int)$monthStart->format('N');           // 1=Mon…7=Sun
-$firstWeekDay  = $monthStart->subDays($wdStart - 1);
-$wdEnd         = (int)$monthEnd->format('N');
-$lastWeekDay   = $monthEnd->addDays(7 - $wdEnd);
-
-// 3) Build as many 7-day rows as needed
-$weeks = [];
-$current = clone $firstWeekDay;
-while ($current <= $lastWeekDay) {
-    $row = [];
-    for ($d = 0; $d < 7; $d++) {
-        $row[]    = clone $current;
-        $current  = $current->addDays(1);
-    }
-    $weeks[] = $row;
-}
-
-// 4) Prev/Next URLs
-$prevMonth = $monthStart->modify('-1 month')->format('Y-m');
-$nextMonth = $monthStart->modify('+1 month')->format('Y-m');
+use Cake\I18n\DateTime;
 ?>
 
 <div class="container my-4">
-  <h1 class="mb-4">Schedule for <?= h($monthStart->format('F Y')) ?></h1>
+    <h1 class="mb-4">Weekly Job Schedule</h1>
+    
+    <!-- Week Navigation and Date Search -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <?php
+            // Calculate previous and next week dates using clone and modify()
+            $prevWeek = (clone $startOfWeek)->modify('-7 days')->format('Y-m-d');
+            $nextWeek = (clone $startOfWeek)->modify('+7 days')->format('Y-m-d');
+        ?>
+        <?= $this->Html->link('<< Previous Week', ['action' => 'schedule', '?' => ['date' => $prevWeek]], ['class' => 'btn btn-outline-primary']) ?>
 
   <div class="d-flex justify-content-between align-items-center mb-3">
     <?= $this->Html->link('« Previous',
@@ -232,114 +216,54 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                     </button>
                 </div>
             </div>
+        </form>
 
-            <?= $this->Form->create(null, ['url' => ['action' => 'edit'], 'id' => 'quickEditForm']) ?>
-            <?= $this->Form->control('id', ['type' => 'hidden', 'id' => 'editJobIdQuick']) ?>
+        <?= $this->Html->link('Next Week >>', ['action' => 'schedule', '?' => ['date' => $nextWeek]], ['class' => 'btn btn-outline-primary']) ?>
+    </div>
 
-            <div class="modal-body py-4 px-5">
-                <h6 class="text-primary font-weight-bold mb-3">Basic Information</h6>
-                <div class="row">
-                    <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Job Mode</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobTitle"></p>
-                            <select class="form-control d-none editable-input" id="editTitleQuick" name="title">
-                                <option value="Phone">Phone</option>
-                                <option value="On Site">On Site</option>
-                                <option value="Video">Video</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Client</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobAgency"></p>
-                            <select class="form-control d-none editable-input" id="editClientQuick" name="agency_id">
-                                <?php foreach ($clients as $id => $name): ?>
-                                    <option value="<?= h($id) ?>"><?= h($name) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    </div>
-                    <!-- Removed the select control for job type; only display value -->
-                    <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Type</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobType"></p>
-                        </div>
-                    </div>
-                </div>
-                <hr>
-                <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
-                <div class="row">
-                    <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Start Time</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobStartTime"></p>
-                            <input type="datetime-local" class="form-control d-none editable-input" id="editStartTimeQuick" name="dateStartTime" />
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Duration</label>
-                        <div class="position-relative d-none editable-input" id="editDurationGroup">
-                            <div class="form-row">
-                                <div class="col">
-                                    <select class="form-control" name="duration_hours" id="editDurationHoursQuick">
-                                        <option value="">Hours</option>
-                                        <?php for ($i = 0; $i <= 12; $i++): ?>
-                                            <option value="<?= $i ?>"><?= $i ?></option>
-                                        <?php endfor; ?>
-                                    </select>
-                                </div>
-                                <div class="col">
-                                    <select class="form-control" name="duration_minutes" id="editDurationMinutesQuick">
-                                        <option value="0">0 minutes</option>
-                                        <option value="15">15 minutes</option>
-                                        <option value="30">30 minutes</option>
-                                        <option value="45">45 minutes</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="form-display h6 mb-0" id="jobDuration"></p>
-                    </div>
-
-
-                    <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Job Value</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobRate"></p>
-                            <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
-                        </div>
-                    </div>
-                </div>
-                <hr>
-                <h6 class="text-primary font-weight-bold mb-3">Location & Notes</h6>
-                <div class="form-group mb-4">
-                    <label class="text-muted small">Address</label>
-                    <div class="position-relative">
-                        <p class="form-display h6 mb-0" id="jobAddress"></p>
-                        <input type="text" class="form-control d-none editable-input" id="editLocationQuick" name="location" />
-                    </div>
-                </div>
-                <div class="form-group mb-0">
-                    <label class="text-muted small d-block mb-2">Notes</label>
-                    <div class="position-relative">
-                        <div class="p-3 bg-light rounded border-left border-primary form-display" id="jobNotes" style="white-space: pre-wrap;"></div>
-                        <textarea class="form-control d-none editable-input" id="editNotesQuick" name="notes" rows="3"></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer bg-white border-top-0">
-                <button type="submit" class="btn btn-success d-none" id="saveQuickEditBtn">
-                    <i class="fas fa-save mr-1"></i> Save Changes
-                </button>
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
-                    <i class="fas fa-times mr-1"></i> Close
-                </button>
-            </div>
-            <?= $this->Form->end() ?>
-        </div>
+    <!-- Weekly Calendar Grid -->
+    <div class="table-responsive">
+        <table class="table table-bordered text-center">
+            <thead class="thead-light">
+                <tr>
+                    <?php for ($i = 0; $i < 7; $i++): 
+                        $currentDay = (clone $startOfWeek)->modify('+' . $i . ' days');
+                    ?>
+                        <th><?= $currentDay->format('D, M d') ?></th>
+                    <?php endfor; ?>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="height: 200px;">
+                    <?php for ($i = 0; $i < 7; $i++): 
+                        $day = (clone $startOfWeek)->modify('+' . $i . ' days');
+                        $dayStr = $day->format('Y-m-d');
+                    ?>
+                        <td valign="top">
+                            <?php foreach ($jobs as $job): 
+                                // Create DateTime objects for job start and end.
+                                $jobStart = new DateTime($job->dateStartTime);
+                                $jobEnd = !empty($job->dateEndTime)
+                                    ? new DateTime($job->dateEndTime)
+                                    : (clone $jobStart)->modify('+' . $job->duration . ' hours');
+                                
+                                // Check if the job overlaps the current day.
+                                if ($jobStart->format('Y-m-d') <= $dayStr && $jobEnd->format('Y-m-d') >= $dayStr): ?>
+                                    <div class="p-2 mb-2 bg-info text-white rounded">
+                                        <?= h($job->title) ?>
+                                        <?php
+                                        // OPTIONAL: Display the associated client type as a badge.
+                                        if (isset($job->client->type) && !empty($job->client->type)) {
+                                            echo '<span class="badge badge-light ml-1">' . h($job->client->type) . '</span>';
+                                        }
+                                        ?>
+                                    </div>
+                            <?php endif; endforeach; ?>
+                        </td>
+                    <?php endfor; ?>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </div>
 

@@ -55,12 +55,33 @@ return function (RouteBuilder $routes): void {
          * its action called 'display', and we pass a param to select the view file
          * to use (in this case, templates/Pages/home.php)...
          */
-        $builder->connect('/', ['controller' => 'Dashboard', 'action' => 'index']);
+        //Private Client side
+        $builder->connect('/', ['controller' => 'Landing', 'action' => 'index']);
+        $builder->connect('/contactus', ['controller' => 'Contact', 'action' => 'add']);
+        $builder->connect('/booking', ['controller' => 'Requests', 'action' => 'choose']);
+        $builder->connect('/booking/interpretation', ['controller' => 'Requests', 'action' => 'add']);
+        $builder->connect('/booking/translation', ['controller' => 'Requests', 'action' => 'translation']);
+        $builder->connect('/privacy', ['controller' => 'Pages', 'action' => 'privacy']);
+        $builder->connect('/terms', ['controller' => 'Pages', 'action' => 'terms']);
+
+
+        //Admin side
+        $builder->connect('/login', ['controller' => 'Users', 'action' => 'login']);
+        $builder->connect('/register', ['controller' => 'Users', 'action' => 'register']);
+        $builder->connect('/forgot-password', ['controller' => 'Users', 'action' => 'forgotPassword']);
+        $builder->connect('/myprofile', ['controller' => 'Users', 'action' => 'profile']);
+
+        $builder->connect('/dashboard', ['controller' => 'Dashboard', 'action' => 'index']);
+        $builder->connect('/upcoming-jobs', ['controller' => 'Jobs', 'action' => 'index']);
+        $builder->connect('/jobs', ['controller' => 'Jobs', 'action' => 'list']);
+        $builder->connect('/payments', ['controller' => 'Payment', 'action' => 'index']);
+
+
+
 
         /*
          * ...and connect the rest of 'Pages' controller's URLs.
          */
-        $builder->connect('/pages/*', 'Pages::display');
 
         /*
          * Connect catchall routes for all controllers.

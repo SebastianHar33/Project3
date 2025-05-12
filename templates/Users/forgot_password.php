@@ -89,42 +89,7 @@
                             <label for="username">Name</label>
                         </div>
 
-                        <div class="form-group">
-                            <?= $this->Form->control('password', [
-                                'id' => 'resetPassword',
-                                'label' => false,
-                                'placeholder' => ' ',
-                                'required' => true,
-                                'class' => 'form-control',
-                                'templates' => [
-                                    'inputContainer' => '{{content}}'
-                                ]
-                            ]) ?>
-                            <label for="resetPassword">New Password</label>
-                            <span class="toggle-password" onclick="togglePassword('resetPassword', this)">
-                                <i class="fa fa-eye-slash" aria-hidden="true"></i>
-                            </span>
-                        </div>
-
-                        <div class="form-group">
-                            <?= $this->Form->control('confirm_password', [
-                                'type' => 'password',
-                                'id' => 'confirmResetPassword',
-                                'label' => false,
-                                'placeholder' => ' ',
-                                'required' => true,
-                                'class' => 'form-control',
-                                'templates' => [
-                                    'inputContainer' => '{{content}}'
-                                ]
-                            ]) ?>
-                            <label for="confirmResetPassword">Confirm</label>
-                            <span class="toggle-password" onclick="togglePassword('confirmResetPassword', this)">
-                                <i class="fa fa-eye-slash" aria-hidden="true"></i>
-                            </span>
-                        </div>
-
-                        <?= $this->Form->button('Reset Password', [
+                        <?= $this->Form->button('Forgot Password', [
                             'class' => 'btn btn-primary btn-user btn-block'
                         ]) ?>
                         <?= $this->Form->end() ?>
@@ -147,19 +112,3 @@
         </div>
     </div>
 </div>
-
-<script>
-    function togglePassword(inputId, el) {
-        const input = document.getElementById(inputId);
-        const icon = el.querySelector('i');
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
-        } else {
-            input.type = 'password';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
-        }
-    }
-</script>

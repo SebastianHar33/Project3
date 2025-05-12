@@ -31,6 +31,7 @@ use Cake\I18n\FrozenTime;
         </div>
 
         <div class="col-md-6 mb-3">
+            <?php if (strtolower($user) === 'tania'): ?>
             <div class="d-flex justify-content-end flex-wrap">
                 <a href="<?= $this->Url->build(['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>"
                    class="btn btn-outline-primary mr-2 mb-2 d-flex align-items-center">
@@ -45,6 +46,7 @@ use Cake\I18n\FrozenTime;
                     <i class="fas fa-list mr-1"></i> View Upcoming Jobs
                 </a>
             </div>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -193,7 +195,7 @@ use Cake\I18n\FrozenTime;
                 <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
             </div>
             <div class="modal-body text-center">
-                <p class="lead">You’ve reached your monthly target of <strong>$<?= number_format($targetIncome, 2) ?></strong> 🎯</p>
+                <p class="lead">You've reached your monthly target of <strong>$<?= number_format($targetIncome, 2) ?></strong> 🎯</p>
                 <p>Awesome effort this month — take a well-deserved rest! 😌</p>
             </div>
             <div class="modal-footer justify-content-center">
@@ -214,7 +216,7 @@ use Cake\I18n\FrozenTime;
             </div>
             <div class="modal-body text-center">
                 <p class="lead mb-1">
-                    You’ve reached your daily target of
+                    You've reached your daily target of
                     <strong>$<?= number_format($dailyTarget, 2) ?></strong> 🌟
                 </p>
                 <p class="text-muted mb-0">Awesome job today — take a breather! 😎</p>
