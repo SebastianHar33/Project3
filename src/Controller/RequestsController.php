@@ -110,7 +110,31 @@ class RequestsController extends AppController
             }
             $this->Flash->error(__('The request could not be saved. Please, try again.'));
         }
-        $this->set(compact('request'));
+
+
+        $jobsTable = $this->fetchTable('Jobs');
+        $jobs = $jobsTable->find()
+            ->where(['status' => 'pending'])
+            ->where(['dateStartTime >=' => date('Y-m-d H:i:s')])
+            ->all();
+        $blockTimeArr = [];
+        foreach ($jobs as $job) {
+            if ($job->dateStartTime && $job->duration) {
+                $startTime = $job->dateStartTime;
+                $durationHours = (float)$job->duration;
+                
+                // 计算结束时间（开始时间 + 持续时间）
+                $endTime = clone $startTime;
+                $endTime = $endTime->modify("+{$durationHours} hours");
+                
+                $blockTimeArr[] = [
+                    'start' => $startTime->format('Y-m-d H:i:s'),
+                    'end' => $endTime->format('Y-m-d H:i:s')
+                ];
+            }
+        }
+
+        $this->set(compact('request','blockTimeArr'));
     }
 
     /**
@@ -319,8 +343,26 @@ class RequestsController extends AppController
             }
             $this->Flash->error(__('The request could not be saved.'));
         }
+        // 从数据库中获取阻塞日期
+        $blockedDaysTable = $this->fetchTable('BlockedDays');
+        // 查询条件
+        $conditions = [];
+        
+        // 只获取从今天开始的阻塞日期
+        $conditions['blocked_on >='] = date('Y-m-d');
+        
+        // 查询阻塞日期
+        $blockedDays = $blockedDaysTable->find()
+            ->select(['blocked_on'])
+            ->where($conditions)
+            ->all();
+        // 转换为需要的格式（日期字符串数组）
+        $blockTimeArr = [];
+        foreach ($blockedDays as $blockedDay) {
+            $blockTimeArr[] = $blockedDay->blocked_on->format('Y-m-d');
+        }
 
-        $this->set(compact('request'));
+        $this->set(compact('request', 'blockTimeArr'));
     }
 
 
