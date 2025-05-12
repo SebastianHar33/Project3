@@ -132,7 +132,7 @@
                                 $isNew = ($interval->i < 1 && $interval->days === 0 && $interval->h === 0) || $isJustAdded;
                             } catch (\Exception $e) {
                                 $isNew = $isJustAdded;
-                            }                  
+                            }
                             $start = new FrozenTime($job->dateStartTime);
                             if ($job->dateEndTime) {
                                 $end = new FrozenTime($job->dateEndTime);
@@ -198,9 +198,14 @@
 
                                         <div class="detail-item">
                                             <i class="fas fa-calendar-alt text-secondary"></i>
-                                            <span class="label">Start:</span>
-                                            <span class="value"><?= h($job->dateStartTime) ?></span>
+                                            <span class="label"><?= $job->title === 'Translation' ? 'Deadline:' : 'Start:' ?></span>
+                                            <span class="value">
+        <?= $job->title === 'Translation'
+            ? h($job->dateStartTime->format('d/m/y'))
+            : h($job->dateStartTime->format('d/m/y h:i A')) ?>
+    </span>
                                         </div>
+
                                     </div>
                                     <div class="d-flex justify-content-center align-items-center mt-auto pt-3 border-top">
                                         <?= $this->Form->create(null, [
@@ -326,9 +331,9 @@
                         >
                         <i class="fas fa-calendar-plus mr-1"></i> Add to Calendar
                     </a>
-                    <a 
-                        href="#" 
-                        id="exportIcsBtn" 
+                    <a
+                        href="#"
+                        id="exportIcsBtn"
                         data-url-template="<?= h($this->Url->build(['action'=>'exportIcs','__ID__'])) ?>"
                         class="btn btn-large btn-light d-flex align-items-center"
                         >
@@ -1027,6 +1032,7 @@
             const tpl = modal.find('#exportIcsBtn').data('url-template');
             const subTpl = modal.find('#subscribeCalBtn').data('url-template');
             const token = '<?= h($this->request->getSession()->read("Admin.User.calendar_token")) ?>';
+            const estimate = button.data('estimate');
 
             const startDt = new Date(startTime);
             const endDt   = new Date(startDt.getTime() + duration * 3600 * 1000);
@@ -1062,6 +1068,9 @@
             modal.find('#editClientQuick').val(agencyId);
 
             modal.find('#jobType').text(type);
+            modal.find('#jobValueDisplay').text('$' + estimate);
+            modal.find('#editJobValueQuick').val(estimate);
+
 
             modal.find('#editStartTimeQuick').val(startTime);
             const formatted = new Date(startTime).toLocaleString('en-AU', {
@@ -1073,6 +1082,26 @@
                 hour12: true,
             });
             modal.find('#jobStartTime').text(formatted);
+
+            if (title === 'Translation') {
+                modal.find('label[for="editStartTimeQuick"]').text('Deadline');
+                modal.find('#jobStartTime').prev('label').text('Deadline');
+
+                modal.find('#jobRate').closest('.mb-4').addClass('d-none');
+                modal.find('#jobDuration').closest('.mb-4').addClass('d-none');
+                modal.find('#jobValueDisplay').closest('.mb-4').removeClass('d-none');
+
+                $('#editStartTimeQuick').prop('disabled', true);
+            } else {
+                modal.find('label[for="editStartTimeQuick"]').text('Start Time');
+                modal.find('#jobStartTime').prev('label').text('Start Time');
+
+                modal.find('#jobRate').closest('.mb-4').removeClass('d-none');
+                modal.find('#jobDuration').closest('.mb-4').removeClass('d-none');
+                modal.find('#jobValueDisplay').closest('.mb-4').addClass('d-none');
+
+                $('#editStartTimeQuick').prop('disabled', false);
+            }
 
             const floatDuration = parseFloat(duration);
             const hrs = Math.floor(floatDuration);
@@ -1105,10 +1134,13 @@
         });
     });
     $('#jobDetailsModal').on('hidden.bs.modal', function () {
-        $('.editable-input').addClass('d-none');
-        $('.editable-view').removeClass('d-none');
-        $('#saveQuickEditBtn').addClass('d-none');
+        const modal = $(this);
+        modal.find('.editable-input').addClass('d-none');
+        modal.find('.form-display').removeClass('d-none');
+        modal.find('#saveQuickEditBtn').addClass('d-none');
+        modal.find('input, select, textarea').prop('disabled', false);
     });
+
 </script>
 
 <script>

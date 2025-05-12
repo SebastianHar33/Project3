@@ -232,7 +232,7 @@ class DashboardController extends AppController
             ])
             ->order(['Jobs.dateStartTime' => 'ASC'])
             ->all();
-    
+
         $this->set(compact('weekJobs'));
 
         $blockedTable = $this->fetchTable('BlockedDays');
@@ -338,7 +338,7 @@ class DashboardController extends AppController
         $userId = $this->request->getSession()->read('Admin.User.id');
         // grab your BlockedDays table
         $blockedTable = $this->fetchTable('BlockedDays');
-    
+
         // see if this day is already blocked
         $exists = $blockedTable
             ->find()
@@ -347,7 +347,7 @@ class DashboardController extends AppController
                'blocked_on' => $date,
             ])
             ->first();
-    
+
         if ($exists) {
             $blockedTable->delete($exists);
             $this->Flash->success("{$date} Marked as available");
@@ -359,10 +359,10 @@ class DashboardController extends AppController
             $blockedTable->save($block);
             $this->Flash->success("{$date} Marked as unavailable");
         }
-    
+
         // redirect back to the dashboard index (this-week view)
         return $this->redirect(['action' => 'index']);
-    }    
+    }
 
     public function exportIcs(int $id)
     {
@@ -372,7 +372,7 @@ class DashboardController extends AppController
             $id,
             ['contain' => ['Clients']]
         );
-    
+
         // compute start & end as you already have…
         $start = new FrozenTime($job->dateStartTime);
         if ($job->dateEndTime) {
@@ -383,7 +383,7 @@ class DashboardController extends AppController
             $mins  = (int)round(($total - $hrs) * 60);
             $end   = $start->addHours($hrs)->addMinutes($mins);
         }
-    
+
         // build VEVENT
         $uid         = Text::uuid() . '@yourapp.example';
         $dtstamp     = gmdate('Ymd\THis\Z');
@@ -392,7 +392,7 @@ class DashboardController extends AppController
         $summary     = preg_replace('/[\r\n,]+/', ' ', $job->title);
         $location    = preg_replace('/[\r\n,]+/', ' ', $job->location);
         $description = 'Client: ' . ($job->client->name ?? '—');
-    
+
         $ics = <<<ICS
     BEGIN:VCALENDAR
     VERSION:2.0
@@ -408,13 +408,13 @@ class DashboardController extends AppController
     END:VEVENT
     END:VCALENDAR
     ICS;
-    
+
         return $this->response
             ->withType('text/calendar')
             ->withStringBody($ics);
     }
 
-    public function calendarFeed(string $token = null)
+    public function calendarFeed(?string $token = null)
     {
         // 1) Authenticate: either via session or token
         if ($token) {

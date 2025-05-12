@@ -75,6 +75,8 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/upcoming-jobs', ['controller' => 'Jobs', 'action' => 'index']);
         $builder->connect('/jobs', ['controller' => 'Jobs', 'action' => 'list']);
         $builder->connect('/payments', ['controller' => 'Payment', 'action' => 'index']);
+        $builder->connect('/enquiry', ['controller' => 'Contact', 'action' => 'index']);
+        $builder->connect('/enquiry/view/{id}', ['controller' => 'Contact', 'action' => 'view'], ['id' => '\d+', 'pass' => ['id']]);
 
 
 

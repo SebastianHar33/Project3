@@ -153,10 +153,24 @@ class JobsController extends AppController
             $conditions['Jobs.paymentStatus'] = $paymentStatus;
         }
 
+
         $query = $this->Jobs->find()
             ->contain(['Clients'])
             ->where($conditions)
             ->orderBy(['Jobs.dateStartTime' => 'DESC']);
+
+
+        $search = $this->request->getQuery('search');
+        if (!empty($search)) {
+            $query->where([
+                'OR' => [
+                    'Jobs.title LIKE' => '%' . $search . '%',
+                    'Jobs.location LIKE' => '%' . $search . '%',
+                    'Jobs.notes LIKE' => '%' . $search . '%',
+                    'Clients.name LIKE' => '%' . $search . '%',
+                ]
+            ]);
+        }
 
         $jobs = $this->paginate($query);
 
@@ -192,6 +206,8 @@ class JobsController extends AppController
         }
 
         $job = $this->Jobs->newEmptyEntity();
+        $job->paymentStatus = 'Billable';
+
         if ($this->request->is('post')) {
             $data = $this->request->getData();
 
@@ -469,19 +485,19 @@ class JobsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-    
+
         $userId   = $this->request->getSession()->read('Admin.User.id');
         $refDate  = $this->request->getQuery('date') ?: date('Y-m-01');
         $month    = new DateTime($refDate);
         $monthStart = $month->startOfMonth();
         $monthEnd   = $month->endOfMonth();
-    
+
         // grid boundaries
         $wdStart     = (int)$monthStart->format('N');      // 1=Mon…7=Sun
         $firstGrid   = (clone $monthStart)->subDays($wdStart - 1);
         $wdEnd       = (int)$monthEnd->format('N');
         $lastGrid    = (clone $monthEnd)->addDays(7 - $wdEnd);
-    
+
         // fetch overlapping jobs
         $jobs = $this->Jobs->find()
             ->where([
@@ -493,7 +509,7 @@ class JobsController extends AppController
                 ]
             ])
             ->all();
-    
+
         // fetch blocked days
         $blockedTable = $this->fetchTable('BlockedDays');
         $blockedDates = $blockedTable->find()
@@ -503,13 +519,13 @@ class JobsController extends AppController
             ->extract('d')
             ->map(fn($dt) => $dt->format('Y-m-d'))
             ->toList();
-    
+
         // client list for lookup
         $clients = $this->Jobs->Clients
             ->find('list', keyField: 'id', valueField: 'name')
             ->where(['Clients.user_id'=>$userId])
             ->toArray();
-    
+
         $this->set(compact(
             'jobs',
             'refDate',
@@ -554,42 +570,40 @@ class JobsController extends AppController
         ]);
     }
 
-    public function revert($id = null)
+    public function revert()
     {
-        if (!$this->request->getSession()->read('Admin.User')) {
-            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
-        }
-
-        $userId = $this->request->getSession()->read('Admin.User.id');
         $this->request->allowMethod(['post']);
-        $job = $this->Jobs->get($id);
 
-        if ($job->user_id !== $userId) {
-            $this->Flash->error(__('You are not authorized to revert this job.'));
-            return $this->redirect(['action' => 'index']);
+        $id = $this->request->getData('id');
+        if (!$id) {
+            $this->Flash->error(__('Missing job ID.'));
+            return $this->redirect($this->referer(['action' => 'list']));
         }
 
+        $job = $this->Jobs->get($id);
         $job->status = 'Upcoming';
 
         if ($this->Jobs->save($job)) {
-            $this->Flash->success(__('The job has been reverted back to upcoming jobs .'));
+            $this->Flash->success(__('The job has been reverted back to upcoming jobs.'));
             $this->request->getSession()->write('JustRevertedJobId', [
                 'id' => $job->id,
                 'time' => time()
             ]);
             return $this->redirect(['action' => 'index']);
         } else {
-            $this->Flash->error(__('The job could not be reverted. Please, try again.'));
+            $this->Flash->error(__('The job could not be reverted. Please try again.'));
         }
 
-        return $this->redirect($this->referer(['action' => 'completed']));
+        return $this->redirect($this->referer(['action' => 'list']));
     }
+
+
 
     public function exportIcs(int $id)
     {
         $this->request->allowMethod(['get']);
         $job = $this->Jobs->get($id, contain: ['Clients']);
-    
+
         // compute start & end as you already have…
         $start = new FrozenTime($job->dateStartTime);
         if ($job->dateEndTime) {
@@ -600,7 +614,7 @@ class JobsController extends AppController
             $mins  = (int)round(($total - $hrs) * 60);
             $end   = $start->addHours($hrs)->addMinutes($mins);
         }
-    
+
         // build VEVENT
         $uid         = Text::uuid() . '@yourapp.example';
         $dtstamp     = gmdate('Ymd\THis\Z');
@@ -609,7 +623,7 @@ class JobsController extends AppController
         $summary     = preg_replace('/[\r\n,]+/', ' ', $job->title);
         $location    = preg_replace('/[\r\n,]+/', ' ', $job->location);
         $description = 'Client: ' . ($job->client->name ?? '—');
-    
+
         $ics = <<<ICS
     BEGIN:VCALENDAR
     VERSION:2.0
@@ -625,7 +639,7 @@ class JobsController extends AppController
     END:VEVENT
     END:VCALENDAR
     ICS;
-    
+
         return $this->response
             ->withType('text/calendar')
             ->withStringBody($ics);
