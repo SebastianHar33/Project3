@@ -66,18 +66,16 @@
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'list', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-check-circle"></i>
-                <span>Jobs</span>
+                <span>Job History</span>
             </a>
         </li>
 
-        <!--
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'schedule', 'plugin' => false]) ?>">
                 <i class="fas fa-calendar-alt"></i>
                 <span>Schedule</span>
             </a>
         </li>
-        -->
 
         <hr class="sidebar-divider">
         <li class="nav-item">

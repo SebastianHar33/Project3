@@ -36,6 +36,11 @@ class ContactController extends AppController
         } else {
             $query->where(['archived' => 1]);
         }
+        $sent = $this->request->getQuery('sent');
+        if ($sent !== null && $sent !== '') {
+            $query->where(['Contact.sent' => (bool)$sent]);
+        }
+
 
         $search = $this->request->getQuery('search');
         if (!empty($search)) {
@@ -187,5 +192,16 @@ class ContactController extends AppController
         return $this->redirect(['action' => 'index', '?' => ['archived' => 1]]);
     }
 
+    public function remove($id = null)
+    {
+        $contact = $this->Contact->get($id);
+        $contact->sent = 0;
+        if ($this->Contact->save($contact)) {
+            $this->Flash->success(__('Your enquiry has been successfully marked as not sent.'));
+        } else {
+            $this->Flash->error(__("Failed to remove 'sent' status from the enquiry. Please try again."));
+        }
+        return $this->redirect(['action' => 'index']);
+    }
 
 }

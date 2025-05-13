@@ -24,12 +24,12 @@ class BlockedDay extends Entity
      * be mass assigned. For security purposes, it is advised to set '*' to false
      * (or remove it), and explicitly make individual fields accessible as needed.
      *
-     * @var array
+     * @var array<string, bool>
      */
-    protected  array $_accessible = [
+    protected array $_accessible = [
         'user_id' => true,
         'blocked_on' => true,
         'created' => true,
         'user' => true,
     ];
-} 
+}

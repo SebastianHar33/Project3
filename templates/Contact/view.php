@@ -40,7 +40,7 @@
                     <?php if (!$contact->sent && !$contact->archived): ?>
                         <?= $this->Html->link(__('Mark as Sent'), ['action' => 'mark', $contact->id], ['class' => 'btn btn-success w-100']) ?>
                     <?php elseif ($contact->sent): ?>
-                        <button class="btn btn-secondary w-100" disabled><?= __('Already Marked as Sent') ?></button>
+                        <?= $this->Html->link(__('Remove Marked as Sent'), ['action' => 'remove', $contact->id], ['class' => 'btn btn-secondary w-100']) ?>
                     <?php elseif ($contact->archived): ?>
                         <button class="btn btn-secondary w-100" hidden><?= __('Cannot mark as sent (archived)') ?></button>
                     <?php endif; ?>
@@ -82,9 +82,9 @@
                             <th>Marked as Sent?</th>
                             <td>
                                 <?php if ($contact->sent): ?>
-                                    <span class="badge badge-success">Yes</span>
+                                    Yes
                                 <?php else: ?>
-                                    <span class="badge badge-warning">No</span>
+                                    No
                                 <?php endif; ?>
                             </td>
                         </tr>

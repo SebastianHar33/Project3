@@ -3,132 +3,162 @@
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Job> $jobs
  * @var \Cake\Collection\CollectionInterface|string[] $clients
+ * @var string $statusFilter
  */
 ?>
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 text-gray-800">
-            <i class="fas fa-check-circle text-success mr-2"></i> Jobs
-        </h1>
-    </div>
-
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
-            <h6 class="m-0 font-weight-bold text-dark">
-                <i class="fas fa-clipboard-list mr-2 text-muted"></i> Jobs
-            </h6>
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm mb-2 mb-sm-0">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Job History') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('Job History') ?></h1>
+            </div>
         </div>
+    </div>
+    <div class="row mb-4 gx-3 gy-3 align-items-stretch">
+        <div class="col-12 col-lg-9">
+            <?= $this->Form->create(null, ['type' => 'get']) ?>
+            <div class="input-group shadow-sm mb-3 align-items-stretch">
+                <input type="search" name="search" class="form-control me-2"
+                       style="min-width: 220px; font-weight: 500;"
+                       placeholder="Search jobs" value="<?= h($this->request->getQuery('search')) ?>" />
+
+                <select name="title" class="form-control me-2" style="max-width: 140px;">
+                    <option value=""><?= __('All Modes') ?></option>
+                    <option value="Phone" <?= $this->request->getQuery('title') === 'Phone' ? 'selected' : '' ?>>Phone</option>
+                    <option value="On Site" <?= $this->request->getQuery('title') === 'On Site' ? 'selected' : '' ?>>On Site</option>
+                    <option value="Video" <?= $this->request->getQuery('title') === 'Video' ? 'selected' : '' ?>>Video</option>
+                    <option value="Translation" <?= $this->request->getQuery('title') === 'Translation' ? 'selected' : '' ?>>Translation</option>
+                </select>
+
+                <select name="payment_status" class="form-control me-2" style="max-width: 140px;">
+                    <option value=""><?= __('Payment') ?></option>
+                    <option value="Paid" <?= $this->request->getQuery('payment_status') === 'Paid' ? 'selected' : '' ?>>Paid</option>
+                    <option value="Invoiced" <?= $this->request->getQuery('payment_status') === 'Invoiced' ? 'selected' : '' ?>>Invoiced</option>
+                    <option value="Billable" <?= $this->request->getQuery('payment_status') === 'Billable' ? 'selected' : '' ?>>Billable</option>
+                </select>
+
+                <button class="btn btn-outline-primary" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+                <?= $this->Html->link(__('Reset'), ['action' => 'list'], ['class' => 'btn btn-outline-secondary ms-2']) ?>
+            </div>
+            <?= $this->Form->end() ?>
+        </div>
+        <div class="col-12 col-lg-3 text-lg-end">
+            <?php if ($statusFilter === 'cancelled'): ?>
+                <?= $this->Html->link('Show Completed Jobs', ['action' => 'list'], ['class' => 'btn btn-outline-primary w-100 w-lg-auto']) ?>
+            <?php else: ?>
+                <?= $this->Html->link('Show Cancelled Jobs', ['action' => 'list', '?' => ['status' => 'cancelled']], ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0"></h5>
+            <h5 class="card-title mb-0"><?= $statusFilter === 'cancelled' ? __('Cancelled Jobs') : __('Completed Jobs') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-borderless table-thead-bordered table-nowrap text-center mb-0">
                     <thead class="thead-light">
                     <tr>
-                        <th>Job Mode</th>
-                        <th>Client</th>
-                        <th>($) Pay per hour</th>
-                        <th>Duration (hrs)</th>
-                        <th>Start Time</th>
-                        <th>Status</th>
-                        <th>Payment</th>
-                        <th class="text-center">Actions</th>
-
+                        <th><?= __('Mode') ?></th>
+                        <th><?= __('Client') ?></th>
+                        <th><?= __('Job Value') ?></th>
+                        <th><?= __('Status') ?></th>
+                        <th><?= __('Payment') ?></th>
+                        <th><?= __('Actions') ?></th>
                     </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($jobs as $job): ?>
-                                <?php
-                                    $isUpdated = false;
-                                    if (!empty($job->modified)) {
-                                        try {
-                                            $now = new \DateTime();
-                                            $modified = $job->modified;
-                                            $interval = $modified->diff($now);
-                                            $isUpdated = $interval->i < 5 && $interval->h === 0 && $interval->days === 0;
-                                        } catch (\Exception $e) {
-                                            $isUpdated = false;
-                                        }
-                                    }
-                                
-                                ?>
-                            <tr class="<?= $isUpdated ? 'recently-updated-row' : '' ?>">
-                                <td><?= h($job->title) ?></td>
-                                <td><?= h($clients[$job->agency_id]) ?></td>
-                                <td>$<?= h($job->rate) ?></td>
-                                <td>
-                                    <?php
-                                    $duration = (float)$job->duration;
-                                    $hours = floor($duration);
-                                    $minutes = round(($duration - $hours) * 60);
-                                    echo h($hours) . ' hr' . ($hours != 1 ? 's' : '');
-                                    if ($minutes > 0) {
-                                        echo ' ' . $minutes . ' minutes';
-                                    }
-                                    ?>
-                                </td>
-                                <td data-order="<?= $job->dateStartTime->format('Y-m-d H:i:s') ?>">
-                                    <?= h($job->dateStartTime->format('d/m/y, g:i a')) ?>
-                                </td>
-                                <td><span class="badge badge-pill badge-success"><?= h($job->status) ?></span></td>
-                                <td><span class="badge badge-pill badge-info"><?= h($job->paymentStatus) ?></span></td>
-                                <td class="text-center">
-                                    <button class="btn btn-sm btn-outline-secondary mr-1"
+                    <?php foreach ($jobs as $job): ?>
+                        <tr>
+                            <td><?= h($job->title) ?></td>
+                            <td><?= h($clients[$job->agency_id] ?? '-') ?></td>
+                            <td>
+                                <?php if ($job->title === 'Translation'): ?>
+                                    $<?= h($job->estimate) ?>
+                                <?php else: ?>
+                                    $<?= h($job->rate) ?>/hr
+                                <?php endif; ?>
+                            </td>
+                            <td><span class="badge badge-success"><?= h($job->status) ?></span></td>
+                            <td><span class="badge badge-info"><?= h($job->paymentStatus ?: 'Billable') ?></span></td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary"
                                             data-toggle="modal"
                                             data-target="#jobDetailsModal"
-                                            data-id="<?= $job->id ?>"
+                                            data-id="<?= h($job->id) ?>"
                                             data-title="<?= h($job->title) ?>"
-                                            data-agency="<?= h($clients[$job->agency_id]) ?>"
-                                            data-agencyid="<?= $job->agency_id ?>"
-                                            data-duration="<?= h($job->duration) ?>"
-                                            data-address="<?= h($job->location) ?>"
+                                            data-agency="<?= h($clients[$job->agency_id] ?? '-') ?>"
+                                            data-agencyid="<?= h($job->agency_id) ?>"
+                                            data-type="<?= h($job->client->type ?? '') ?>"
                                             data-starttime="<?= h($job->dateStartTime->format('Y-m-d\TH:i')) ?>"
-                                            data-notes="<?= h($job->notes) ?>"
-                                            data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
+                                            data-duration="<?= h($job->duration) ?>"
                                             data-rate="<?= h($job->rate) ?>"
-                                            data-paymentstatus="<?= h($job->paymentStatus ?? '') ?>"
-                                            title="View Details">
-                                        <i class="fas fa-eye"></i>
+                                            data-address="<?= h($job->location) ?>"
+                                            data-notes="<?= h($job->notes) ?>"
+                                            data-paymentstatus="<?= h($job->paymentStatus) ?>"
+                                            data-estimate="<?= h($job->estimate) ?>"
+
+                                    >
+                                        View
                                     </button>
-
-                                        <?= $this->Form->create(null, [
-                                            'url' => ['action' => 'delete', $job->id],
-                                            'method' => 'post',
-                                            'style' => 'display:inline-block;'
-                                        ]) ?>
-                                        <button type="submit"
-                                                class="btn btn-sm btn-outline-danger ml-1 delete-job"
-                                                data-toggle="tooltip"
-                                                title="Delete Job"
-                                                data-confirm="Deleting a job for <?= h($clients[$job->agency_id]) ?> is permanent. Are you sure?">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </button>
-                                        <?= $this->Form->end() ?>
-
-                                        <?= $this->Form->create(null, [
-                                            'url' => ['action' => 'revert', $job->id],
-                                            'method' => 'post',
-                                            'style' => 'display:inline-block;'
-                                        ]) ?>
-                                        <button type="submit"
-                                                class="btn btn-sm btn-outline-warning ml-1 revert-job"
-                                                data-toggle="tooltip"
-                                                title="Revert to upcoming"
-                                                data-confirm="Are you sure you want to move <?= h($clients[$job->agency_id]) ?> back to upcoming jobs?">
-                                            <i class="fas fa-undo"></i>
-                                        </button>
-                                        <?= $this->Form->end() ?>
-                                    </td>
-                                </tr>
-                        <?php endforeach; ?>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-warning"
+                                            data-toggle="modal"
+                                            data-target="#revertConfirmModal"
+                                            data-id="<?= h($job->id) ?>"
+                                            data-client="<?= h($clients[$job->agency_id] ?? '-') ?>">
+                                        Revert
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($jobs)): ?>
+                        <tr>
+                            <td colspan="8" class="text-center text-muted"><?= __('No jobs found.') ?></td>
+                        </tr>
+                    <?php endif; ?>
                     </tbody>
                 </table>
-
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-md-auto mb-3 mb-md-0">
+                    <?= $this->Paginator->counter(__('Page {{page}} of {{pages}}, showing {{current}} of {{count}} total')) ?>
+                </div>
+                <div class="col-md-auto">
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <?= $this->Paginator->prev('<span class="page-link">Prev</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                            <?= $this->Paginator->numbers([
+                                'modulus' => 3,
+                                'templates' => [
+                                    'number' => '<li class="page-item"><a class="page-link" href="{{url}}">{{text}}</a></li>',
+                                    'current' => '<li class="page-item active"><span class="page-link">{{text}}</span></li>'
+                                ]
+                            ]) ?>
+                            <?= $this->Paginator->next('<span class="page-link">Next</span>', ['escape' => false, 'class' => 'page-item']) ?>
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
 
 <!-- Job Details Modal -->
 <div class="modal fade" id="jobDetailsModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
@@ -149,9 +179,13 @@
             </div>
 
             <!-- Use the edit action if desired, or if you want to fully remove "type" from editing -->
-            <?= $this->Form->create(null, ['url' => ['action' => 'edit'], 'id' => 'quickEditForm']) ?>
+            <?= $this->Form->create(null, [
+                'url' => ['controller' => 'Jobs', 'action' => 'edit'],
+                'id' => 'quickEditForm',
+                'type' => 'post'
+            ]) ?>
             <?= $this->Form->control('id', ['type' => 'hidden', 'id' => 'editJobIdQuick']) ?>
-
+            <!-- Do NOT wipe this CSRF token -->
             <div class="modal-body py-4 px-5">
                 <h6 class="text-primary font-weight-bold mb-3">Basic Information</h6>
                 <div class="row">
@@ -163,7 +197,9 @@
                                 <option value="Phone">Phone</option>
                                 <option value="On Site">On Site</option>
                                 <option value="Video">Video</option>
+                                <option value="Translation">Translation</option>
                             </select>
+
                         </div>
                     </div>
 
@@ -191,7 +227,7 @@
                 <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
                 <div class="row">
                     <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Start Time</label>
+                        <label id="jobStartTimeLabel" class="text-muted small">Start Time</label>
                         <div class="position-relative">
                             <p class="form-display h6 mb-0" id="jobStartTime"></p>
                             <input type="datetime-local" class="form-control d-none editable-input" id="editStartTimeQuick" name="dateStartTime" />
@@ -229,6 +265,15 @@
                             <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
                         </div>
                     </div>
+
+                    <div class="col-md-6 mb-4 d-none" id="jobValueGroup">
+                        <label class="text-muted small">Job Value ($)</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobValueDisplay"></p>
+                            <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editJobValueQuick" name="estimate" />
+                        </div>
+                    </div>
+
 
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Payment Status</label>
@@ -272,36 +317,6 @@
         </div>
     </div>
 </div>
-<?= $this->Form->create(null, [
-    'url' => ['controller' => 'Jobs', 'action' => 'list'],
-    'method' => 'post'
-]) ?>
-<div class="col-12 col-lg-3 text-lg-end mb-3">
-    <?php if ($this->request->getQuery('paymentStatus') === 'cancelled_with_pay'): ?>
-        <?= $this->Html->link(
-            'Show Cancelled Without Pay',
-            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_no_pay']],
-            ['class' => 'btn btn-outline-primary w-100 w-lg-auto']
-        ) ?>
-    <?php elseif ($this->request->getQuery('paymentStatus') === 'cancelled_no_pay'): ?>
-        <?= $this->Html->link(
-            'Show Cancelled With Pay',
-            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_with_pay']],
-            ['class' => 'btn btn-outline-primary w-100 w-lg-auto']
-        ) ?>
-    <?php else: ?>
-        <?= $this->Html->link(
-            'Show Cancelled With Pay',
-            ['action' => 'list', '?' => ['paymentStatus' => 'cancelled_with_pay']],
-            ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']
-        ) ?>
-    <?php endif; ?>
-</div>
-
-
-
-<?= $this->Form->end() ?>
-
 <!-- <div class="modal fade" id="cancelFilterModal" tabindex="-1" role="dialog" aria-labelledby="jobDetailsLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content p-4">
@@ -326,6 +341,32 @@
         </div>
     </div>
 </div> -->
+<div class="modal fade" id="revertConfirmModal" tabindex="-1" role="dialog" aria-labelledby="revertModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow rounded-lg">
+            <?= $this->Form->create(null, [
+                'url' => ['controller' => 'Jobs', 'action' => 'revert'],
+                'id' => 'revertForm',
+                'type' => 'post'
+            ]) ?>
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title" id="revertModalLabel"><i class="fas fa-undo-alt mr-2"></i>Confirm Revert</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="revertModalText">Are you sure you want to revert this job?</p>
+                <?= $this->Form->control('id', ['type' => 'hidden', 'id' => 'revertJobId', 'label' => false]) ?>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <?= $this->Form->button('Yes, Revert', ['class' => 'btn btn-warning']) ?>
+            </div>
+            <?= $this->Form->end() ?>
+        </div>
+    </div>
+</div>
 
 
 <style>
@@ -360,101 +401,133 @@
 
 <script>
     $(function () {
-        $('[data-toggle="tooltip"]').tooltip();
-    });
-
-    $(document).ready(function () {
         $('#jobDetailsModal').on('show.bs.modal', function (event) {
             const button = $(event.relatedTarget);
             const modal = $(this);
+            modal.find('input:not([type="hidden"]), select, textarea').val('');
+            modal.find('.form-display').text('');
+            modal.find('#jobValueGroup').addClass('d-none');
 
             const jobId = button.data('id');
             const title = button.data('title');
             const agency = button.data('agency');
             const agencyId = button.data('agencyid');
-            const type = button.data('type'); // from the associated client
+            const type = button.data('type');
             const startTime = button.data('starttime');
-            const duration = parseFloat(button.data('duration'));
+            const duration = parseFloat(button.data('duration')) || 0;
             const rate = button.data('rate');
             const address = button.data('address');
             const notes = button.data('notes') || 'No notes';
-            const paymentStatus = button.data('paymentstatus');
+            const estimate = button.data('estimate');
+            let paymentStatus = button.data('paymentstatus') || 'Billable';
+
+            const isTranslation = title === 'Translation';
+
+            if (isTranslation) {
+                modal.find('#jobValueGroup').removeClass('d-none');
+                modal.find('#jobValueDisplay').text('$' + estimate);
+                modal.find('#editJobValueQuick').val(estimate).prop('disabled', false);
+
+                modal.find('#jobRate').closest('.mb-4').addClass('d-none');
+                modal.find('#jobDuration').closest('.mb-4').addClass('d-none');
+
+                modal.find('label[for="editStartTimeQuick"]').text('Deadline');
+                modal.find('#jobStartTimeLabel').text('Deadline');
+                $('#editStartTimeQuick').prop('disabled', true);
+                modal.find('#jobStartTime').text(new Date(startTime).toLocaleDateString('en-AU'));
+
+            } else {
+                modal.find('#jobValueGroup').addClass('d-none');
+                modal.find('#editJobValueQuick').val('').prop('disabled', true);
+
+                modal.find('#jobRate').closest('.mb-4').removeClass('d-none');
+                modal.find('#jobDuration').closest('.mb-4').removeClass('d-none');
+
+                modal.find('label[for="editStartTimeQuick"]').text('Start Time');
+                modal.find('#jobStartTimeLabel').text('Start Time');
+                $('#editStartTimeQuick').prop('disabled', false);
+
+
+                const hrs = Math.floor(duration);
+                const mins = Math.round((duration - hrs) * 60);
+                const durationText = `${hrs} hr${hrs !== 1 ? 's' : ''}${mins ? ' ' + mins + ' minutes' : ''}`;
+                modal.find('#jobDuration').text(durationText);
+                modal.find('#editDurationHoursQuick').val(hrs);
+                modal.find('#editDurationMinutesQuick').val(mins);
+
+                modal.find('#jobRate').text('$' + rate);
+                modal.find('#editRateQuick').val(rate);
+
+                const formatted = new Date(startTime).toLocaleString('en-AU', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: 'numeric', minute: '2-digit', hour12: true
+                });
+                modal.find('#jobStartTime').text(formatted);
+            }
 
             modal.find('#editJobIdQuick').val(jobId);
             modal.find('#jobTitle').text(title);
             modal.find('#editTitleQuick').val(title);
-
             modal.find('#jobAgency').text(agency);
             modal.find('#editClientQuick').val(agencyId);
-
-            // Type is always displayed as read only:
             modal.find('#jobType').text(type);
-
             modal.find('#editStartTimeQuick').val(startTime);
-            // Format date/time for display
-            const formatted = new Date(startTime).toLocaleString('en-AU', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true,
-            });
-            modal.find('#jobStartTime').text(formatted);
-
-            // Duration split to hours and minutes
-            const hrs = Math.floor(duration);
-            const mins = Math.round((duration - hrs) * 60);
-            const durationText = `${hrs} hr${hrs !== 1 ? 's' : ''}` + (mins > 0 ? ` ${mins} minutes` : '');
-
-            modal.find('#jobDuration').text(durationText);
-            modal.find('#editDurationHoursQuick').val(hrs);
-            modal.find('#editDurationMinutesQuick').val(mins);
-
-            modal.find('#jobRate').text('$' + rate);
-            modal.find('#editRateQuick').val(rate);
-
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
-
-            // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>') : 'No notes');
             modal.find('#jobNotes').html(notes);
             modal.find('#editNotesQuick').val(notes);
+            modal.find('#jobPaymentStatus').text(paymentStatus);
+            modal.find('#editPaymentStatusQuick').val(paymentStatus);
 
-            modal.find('#jobPaymentStatus').text(paymentStatus ? paymentStatus : 'Not set');
-            modal.find('#editPaymentStatusQuick').val(paymentStatus || '');
-
-            // Hide edit inputs by default
-            $('.editable-input').addClass('d-none');
-            // Show display paragraphs
-            $('.form-display').removeClass('d-none');
-            // Hide save button
-            $('#saveQuickEditBtn').addClass('d-none');
+            modal.find('.editable-input').addClass('d-none');
+            modal.find('.form-display').removeClass('d-none');
+            modal.find('#saveQuickEditBtn').addClass('d-none');
         });
-
-    });
-    $('#toggleEditBtn').on('click', function () {
-        $('.form-display').toggleClass('d-none');
-        $('.editable-input').toggleClass('d-none');
-        $('#saveQuickEditBtn').toggleClass('d-none');
-    });
-    $('#jobDetailsModal').on('hidden.bs.modal', function () {
 
         $('#toggleEditBtn').on('click', function () {
-            // Toggle all editable inputs vs. displayed text
             $('.editable-input').toggleClass('d-none');
             $('.form-display').toggleClass('d-none');
-
-            // Toggle Save button
             $('#saveQuickEditBtn').toggleClass('d-none');
+        });
+
+        $('#jobDetailsModal').on('hidden.bs.modal', function () {
+            const modal = $(this);
+            modal.find('.editable-input').addClass('d-none');
+            modal.find('.form-display').removeClass('d-none');
+            modal.find('#saveQuickEditBtn').addClass('d-none');
+            modal.find('input, select, textarea').prop('disabled', false);
+        });
+
+        $('#editTitleQuick').on('change', function () {
+            const isTranslation = $(this).val() === 'Translation';
+
+            if (isTranslation) {
+                $('#jobValueGroup').removeClass('d-none');
+                $('#editJobValueQuick').prop('disabled', false);
+
+                $('#editRateQuick, #editDurationHoursQuick, #editDurationMinutesQuick').prop('disabled', true);
+            } else {
+                $('#jobValueGroup').addClass('d-none');
+                $('#editJobValueQuick').val('').prop('disabled', true);
+
+                $('#editRateQuick, #editDurationHoursQuick, #editDurationMinutesQuick').prop('disabled', false);
+            }
+        });
+
+        $('#jobDetailsModal').on('shown.bs.modal', function () {
+            $('#editTitleQuick').trigger('change');
         });
     });
 
-    // On closing the modal, revert everything to display-only mode
-    $('#jobDetailsModal').on('hidden.bs.modal', function () {
-        $('.editable-input').addClass('d-none');
-        $('.form-display').removeClass('d-none');
-        $('#saveQuickEditBtn').addClass('d-none');
+    $('#revertConfirmModal').on('show.bs.modal', function (event) {
+        const button = $(event.relatedTarget);
+        const jobId = button.data('id');
+        const client = button.data('client');
+
+        const modal = $(this);
+        modal.find('#revertJobId').val(jobId);
+        modal.find('#revertModalText').text(`Are you sure you want to revert the job for ${client}?`);
     });
+
 </script>
 

@@ -38,6 +38,9 @@ class ClientsController extends AppController
                 ]
             ]);
         }
+        if ($clientType = $this->request->getQuery('type')) {
+            $query->where(['Clients.type' => $clientType]);
+        }
 
         $clients = $this->paginate($query);
         $this->set(compact('clients'));
@@ -220,8 +223,16 @@ class ClientsController extends AppController
             } else {
                 $this->Flash->error(__('The client could not be deleted. Please, try again.'));
             }
-        }catch (\Exception $e) {
-            $this->Flash->error(__('The client could not be deleted. Please, try again. error: ' . $e->getMessage()));
+        } catch (\Exception $e) {
+            $errorMessage = $e->getMessage();
+
+            if (str_contains($errorMessage, 'foreign key constraint fails') ||
+                str_contains($errorMessage, 'Integrity constraint violation')) {
+
+                $this->Flash->error(__('This client has associated jobs. Please delete or reassign the jobs before deleting this client.'));
+            } else {
+                $this->Flash->error(__('The client could not be deleted. Please, try again. error: ' . $errorMessage));
+            }
         }
 
 

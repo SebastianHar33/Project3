@@ -77,21 +77,19 @@
                             <th>Reference</th>
                             <td><?= h($request->reference) ?></td>
                         </tr>
+                        <?php if (strtolower($request->mode) !== 'translation'): ?>
+                            <tr>
+                                <th>Duration</th>
+                                <td><?= h($request->duration) ?> hrs</td>
+                            </tr>
+                        <?php endif; ?>
                         <tr>
-                            <th>Duration</th>
-                            <td><?= h($request->duration) ?> hrs</td>
-                        </tr>
-                        <tr>
-                            <th>Date</th>
-                            <td><?= h($request->date) ?></td>
+                            <th><?= strtolower($request->mode) === 'translation' ? 'Deadline' : 'Start Time' ?></th>
+                            <td><?= h($request->date->format($request->mode === 'Translation' ? 'd/m/Y' : 'd/m/Y g:i A')) ?></td>
                         </tr>
                         <tr>
                             <th>Created</th>
-                            <td><?= h($request->created) ?></td>
-                        </tr>
-                        <tr>
-                            <th>Modified</th>
-                            <td><?= h($request->modified) ?></td>
+                            <td><?= h($request->created->format('d/m/Y g:i A')) ?></td>
                         </tr>
                     </table>
 

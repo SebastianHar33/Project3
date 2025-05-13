@@ -6,8 +6,13 @@ namespace App\Model\Table;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 use Cake\I18n\DateTime;
+use Cake\Event\EventInterface;
+use Cake\Datasource\EntityInterface;
+use ArrayObject;
+use Cake\I18n\FrozenTime;
 
 /**
  * Jobs Model
@@ -50,6 +55,9 @@ class JobsTable extends Table
 
         $this->belongsTo('Clients', [
             'foreignKey' => 'agency_id',
+        ]);
+        $this->belongsTo('BlockedDays', [
+            'foreignKey' => 'user_id'
         ]);
     }
 
@@ -119,6 +127,43 @@ class JobsTable extends Table
     }
 
     /**
+     * beforeSave callback: fill in or recalc dateEndTime/duration.
+     */
+    public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options)
+    {
+        // 1) If no endTime provided, but we have start + duration, auto-fill it
+        if (empty($entity->dateEndTime)
+            && $entity->dateStartTime
+            && $entity->duration
+        ) {
+            $start = new FrozenTime($entity->dateStartTime);
+
+            // split duration into integer hours + minutes
+            $totalHours = (float)$entity->duration;
+            $hours = (int)floor($totalHours);
+            $minutes = (int)round(($totalHours - $hours) * 60);
+
+            // chain addHours() then addMinutes()
+            $entity->dateEndTime = $start
+                ->addHours($hours)
+                ->addMinutes($minutes);
+        }
+
+        // 2) If user did enter endTime, recalc duration (in hours)
+        if ($entity->dateEndTime && $entity->dateStartTime) {
+            $start = new FrozenTime($entity->dateStartTime);
+            $end   = new FrozenTime($entity->dateEndTime);
+            $diff  = $end->diff($start);
+
+            // days → hours, plus hours, plus minutes/60
+            $hours = $diff->days * 24 + $diff->h + ($diff->i / 60);
+            $entity->duration = $hours;
+        }
+
+        return true;
+    }
+
+    /**
      * Returns a rules checker object that will be used for validating
      * application integrity.
      *
@@ -127,7 +172,25 @@ class JobsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['agency_id'], 'Clients'), ['errorField' => 'agency_id']);
+        $rules->add($rules->existsIn(['agency_id'], 'Clients'), [
+            'errorField' => 'agency_id'
+        ]);
+
+        // new: reject any job whose start date is blocked
+        $rules->add(function (EntityInterface $entity, $options) {
+            if (empty($entity->dateStartTime) || empty($entity->user_id)) {
+                return true;
+            }
+            $blockedDays = TableRegistry::getTableLocator()
+                ->get('BlockedDays');
+            return !$blockedDays->exists([
+                'user_id'    => $entity->user_id,
+                'blocked_on' => $entity->dateStartTime->format('Y-m-d')
+            ]);
+        }, 'notOnBlockedDay', [
+            'errorField' => 'dateStartTime',
+            'message'    => 'That day is marked unavailable.'
+        ]);
 
         return $rules;
     }
