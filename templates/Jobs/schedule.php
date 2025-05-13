@@ -34,7 +34,7 @@ $prevMonth = $monthStart->modify('-1 month')->format('Y-m');
 $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 ?>
 
-<div class="container my-4">
+<div class="container-fluid mt-4">
   <h1 class="mb-4">Schedule for <?= h($monthStart->format('F Y')) ?></h1>
 
   <div class="d-flex justify-content-between align-items-center mb-3">
