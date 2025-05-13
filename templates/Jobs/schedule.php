@@ -617,29 +617,49 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
         function handleEditJobModeChange() {
             const mode = $('#editTitleQuick').val();
 
-            const $rate = $('#editRateQuick');
-            const $jobValue = $('#editJobValueQuick');
-            const $hrs = $('#editDurationHoursQuick');
-            const $mins = $('#editDurationMinutesQuick');
+            // inputs
+            const $rateInput    = $('#editRateQuick');
+            const $hoursInput   = $('#editDurationHoursQuick');
+            const $minsInput    = $('#editDurationMinutesQuick');
+            const $valueInput   = $('#editJobValueQuick');
+
+            // display paragraphs
+            const $rateDisplay  = $('#jobRate').closest('.col-md-6');
+            const $durDisplay   = $('#jobDuration').closest('.col-md-6');
+            const $valDisplay   = $('#jobValueDisplay').closest('.col-md-6');
 
             if (mode === 'Translation') {
-                $rate.prop('disabled', true).val('');
-                $hrs.prop('disabled', true).val('');
-                $mins.prop('disabled', true).val('');
-                $jobValue.prop('disabled', false);
+            // disable/clear form inputs
+            $rateInput.prop('disabled', true).val('');
+            $hoursInput.prop('disabled', true).val('');
+            $minsInput.prop('disabled', true).val('');
+            $valueInput.prop('disabled', false);
+
+            // hide display of rate & duration
+            $rateDisplay.hide();
+            $durDisplay.hide();
+            // show display of estimate
+            $valDisplay.show();
             } else {
-                $rate.prop('disabled', false);
-                $hrs.prop('disabled', false);
-                $mins.prop('disabled', false);
-                $jobValue.prop('disabled', true).val('');
+            // re-enable form inputs
+            $rateInput.prop('disabled', false);
+            $hoursInput.prop('disabled', false);
+            $minsInput.prop('disabled', false);
+            $valueInput.prop('disabled', true).val('');
+
+            // show display of rate & duration
+            $rateDisplay.show();
+            $durDisplay.show();
+            // hide display of estimate
+            $valDisplay.hide();
             }
         }
 
+        // bind it up
         $('#editTitleQuick').on('change', handleEditJobModeChange);
+        $('#jobDetailsModal').on('shown.bs.modal', handleEditJobModeChange);
 
-        $('#jobDetailsModal').on('shown.bs.modal', function () {
-            handleEditJobModeChange();
-        });
-        $('#editTitleQuick').on('change', handleEditJobModeChange);
+        // initial call in case the modal is already open
+        handleEditJobModeChange();
     });
 </script>
