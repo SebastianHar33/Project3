@@ -6,10 +6,13 @@ namespace App\Controller;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\FrozenTime;
 use Cake\I18n\DateTime;
+use Cake\Mailer\MailerAwareTrait;
 use Cake\Utility\Text;
 
 class JobsController extends AppController
 {
+    use MailerAwareTrait;
+
     /**
      * Index method
      */
@@ -51,7 +54,7 @@ class JobsController extends AppController
             $conditions['Jobs.duration <='] = $queryParams['duration_max'];
         }
         if (!empty($queryParams['pay_min'])) {
-            $conditions['Jobs.rate >='] = $query['pay_min'];
+            $conditions['Jobs.rate >='] = $queryParams['pay_min'];
         }
         if (!empty($queryParams['pay_max'])) {
             $conditions['Jobs.rate <='] = $queryParams['pay_max'];
@@ -234,33 +237,13 @@ class JobsController extends AppController
             $endTime = (clone $startTime)->modify("+{$data['duration']} hours");
 
             $blockedDays = $this->Jobs->BlockedDays->find()
-                ->where(['BlockedDays.user_id' => $userId])
+                ->where(['BlockedDays.user_id' =>$data['user_id']])
                 ->formatResults(function ($results) {
                     return $results->map(function ($row) {
                         return $row->blocked_on;
                     });
                 })
                 ->toArray();
-
-            $existingJobs = $this->Jobs->find()
-                ->select(['dateStartTime', 'duration'])
-                ->where(['Jobs.user_id' => $userId])
-                ->toArray();
-
-            $unavailableDates = [];
-            foreach ($existingJobs as $job) {
-                $startTime = new \DateTime($job->dateStartTime);
-                $endTime = clone $startTime;
-                $endTime->modify("+{$job->duration} hours");
-
-                while ($startTime <= $endTime) {
-                    $unavailableDates[] = $startTime->format('Y-m-d');
-                    $startTime->modify('+1 day');
-                }
-            }
-
-            $allUnavailableDates = array_merge($blockedDays, $unavailableDates);
-            $allUnavailableDates = array_unique($allUnavailableDates); // Remove duplicates
 
             $conflict = $this->Jobs->find()
                 ->where([
@@ -310,6 +293,7 @@ class JobsController extends AppController
         }
 
         $clients = $this->Jobs->Clients->find('list')->toArray();
+        $allUnavailableDates = $blockedDays; // Set it directly
         $this->set(compact('job', 'clients', 'allUnavailableDates'));
     }
 
@@ -317,13 +301,13 @@ class JobsController extends AppController
 {
     $this->request->allowMethod(['post']);
 
+    $reason = $this->request->getData('cancel_reason');
 
-    $job = $this->Jobs->get($id);
+    $job = $this->Jobs->get($id, contain: ['Clients']);
     if (!$job) {
         $this->Flash->error('Unable to find a job');
         return $this->redirect(['action' => 'index']);
     }
-
 
     $type = $this->request->getData('cancel_type');
     if (!in_array($type, ['with_pay','without_pay'])) {
@@ -340,6 +324,8 @@ class JobsController extends AppController
 
 
     if ($this->Jobs->save($job)) {
+        $this->getMailer('Job')->send('jobCancelled', [$job, $reason]);
+
         $this->Flash->success('The Job has been cancelled as ' . ($type === 'with_pay' ? 'Cancelled with pay' : 'Cancelled without pay'));
     } else {
         $this->Flash->error('Cancel failed, please try again.');
