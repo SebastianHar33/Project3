@@ -68,8 +68,7 @@
                                 'label' => 'Booking Date & Time',
                                 'type' => 'datetime-local',
                                 'class' => 'form-control',
-                                'min' => date('Y-m-d\TH:i'),
-                                'max' => date('Y-m-d\TH:i', strtotime('+2 weeks')),
+                                'min' => date('Y-m-d\TH:i', strtotime('+15 days')),
                                 'id' => 'appointment-date',
                                 'required' => true
                             ]) ?>
@@ -233,7 +232,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // 初始验证
-    validateDateTime();
+ 
 });
 </script>
