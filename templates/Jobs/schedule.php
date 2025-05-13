@@ -165,7 +165,7 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
               data-estimate="<?= h($job->estimate) ?>"
               >
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span>
+                <span class="flex-grow-1 text-truncate">
                     <i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?>
                     <?php if ($marker): ?>
                         <small class="multi-day-marker text-white-50 ml-1">
@@ -174,12 +174,22 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                     <?php endif; ?>
                 </span>
                 <?php if ($job->status === 'Completed'): ?>
-                  <i class="fas fa-check-circle completed-icon"></i>
+                    <i class="fas fa-check-circle completed-icon"></i>
+                <?php elseif ($job->status === 'Cancelled'): ?>
+                    <i class="fas fa-times-circle cancelled-icon"></i>
                 <?php endif; ?>
               </div>
               <small class="d-block text-white-50"><?= h($clientName) ?></small>
               <small class="d-block text-white-50"><?= h($startFmt) ?></small>
-              <small class="d-block font-weight-bold">$<?= h(number_format($value, 2)) ?></small>
+              <?php if ($job->title === 'Translation'): ?>
+                <small class="d-block font-weight-bold">
+                    $<?= h(number_format($job->estimate ?? 0, 2)) ?>
+                </small>
+              <?php else: ?>
+                <small class="d-block font-weight-bold">
+                    $<?= h(number_format($job->rate ?? 0, 2)) ?>
+                </small>
+              <?php endif; ?>
             </button>
           <?php endif; endforeach; ?>
         </td>
@@ -509,6 +519,12 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 
     .completed-icon {
         color: #28a745;
+        -webkit-text-stroke: 0.5px #000;
+        text-stroke: 1px #000;
+    }
+
+    .cancelled-icon {
+        color: #dc3545;
         -webkit-text-stroke: 0.5px #000;
         text-stroke: 1px #000;
     }
