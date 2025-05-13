@@ -420,7 +420,7 @@ class DashboardController extends AppController
     {
         // 1) Authenticate: either via session or token
         if ($token) {
-            $user = $this->Jobs->Users->findByCalendarToken($token)->firstOrFail();
+            $user = $jobsTable->Users->findByCalendarToken($token)->firstOrFail();
             $userId = $user->id;
         } else {
             $this->request->getSession()->read('Admin.User') ||
@@ -430,7 +430,7 @@ class DashboardController extends AppController
 
         // 2) Pull *future* jobs only
         $now = FrozenTime::now();
-        $jobs = $this->Jobs->find()
+        $jobs = $jobsTable->find()
             ->contain(['Clients'])
             ->where([
                 'Jobs.user_id' => $userId,
@@ -482,6 +482,84 @@ class DashboardController extends AppController
             ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
             ->withType('text/calendar')
             ->withStringBody($ics);
+    }
+
+    /**
+     * Edit method
+     *
+     * @param string|null $id Job id.
+     * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
+     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
+     */
+    public function edit($id = null)
+    {
+        if (!$this->request->getSession()->read('Admin.User')) {
+            return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+        }
+
+        if ($id === null) {
+            $id = $this->request->getData('id');
+        }
+        if ($id === null) {
+            $this->Flash->error(__('Invalid job ID.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
+        $jobsTable = $this->fetchTable('Jobs');
+        $job = $jobsTable->get($id);
+
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $data = $this->request->getData();
+
+            $isTranslation = isset($data['title']) && $data['title'] === 'Translation';
+
+            if (!$isTranslation) {
+                $hours = isset($data['duration_hours']) ? (int)$data['duration_hours'] : 0;
+                $minutes = isset($data['duration_minutes']) ? (int)$data['duration_minutes'] : 0;
+                $totalDuration = $hours + ($minutes / 60);
+
+                if ($totalDuration <= 0) {
+                    $this->Flash->error(__('Please enter a valid job duration.'));
+                    return $this->redirect($this->referer());
+                }
+
+                if (empty($data['rate'])) {
+                    $this->Flash->error(__('Please enter an hourly rate.'));
+                    return $this->redirect($this->referer());
+                }
+
+                $data['duration'] = $totalDuration;
+                $data['estimate'] = $data['rate'] * $totalDuration;
+            } else {
+                if (empty($data['estimate']) || $data['estimate'] <= 0) {
+                    $this->Flash->error(__('Please enter a valid job value for a translation job.'));
+                    return $this->redirect($this->referer());
+                }
+
+                $data['duration'] = 0;
+                $data['rate'] = null;
+            }
+
+            unset($data['duration_hours'], $data['duration_minutes']);
+
+            $job = $jobsTable->patchEntity($job, $data);
+
+            if ($jobsTable->save($job)) {
+                $this->Flash->success(__('The job has been updated.'));
+                return $this->redirect($this->referer() ?: ['action' => 'index']);
+            }
+
+            $errors = $job->getErrors();
+            if (!empty($errors['dateStartTime']['notOnBlockedDay'])) {
+                $this->Flash->error($errors['dateStartTime']['notOnBlockedDay']);
+                return $this->redirect(['action' => 'index']);
+            }
+
+        $this->Flash->error(__('The job could not be saved. Please, try again.'));
+        }
+
+        $clients = $jobsTable->Clients->find('list')->toArray();
+        $this->set(compact('job', 'clients'));
     }
 
 }

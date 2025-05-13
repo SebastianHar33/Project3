@@ -337,21 +337,13 @@
                     <i class="fas fa-briefcase text-primary mr-2"></i> Job Details
                 </h5>
                 <div class="btn-group">
-                    <?= $this->Html->link(
-                        '<i class="fas fa-link mr-1"></i> Subscribe to Calendar',
-                        '#',
-                        [
-                        'escape'            => false,
-                        'class'             => 'btn btn-large btn-light d-flex align-items-center',
-                        'id'                => 'subscribeCalBtn',
-                        'data-url-template' => $this->Url->build(['controller'=>'Jobs','action'=>'calendarFeed','__TOKEN__'])
-                        ]
-                    )?>
                     <a
                         href="#"
                         id="addGoogleBtn"
-                        data-url-template="https://calendar.google.com/calendar/r/eventedit?text=__TEXT__&dates=__DATES__&details=__DETAILS__"
+                        data-url-template="https://calendar.google.com/calendar/r/eventedit?text=__TEXT__&dates=__DATES__&details=__DETAILS__&location=__LOCATION__"
                         class="btn btn-large btn-light d-flex align-items-center"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         >
                         <i class="fas fa-calendar-plus mr-1"></i> Add to Calendar
                     </a>
@@ -1052,9 +1044,9 @@
             const rate = button.data('rate');
             const address = button.data('address');
             const notes = button.data('notes') || 'No notes';
+            const estimate = button.data('estimate') || (rate * duration).toFixed(2);
             const type = button.data('type');
             const tpl = modal.find('#exportIcsBtn').data('url-template');
-            const subTpl = modal.find('#subscribeCalBtn').data('url-template');
             const token = '<?= h($this->request->getSession()->read("Admin.User.calendar_token")) ?>';
             const estimate = button.data('estimate');
 
@@ -1076,11 +1068,10 @@
             const url  = tpl2
                 .replace('__TEXT__',    encodeURIComponent(agency))
                 .replace('__DATES__',   encodeURIComponent(dates))
-                .replace('__DETAILS__', encodeURIComponent(notes));
+                .replace('__DETAILS__', encodeURIComponent(notes))
+                .replace('__LOCATION__', encodeURIComponent(address));
 
             modal.find('#addGoogleBtn').attr('href', url);
-
-            modal.find('#subscribeCalBtn').attr('href', subTpl.replace('__TOKEN__', token));
 
             modal.find('#exportIcsBtn').attr('href', tpl.replace('__ID__', jobId));
 
@@ -1139,6 +1130,9 @@
 
             modal.find('#jobRate').text('$' + rate);
             modal.find('#editRateQuick').val(rate);
+
+            modal.find('#jobValueDisplay').text('$'+ estimate);
+            modal.find('#editJobValueQuick').val(estimate);
 
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
