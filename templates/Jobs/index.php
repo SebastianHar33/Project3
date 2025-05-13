@@ -1015,6 +1015,7 @@
             const rate = button.data('rate');
             const address = button.data('address');
             const notes = button.data('notes') || 'No notes';
+            const estimate = button.data('estimate') || (rate * duration).toFixed(2);
             const type = button.data('type');
             const tpl = modal.find('#exportIcsBtn').data('url-template');
             const token = '<?= h($this->request->getSession()->read("Admin.User.calendar_token")) ?>';
@@ -1076,6 +1077,9 @@
 
             modal.find('#jobRate').text('$' + rate);
             modal.find('#editRateQuick').val(rate);
+
+            modal.find('#jobValueDisplay').text('$'+ estimate);
+            modal.find('#editJobValueQuick').val(estimate);
 
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);

@@ -162,7 +162,8 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
               data-notes="<?= h($job->notes) ?>"
               data-type="<?= h($job->client->type ?? '') ?>"
               data-rate="<?= h($job->rate) ?>"
-            >
+              data-estimate="<?= h($job->estimate) ?>"
+              >
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span>
                     <i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?>
@@ -240,6 +241,7 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                                 <option value="Phone">Phone</option>
                                 <option value="On Site">On Site</option>
                                 <option value="Video">Video</option>
+                                <option value="Translation">Translation</option>
                             </select>
                         </div>
                     </div>
@@ -254,14 +256,12 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                             </select>
                         </div>
                     </div>
-                    <!-- Removed the select control for job type; only display value -->
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Type</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobType"></p>
-                        </div>
+                        <p class="form-display h6 mb-0" id="jobType"></p>
                     </div>
                 </div>
+
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
                 <div class="row">
@@ -272,8 +272,10 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                             <input type="datetime-local" class="form-control d-none editable-input" id="editStartTimeQuick" name="dateStartTime" />
                         </div>
                     </div>
+
                     <div class="col-md-6 mb-4">
                         <label class="text-muted small">Duration</label>
+                        <p class="form-display h6 mb-0" id="jobDuration"></p>
                         <div class="position-relative d-none editable-input" id="editDurationGroup">
                             <div class="form-row">
                                 <div class="col">
@@ -294,35 +296,37 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                                 </div>
                             </div>
                         </div>
-                        <p class="form-display h6 mb-0" id="jobDuration"></p>
                     </div>
-
 
                     <div class="col-md-6 mb-4">
-                        <label class="text-muted small">Job Value</label>
-                        <div class="position-relative">
-                            <p class="form-display h6 mb-0" id="jobRate"></p>
-                            <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
-                        </div>
+                        <label class="text-muted small">Hourly Rate ($)</label>
+                        <p class="form-display h6 mb-0" id="jobRate"></p>
+                        <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editRateQuick" name="rate" />
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Job Value ($)</label>
+                        <p class="form-display h6 mb-0" id="jobValueDisplay"></p>
+                        <input type="number" step="0.01" min="1" class="form-control d-none editable-input" id="editJobValueQuick" name="estimate" />
                     </div>
                 </div>
+
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Location & Notes</h6>
                 <div class="form-group mb-4">
                     <label class="text-muted small">Address</label>
-                    <div class="position-relative">
-                        <p class="form-display h6 mb-0" id="jobAddress"></p>
-                        <input type="text" class="form-control d-none editable-input" id="editLocationQuick" name="location" />
-                    </div>
+                    <p class="form-display h6 mb-0" id="jobAddress"></p>
+                    <input type="text" class="form-control d-none editable-input" id="editLocationQuick" name="location" />
                 </div>
                 <div class="form-group mb-0">
                     <label class="text-muted small d-block mb-2">Notes</label>
                     <div class="position-relative">
-                        <div class="p-3 bg-light rounded border-left border-primary form-display" id="jobNotes" style="white-space: pre-wrap;"></div>
+                        <div class="p-3 bg-light rounded form-display" id="jobNotes" style="white-space: pre-wrap;"></div>
                         <textarea class="form-control d-none editable-input" id="editNotesQuick" name="notes" rows="3"></textarea>
                     </div>
                 </div>
             </div>
+
             <div class="modal-footer bg-white border-top-0">
                 <button type="submit" class="btn btn-success d-none" id="saveQuickEditBtn">
                     <i class="fas fa-save mr-1"></i> Save Changes
@@ -331,6 +335,7 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                     <i class="fas fa-times mr-1"></i> Close
                 </button>
             </div>
+
             <?= $this->Form->end() ?>
         </div>
     </div>
@@ -338,15 +343,16 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 
 <div class="modal fade" id="addJobModal" tabindex="-1" role="dialog" aria-labelledby="addJobLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg rounded-lg">
-            <div class="modal-header bg-white border-bottom-0">
+        <div class="modal-content shadow-lg border-0 rounded-lg">
+            <div class="modal-header bg-white border-bottom-0 d-flex justify-content-between align-items-center">
                 <h5 class="modal-title font-weight-bold d-flex align-items-center">
                     <i class="fas fa-plus text-success mr-2"></i> Create New Job
                 </h5>
-                <button type="button" class="close text-muted" data-dismiss="modal">
-                    <span>&times;</span>
+                <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
+
             <?= $this->Form->create(null, ['url' => ['action' => 'add'], 'id' => 'jobForm']) ?>
             <div class="modal-body px-5 pt-4 pb-2">
                 <ul class="nav nav-pills justify-content-between mb-4 px-3">
@@ -367,12 +373,10 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                     <div class="form-group">
                         <?= $this->Form->control('title', [
                             'label' => 'Job Mode',
-                            'options' => ['On Site' => 'On Site', 'Phone' => 'Phone', 'Video' => 'Video'],
+                            'options' => ['On Site' => 'On Site', 'Phone' => 'Phone', 'Video' => 'Video', 'Translation' => 'Translation'],
                             'class' => 'form-control',
-                            'required' => true,
-                            'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a Job Mode</div></div>'
-                            ]
+                            'id' => 'job-title',
+                            'required' => true
                         ]) ?>
                     </div>
                     <div class="form-group">
@@ -381,13 +385,9 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                             'options' => $clients,
                             'class' => 'form-control select2',
                             'empty' => 'Select a client',
-                            'required' => true,
-                            'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a client</div></div>'
-                            ]
+                            'required' => true
                         ]) ?>
                     </div>
-                    <!-- Removed Job Type selection from the Add Job modal -->
                 </div>
                 <div class="form-step animated fadeIn d-none" id="step-2">
                     <div class="form-group">
@@ -396,10 +396,7 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                             'type' => 'datetime-local',
                             'class' => 'form-control',
                             'min' => date('Y-m-d\TH:i'),
-                            'required' => true,
-                            'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a date</div></div>'
-                            ]
+                            'required' => true
                         ]) ?>
                     </div>
                     <div class="form-group">
@@ -412,10 +409,8 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                                     'options' => ['' => ''] + array_combine(range(0, 12), range(0, 12)),
                                     'class' => 'form-control',
                                     'required' => true,
-                                    'id' => 'durationHours',
-                                    'templates' => [
-                                        'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter a value from 0 to 12 </div></div>'
-                                    ]
+                                    'default' => 0,
+                                    'id' => 'durationHours'
                                 ]) ?>
                             </div>
                             <div class="col">
@@ -425,50 +420,56 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
                                     'options' => ['0' => '0', '15' => '15', '30' => '30', '45' => '45'],
                                     'class' => 'form-control',
                                     'required' => true,
-                                    'id' => 'durationMinutes',
+                                    'id' => 'durationMinutes'
+                                ]) ?>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Hourly Rate or Job Value ($)</label>
+                        <div class="form-row">
+                            <div class="col">
+                                <?= $this->Form->control('rate', [
+                                    'label' => 'Hourly Rate',
+                                    'type' => 'number',
+                                    'class' => 'form-control',
+                                    'min' => 0,
+                                    'step' => '0.01',
+                                    'id' => 'hourlyRate'
+                                ]) ?>
+                            </div>
+                            <div class="col">
+                                <?= $this->Form->control('estimate', [
+                                    'label' => 'Job Value',
+                                    'type' => 'number',
+                                    'class' => 'form-control',
+                                    'min' => 0,
+                                    'step' => '0.01',
+                                    'id' => 'jobValue'
                                 ]) ?>
                             </div>
                         </div>
                     </div>
 
-
-                    <div class="form-group">
-                        <?= $this->Form->control('rate', [
-                            'label' => 'Hourly Pay rate ($)',
-                            'class' => 'form-control',
-                            'type' => 'number',
-                            'placeholder' => 'Enter hourly pay rate',
-                            'min' => 1,
-                            'max' => 9999,
-                            'step' => '0.01',
-                            'required' => true,
-                            'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Pay must be between $1 and $9999 per hour</div></div>'
-                            ]
-                        ]) ?>
-                    </div>
                 </div>
                 <div class="form-step animated fadeIn d-none" id="step-3">
                     <div class="form-group">
                         <?= $this->Form->control('location', [
                             'label' => 'Address',
                             'class' => 'form-control',
-                            'placeholder' => 'Enter Address',
-                            'required' => true,
-                            'templates' => [
-                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Required field: Enter Appropriate Address</div></div>'
-                            ]
+                            'required' => true
                         ]) ?>
                     </div>
                     <div class="form-group">
                         <?= $this->Form->control('notes', [
                             'label' => 'Notes',
-                            'placeholder' => 'Enter any additional information',
-                            'class' => 'form-control'
+                            'class' => 'form-control',
+                            'placeholder' => 'Enter any additional information'
                         ]) ?>
                     </div>
                 </div>
             </div>
+
             <div class="modal-footer bg-light border-top-0 d-flex justify-content-between px-4 py-3">
                 <button type="button" class="btn btn-outline-secondary" id="prevStep">Back</button>
                 <button type="button" class="btn btn-primary" id="nextStep">Next</button>
@@ -587,7 +588,8 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
             const duration = parseFloat(button.data('duration'));
             const rate = button.data('rate');
             const address = button.data('address');
-            const notes = button.data('notes');
+            const notes = button.data('notes') || 'No notes';
+            const estimate = button.data('estimate') || (rate * duration).toFixed(2);
             const type = button.data('type');
             const tpl = modal.find('#exportIcsBtn').data('url-template');
             const token = '<?= h($this->request->getSession()->read("Admin.User.calendar_token")) ?>';
@@ -650,14 +652,18 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
             modal.find('#jobRate').text('$' + rate);
             modal.find('#editRateQuick').val(rate);
 
+            modal.find('#jobValueDisplay').text('$'+ estimate);
+            modal.find('#editJobValueQuick').val(estimate);
+
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
 
-            modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
+            // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
+            modal.find('#jobNotes').html(notes);
             modal.find('#editNotesQuick').val(notes);
 
             $('.editable-input').addClass('d-none');
-            $('.editable-view').removeClass('d-none');
+            $('.form-display').removeClass('d-none');
             $('#saveQuickEditBtn').addClass('d-none');
         });
         $('#toggleEditBtn').on('click', function () {
@@ -754,5 +760,98 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         if ($(this).is(':checked')) {
             $(this).closest('label').addClass('active');
         }
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        function togglePayFields() {
+            const rate = parseFloat($('#hourlyRate').val());
+            const value = parseFloat($('#jobValue').val());
+
+            if (rate > 0) {
+                $('#jobValue').prop('disabled', true).val('');
+            } else {
+                $('#jobValue').prop('disabled', false);
+            }
+
+            if (value > 0) {
+                $('#hourlyRate').prop('disabled', true).val('');
+            } else {
+                $('#hourlyRate').prop('disabled', false);
+            }
+        }
+
+        $('#hourlyRate, #jobValue').on('input', function () {
+            togglePayFields();
+        });
+
+        togglePayFields();
+    });
+
+
+
+    $('#submitJob').on('click', function (e) {
+        if (!validatePayFields()) {
+            e.preventDefault();
+        }
+    });
+
+    $(document).ready(function () {
+        function handleJobModeChange() {
+            const mode = $('#job-title').val();
+
+            const $hourlyRate = $('#hourlyRate');
+            const $jobValue = $('#jobValue');
+            const $durationHours = $('#durationHours');
+            const $durationMinutes = $('#durationMinutes');
+
+            if (mode === 'Translation') {
+                $jobValue.prop('disabled', false);
+                $hourlyRate.prop('disabled', true).val('');
+                $durationHours.prop('disabled', true).val('');
+                $durationMinutes.prop('disabled', true).val('');
+            } else {
+                $hourlyRate.prop('disabled', false);
+                $durationHours.prop('disabled', false);
+                $durationMinutes.prop('disabled', false);
+                $jobValue.prop('disabled', true).val('');
+            }
+        }
+
+        $('#job-title').on('change', handleJobModeChange);
+        handleJobModeChange();
+    });
+
+
+</script>
+<script>
+    $(document).ready(function () {
+        function handleEditJobModeChange() {
+            const mode = $('#editTitleQuick').val();
+
+            const $rate = $('#editRateQuick');
+            const $jobValue = $('#editJobValueQuick');
+            const $hrs = $('#editDurationHoursQuick');
+            const $mins = $('#editDurationMinutesQuick');
+
+            if (mode === 'Translation') {
+                $rate.prop('disabled', true).val('');
+                $hrs.prop('disabled', true).val('');
+                $mins.prop('disabled', true).val('');
+                $jobValue.prop('disabled', false);
+            } else {
+                $rate.prop('disabled', false);
+                $hrs.prop('disabled', false);
+                $mins.prop('disabled', false);
+                $jobValue.prop('disabled', true).val('');
+            }
+        }
+
+        $('#editTitleQuick').on('change', handleEditJobModeChange);
+
+        $('#jobDetailsModal').on('shown.bs.modal', function () {
+            handleEditJobModeChange();
+        });
+        $('#editTitleQuick').on('change', handleEditJobModeChange);
     });
 </script>
