@@ -113,39 +113,40 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
             </div>
 
             <!-- 3) jobs overlapping this day -->
-             <?php foreach ($jobs as $job):
-                if (empty($job->dateStartTime)) continue;
-                $js = new FrozenTime($job->dateStartTime);
-                $je = $job->dateEndTime
-                    ? new FrozenTime($job->dateEndTime)
-                    : (clone $js)->addHours((float)$job->duration);
-                if ($js->format('Y-m-d') <= $dayStr && $je->format('Y-m-d') >= $dayStr):
-                $clientName = $job->client->name ?? $clients[$job->agency_id] ?? '—';
-                $startFmt   = $js->format('j M, H:i');
-                $value      = ($job->rate ?? 0) * ($job->duration ?? 0);
-                
-                $start = new FrozenTime($job->dateStartTime);
-                if ($job->dateEndTime) {
-                    $end = new FrozenTime($job->dateEndTime);
-                } else {
-                    $total = (float)$job->duration;
-                    $hrs   = (int)floor($total);
-                    $mins  = (int)round(($total - $hrs) * 60);
-                    $end   = $start->addHours($hrs)->addMinutes($mins);
+            <?php foreach ($jobs as $job):
+                if (empty($job->dateStartTime)) {
+                    continue;
                 }
 
-                $startDay  = $start->startOfDay();
-                $endDay    = $end->startOfDay();
-                $totalDays = $startDay->diffInDays($endDay) + 1;
-                
-                if ($totalDays > 1) {
-                    // dayStr (“YYYY-MM-DD”) is already at midnight
-                    $dayDate  = new FrozenTime($dayStr);
-                    $dayIndex = $startDay->diffInDays($dayDate) + 1;
-                    $marker   = "{$dayIndex}/{$totalDays}";
-                } else {
-                    $marker = null;
-                }
+                // 1) break duration into hours + minutes
+                $total = (float)$job->duration;
+                $hrs   = (int) floor($total);
+                $mins  = (int) round(($total - $hrs) * 60);
+
+                // 2) compute start + end once
+                $start = new FrozenTime($job->dateStartTime);
+                $end   = $job->dateEndTime
+                    ? new FrozenTime($job->dateEndTime)
+                    : (clone $start)->addHours($hrs)->addMinutes($mins);
+
+                // 3) only render if it overlaps this calendar cell
+                if ($start->format('Y-m-d') <= $dayStr && $end->format('Y-m-d') >= $dayStr):
+                    $clientName = $job->client->name ?? $clients[$job->agency_id] ?? '—';
+                    $startFmt   = $start->format('j M, H:i');
+                    $value      = ($job->rate ?? 0) * ($job->duration ?? 0);
+
+                    // 4) multi-day marker
+                    $startDay  = $start->startOfDay();
+                    $endDay    = $end  ->startOfDay();
+                    $totalDays = $startDay->diffInDays($endDay) + 1;
+
+                    if ($totalDays > 1) {
+                        $dayDate  = new FrozenTime($dayStr);
+                        $dayIndex = $startDay->diffInDays($dayDate) + 1;
+                        $marker   = "{$dayIndex}/{$totalDays}";
+                    } else {
+                        $marker = null;
+                    }
             ?>
             <button
               type="button"
