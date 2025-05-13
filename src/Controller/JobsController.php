@@ -526,6 +526,7 @@ class JobsController extends AppController
 
         // fetch overlapping jobs
         $jobs = $this->Jobs->find()
+            ->contain(['Clients'])
             ->where([
                 'Jobs.user_id'            => $userId,
                 'Jobs.dateStartTime <='   => $lastGrid->format('Y-m-d 23:59:59'),
