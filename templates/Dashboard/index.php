@@ -6,6 +6,8 @@
  * @var iterable<\App\Model\Entity\Job> $weekJobs
  */
 use Cake\I18n\FrozenTime;
+
+$todayStr = FrozenTime::now()->format('Y-m-d');
 ?>
 
 <div class="container-fluid mt-4">
@@ -165,7 +167,9 @@ use Cake\I18n\FrozenTime;
                         $dayStr = $day->format('Y-m-d');
                         $isBlocked  = in_array($dayStr, $blockedDays, true);
                     ?>
-                    <td class="schedule-cell position-relative <?= $isBlocked ? 'blocked-cell' : '' ?>"
+                    <td class="schedule-cell position-relative 
+                        <?= $isBlocked ? 'blocked-cell' : '' ?>
+                        <?= $dayStr === $todayStr ? ' today-cell' : '' ?>"
                         style="height:180px; vertical-align:top; overflow:hidden;">
 
                         <!-- 1) fixed day number -->
@@ -536,145 +540,6 @@ use Cake\I18n\FrozenTime;
     </div>
 </div>
 
-<div class="modal fade" id="addJobModal" tabindex="-1" role="dialog" aria-labelledby="addJobLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content shadow-lg border-0 rounded-lg">
-            <div class="modal-header bg-white border-bottom-0 d-flex justify-content-between align-items-center">
-                <h5 class="modal-title font-weight-bold d-flex align-items-center">
-                    <i class="fas fa-plus text-success mr-2"></i> Create New Job
-                </h5>
-                <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <?= $this->Form->create(null, ['url' => ['action' => 'add'], 'id' => 'jobForm']) ?>
-            <div class="modal-body px-5 pt-4 pb-2">
-                <ul class="nav nav-pills justify-content-between mb-4 px-3">
-                    <li class="nav-item text-center">
-                        <span class="step-circle active">1</span>
-                        <small class="d-block mt-1">Job & Client</small>
-                    </li>
-                    <li class="nav-item text-center">
-                        <span class="step-circle">2</span>
-                        <small class="d-block mt-1">Date & Rate</small>
-                    </li>
-                    <li class="nav-item text-center">
-                        <span class="step-circle">3</span>
-                        <small class="d-block mt-1">Location</small>
-                    </li>
-                </ul>
-                <div class="form-step animated fadeIn" id="step-1">
-                    <div class="form-group">
-                        <?= $this->Form->control('title', [
-                            'label' => 'Job Mode',
-                            'options' => ['On Site' => 'On Site', 'Phone' => 'Phone', 'Video' => 'Video', 'Translation' => 'Translation'],
-                            'class' => 'form-control',
-                            'id' => 'job-title',
-                            'required' => true
-                        ]) ?>
-                    </div>
-                    <div class="form-group">
-                        <?= $this->Form->control('agency_id', [
-                            'label' => 'Client',
-                            'options' => $clients,
-                            'class' => 'form-control select2',
-                            'empty' => 'Select a client',
-                            'required' => true
-                        ]) ?>
-                    </div>
-                </div>
-                <div class="form-step animated fadeIn d-none" id="step-2">
-                    <div class="form-group">
-                        <?= $this->Form->control('dateStartTime', [
-                            'label' => 'Start Time',
-                            'type' => 'datetime-local',
-                            'class' => 'form-control',
-                            'min' => date('Y-m-d\TH:i'),
-                            'required' => true
-                        ]) ?>
-                    </div>
-                    <div class="form-group">
-                        <label for="durationGroup">Duration</label>
-                        <div class="form-row" id="durationGroup">
-                            <div class="col">
-                                <?= $this->Form->control('duration_hours', [
-                                    'label' => 'Hours',
-                                    'type' => 'select',
-                                    'options' => ['' => ''] + array_combine(range(0, 12), range(0, 12)),
-                                    'class' => 'form-control',
-                                    'required' => true,
-                                    'default' => 0,
-                                    'id' => 'durationHours'
-                                ]) ?>
-                            </div>
-                            <div class="col">
-                                <?= $this->Form->control('duration_minutes', [
-                                    'label' => 'Minutes',
-                                    'type' => 'select',
-                                    'options' => ['0' => '0', '15' => '15', '30' => '30', '45' => '45'],
-                                    'class' => 'form-control',
-                                    'required' => true,
-                                    'id' => 'durationMinutes'
-                                ]) ?>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Hourly Rate or Job Value ($)</label>
-                        <div class="form-row">
-                            <div class="col">
-                                <?= $this->Form->control('rate', [
-                                    'label' => 'Hourly Rate',
-                                    'type' => 'number',
-                                    'class' => 'form-control',
-                                    'min' => 0,
-                                    'step' => '0.01',
-                                    'id' => 'hourlyRate'
-                                ]) ?>
-                            </div>
-                            <div class="col">
-                                <?= $this->Form->control('estimate', [
-                                    'label' => 'Job Value',
-                                    'type' => 'number',
-                                    'class' => 'form-control',
-                                    'min' => 0,
-                                    'step' => '0.01',
-                                    'id' => 'jobValue'
-                                ]) ?>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-                <div class="form-step animated fadeIn d-none" id="step-3">
-                    <div class="form-group">
-                        <?= $this->Form->control('location', [
-                            'label' => 'Address',
-                            'class' => 'form-control',
-                            'required' => true
-                        ]) ?>
-                    </div>
-                    <div class="form-group">
-                        <?= $this->Form->control('notes', [
-                            'label' => 'Notes',
-                            'class' => 'form-control',
-                            'placeholder' => 'Enter any additional information'
-                        ]) ?>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer bg-light border-top-0 d-flex justify-content-between px-4 py-3">
-                <button type="button" class="btn btn-outline-secondary" id="prevStep">Back</button>
-                <button type="button" class="btn btn-primary" id="nextStep">Next</button>
-                <?= $this->Form->button('Submit', ['class' => 'btn btn-success d-none', 'id' => 'submitJob']) ?>
-            </div>
-            <?= $this->Form->end() ?>
-        </div>
-    </div>
-</div>
-
 <style>
   .schedule-cell {
     position: relative;
@@ -728,6 +593,11 @@ use Cake\I18n\FrozenTime;
         background-color: #f8d7da;
     }
 
+    .today-cell {
+        border: 2px solid #28a745;
+        box-shadow: inset 0 0 0 3px #28a745;
+    }
+
     .block-day-btn {
         position: absolute;
         bottom: 4px;
@@ -769,6 +639,11 @@ use Cake\I18n\FrozenTime;
     .calendar-table {
         min-width: 700px;
         table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
 
 
@@ -902,38 +777,6 @@ use Cake\I18n\FrozenTime;
     });
 </script>
 <script>
-    $(document).ready(function () {
-        function togglePayFields() {
-            const rate = parseFloat($('#hourlyRate').val());
-            const value = parseFloat($('#jobValue').val());
-
-            if (rate > 0) {
-                $('#jobValue').prop('disabled', true).val('');
-            } else {
-                $('#jobValue').prop('disabled', false);
-            }
-
-            if (value > 0) {
-                $('#hourlyRate').prop('disabled', true).val('');
-            } else {
-                $('#hourlyRate').prop('disabled', false);
-            }
-        }
-
-        $('#hourlyRate, #jobValue').on('input', function () {
-            togglePayFields();
-        });
-
-        togglePayFields();
-    });
-
-
-
-    $('#submitJob').on('click', function (e) {
-        if (!validatePayFields()) {
-            e.preventDefault();
-        }
-    });
 
     $(document).ready(function () {
         function handleJobModeChange() {
@@ -960,7 +803,6 @@ use Cake\I18n\FrozenTime;
         $('#job-title').on('change', handleJobModeChange);
         handleJobModeChange();
     });
-
 
 </script>
 <script>

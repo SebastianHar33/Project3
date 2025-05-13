@@ -381,6 +381,7 @@ class JobsController extends AppController
 
                 $data['duration'] = $totalDuration;
                 $data['estimate'] = $data['rate'] * $totalDuration;
+                $data['dateEndTime'] = null;
             } else {
                 if (empty($data['estimate']) || $data['estimate'] <= 0) {
                     $this->Flash->error(__('Please enter a valid job value for a translation job.'));
