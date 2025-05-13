@@ -266,34 +266,61 @@
                     </div>
                 <?php endif; ?>
                 <?php foreach ($allJobs as $job): ?>
-                    <div class="modal fade" id="cancelModal-<?= $job->id ?>" tabindex="-1">
-                    <div class="modal-dialog">
-                    <div class="modal-content">
-                    <?= $this->Form->create(null, [
-                        'url' => ['action' => 'cancel', $job->id],
-                        'method' => 'post'
-                    ]) ?>
-                    <div class="modal-header">
-                    <h5 class="modal-title">Cancel Job #<?= $job->id ?></h5>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Please choose the cancellation method:</p>
-                    <?= $this->Form->control('cancel_type', [
-                        'type' => 'select',
-                        'options' => ['with_pay' => 'Cancel with Pay', 'without_pay' => 'Cancel without Pay'],
-                        'label' => false,
-                        'empty' => 'Select a type',
-                        'class' => 'form-control'
-                    ]) ?>
-                </div>
-                <div class="modal-footer">
-                    <?= $this->Form->button(__('Confirm cancellation'), ['class'=>'btn btn-primary']) ?>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
-                <?= $this->Form->end() ?>
-                    </div>
-                    </div>
+                    <div class="modal fade" id="cancelModal-<?= $job->id ?>" tabindex="-1" role="dialog" aria-labelledby="cancelJobLabel-<?= $job->id ?>" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content shadow rounded-lg border-0">
+                                <?= $this->Form->create(null, [
+                                    'url' => ['action' => 'cancel', $job->id],
+                                    'method' => 'post'
+                                ]) ?>
+
+                                <div class="modal-header bg-white border-bottom-0">
+                                    <h5 class="modal-title font-weight-bold" id="cancelJobLabel-<?= $job->id ?>">
+                                        Cancel Job for <?= h($clients[$job->agency_id] ?? 'Unknown') ?>
+                                    </h5>
+                                    <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+
+                                <div class="modal-body px-4 py-3">
+                                    <div class="mb-3">
+                                        <p class="mb-2 font-weight-bold">Please choose the cancellation method:</p>
+                                        <?= $this->Form->control('cancel_type', [
+                                            'type' => 'select',
+                                            'options' => ['with_pay' => 'Cancel with Pay', 'without_pay' => 'Cancel without Pay'],
+                                            'label' => false,
+                                            'empty' => 'Select a type',
+                                            'class' => 'form-control',
+                                            'required' => true
+                                        ]) ?>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <?= $this->Form->control('cancel_reason', [
+                                            'type' => 'textarea',
+                                            'label' => 'Reason for Cancellation',
+                                            'class' => 'form-control',
+                                            'required' => true,
+                                            'rows' => 4,
+                                            'placeholder' => 'Provide a reason for cancelling this job...'
+                                        ]) ?>
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer bg-light border-top-0 d-flex justify-content-between">
+                                    <?= $this->Form->button('Confirm Cancellation', [
+                                        'escape' => false,
+                                        'class' => 'btn btn-danger font-weight-bold'
+                                    ]) ?>
+                                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+                                        <i class="fas fa-times mr-1"></i> Close
+                                    </button>
+                                </div>
+
+                                <?= $this->Form->end() ?>
+                            </div>
+                        </div>
                     </div>
 
             <?php endforeach; ?>

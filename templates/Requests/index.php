@@ -58,7 +58,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0"><?= __('All Requests') ?></h5>
+            <h5 class="card-title mb-0"><?= ($this->request->getQuery('status')) === 'rejected' ? __('Rejected Requests') : __('All Requests') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">

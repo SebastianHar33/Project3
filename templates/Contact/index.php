@@ -60,7 +60,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h5 class="card-title mb-0"><?= __('Contact Enquiries') ?></h5>
+            <h5 class="card-title mb-0"><?= ($this->request->getQuery('archived')) === '1' ? __('Archived Enquiries') : __('Active Enquiries') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -84,9 +84,9 @@
                             <td><?= h($entry->created) ?></td>
                             <td>
                                 <?php if ($entry->sent): ?>
-                                    <span class="badge badge-success">Yes</span>
+                                    Yes
                                 <?php else: ?>
-                                    <span class="badge badge-warning">No</span>
+                                    No
                                 <?php endif; ?>
                             </td>
                             <td>

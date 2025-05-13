@@ -56,6 +56,9 @@ class JobsTable extends Table
         $this->belongsTo('Clients', [
             'foreignKey' => 'agency_id',
         ]);
+        $this->belongsTo('BlockedDays', [
+            'foreignKey' => 'user_id'
+        ]);
     }
 
     /**
@@ -134,31 +137,31 @@ class JobsTable extends Table
             && $entity->duration
         ) {
             $start = new FrozenTime($entity->dateStartTime);
-    
+
             // split duration into integer hours + minutes
             $totalHours = (float)$entity->duration;
             $hours = (int)floor($totalHours);
             $minutes = (int)round(($totalHours - $hours) * 60);
-    
+
             // chain addHours() then addMinutes()
             $entity->dateEndTime = $start
                 ->addHours($hours)
                 ->addMinutes($minutes);
         }
-    
+
         // 2) If user did enter endTime, recalc duration (in hours)
         if ($entity->dateEndTime && $entity->dateStartTime) {
             $start = new FrozenTime($entity->dateStartTime);
             $end   = new FrozenTime($entity->dateEndTime);
             $diff  = $end->diff($start);
-    
+
             // days → hours, plus hours, plus minutes/60
             $hours = $diff->days * 24 + $diff->h + ($diff->i / 60);
             $entity->duration = $hours;
         }
-    
+
         return true;
-    }    
+    }
 
     /**
      * Returns a rules checker object that will be used for validating

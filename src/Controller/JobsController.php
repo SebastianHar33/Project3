@@ -233,6 +233,35 @@ class JobsController extends AppController
             $startTime = new \DateTime($data['dateStartTime']);
             $endTime = (clone $startTime)->modify("+{$data['duration']} hours");
 
+            $blockedDays = $this->Jobs->BlockedDays->find()
+                ->where(['BlockedDays.user_id' => $userId])
+                ->formatResults(function ($results) {
+                    return $results->map(function ($row) {
+                        return $row->blocked_on;
+                    });
+                })
+                ->toArray();
+
+            $existingJobs = $this->Jobs->find()
+                ->select(['dateStartTime', 'duration'])
+                ->where(['Jobs.user_id' => $userId])
+                ->toArray();
+
+            $unavailableDates = [];
+            foreach ($existingJobs as $job) {
+                $startTime = new \DateTime($job->dateStartTime);
+                $endTime = clone $startTime;
+                $endTime->modify("+{$job->duration} hours");
+
+                while ($startTime <= $endTime) {
+                    $unavailableDates[] = $startTime->format('Y-m-d');
+                    $startTime->modify('+1 day');
+                }
+            }
+
+            $allUnavailableDates = array_merge($blockedDays, $unavailableDates);
+            $allUnavailableDates = array_unique($allUnavailableDates); // Remove duplicates
+
             $conflict = $this->Jobs->find()
                 ->where([
                     'Jobs.user_id' => $data['user_id'],
@@ -247,6 +276,17 @@ class JobsController extends AppController
 
             if ($conflict) {
                 $this->Flash->error(__('You already have a job that overlaps with this time slot.'));
+                return $this->redirect($this->referer());
+            }
+            $blockedDay = $this->Jobs->BlockedDays->find()
+                ->where([
+                    'BlockedDays.user_id' => $data['user_id'],
+                    'BlockedDays.blocked_on' => $startTime->format('Y-m-d')
+                ])
+                ->first();
+
+            if ($blockedDay) {
+                $this->Flash->error(__('You cannot schedule a job on a blocked day.'));
                 return $this->redirect($this->referer());
             }
 
@@ -270,7 +310,7 @@ class JobsController extends AppController
         }
 
         $clients = $this->Jobs->Clients->find('list')->toArray();
-        $this->set(compact('job', 'clients'));
+        $this->set(compact('job', 'clients', 'allUnavailableDates'));
     }
 
     public function cancel($id = null)
@@ -300,7 +340,7 @@ class JobsController extends AppController
 
 
     if ($this->Jobs->save($job)) {
-        $this->Flash->success('jobs have been cancelled：' . ($type === 'with_pay' ? 'with pay' : 'without pay'));
+        $this->Flash->success('The Job has been cancelled as' . ($type === 'with_pay' ? 'Cancelled with pay' : 'Cancelled without pay'));
     } else {
         $this->Flash->error('Cancel failed, please try again.');
     }

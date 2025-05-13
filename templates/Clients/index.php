@@ -28,13 +28,21 @@
         <div class="col-12 col-lg-9">
             <?= $this->Form->create(null, ['type' => 'get']) ?>
             <div class="input-group h-100 shadow-sm">
-                <input type="search" name="search" class="form-control" placeholder="<?= __('Search Clients') ?>"
-                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="<?= __('Search Clients') ?>" />
-                <button class="btn btn-outline-primary" type="submit" aria-label="<?= __('Search') ?>">
-                    <i class="bi bi-search"></i>
-                </button>
-                <?= $this->Html->link(__('Reset'), ['action' => 'index'], ['class' => 'btn btn-outline-secondary']) ?>
+                <input type="search" name="search" class="form-control" placeholder="<?= __('Search Enquiries') ?>"
+                       value="<?= h($this->request->getQuery('search')) ?>" aria-label="Search Enquiries" style="flex: 3; font-weight: 500;" />
+
+                <select name="type" class="form-control" style="flex: 1;">
+                    <option value=""><?= __('Client Type') ?></option>
+                    <option value="Agency" <?= $this->request->getQuery('type') === 'Agency' ? 'selected' : '' ?>><?= __('Agency') ?></option>
+                    <option value="Private" <?= $this->request->getQuery('type') === 'Private' ? 'selected' : '' ?>><?= __('Private') ?></option>
+                </select>
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+                <?php
+                $resetParams = ['action' => 'index'];
+                ?>
+                <?= $this->Html->link(__('Reset'), $resetParams, ['class' => 'btn btn-outline-secondary']) ?>
             </div>
+
             <?= $this->Form->end() ?>
         </div>
         <div class="col-12 col-lg-3 text-lg-end">
@@ -366,6 +374,7 @@
     </div>
 </div>
 
+
 <?= $this->Html->scriptBlock(<<<'JS'
     // For Client Quick Edit Modal
     $(document).ready(function () {
@@ -473,7 +482,6 @@
             form.appendTo('body').submit();
         });
     });
-
     $(document).ready(function(){
         $('#relatedJobsTable').DataTable({
             "paging": true,
