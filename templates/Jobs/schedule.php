@@ -38,7 +38,7 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
   <h1 class="mb-4">Schedule for <?= h($monthStart->format('F Y')) ?></h1>
 
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <?= $this->Html->link('« Previous',
+    <?= $this->Html->link('Previous',
           ['action'=>'schedule','?' => ['date'=> $prevMonth . '-01']],
           ['class'=>'btn btn-outline-primary']
         ) ?>
@@ -55,14 +55,14 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         </div>
       </div>
     </form>
-    <?= $this->Html->link('Next »',
+    <?= $this->Html->link('Next',
           ['action'=>'schedule','?' => ['date'=> $nextMonth . '-01']],
           ['class'=>'btn btn-outline-primary']
         ) ?>
   </div>
 
-  <div class="table-responsive">
-  <table class="table table-bordered text-center mb-0"
+  <div class="table-responsive calendar-wrapper">
+  <table class="table table-bordered text-center mb-0 calendar-table"
          style="table-layout:fixed; width:100%">
     <thead class="thead-light">
       <tr>
@@ -563,6 +563,18 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
         font-size: 0.8rem;
         opacity: 0.85;
         color:rgb(251, 255, 0) !important;
+    }
+
+    /* Always allow horizontal scroll on mobile */
+    .calendar-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Make the calendar “stick” at a reasonable width so it never squashes too far */
+    .calendar-table {
+        min-width: 700px;
+        table-layout: fixed;
     }
 
 </style>

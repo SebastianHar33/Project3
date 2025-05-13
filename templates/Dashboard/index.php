@@ -140,8 +140,8 @@ use Cake\I18n\FrozenTime;
             <h6 class="font-weight-bold text-primary mb-0">This Week’s Schedule</h6>
         </div>
         <div class="card-body p-2">
-            <div class="table-responsive">
-            <table class="table table-bordered text-center mb-0"
+            <div class="table-responsive calendar-wrapper">
+            <table class="table table-bordered text-center mb-0 calendar-table"
                     style="table-layout:fixed; width:100%">
                 <thead class="thead-light">
                 <tr>
@@ -741,6 +741,19 @@ use Cake\I18n\FrozenTime;
         opacity: 0.85;
         color:rgb(251, 255, 0) !important;
     }
+
+    /* Always allow horizontal scroll on mobile */
+    .calendar-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Make the calendar “stick” at a reasonable width so it never squashes too far */
+    .calendar-table {
+        min-width: 700px;
+        table-layout: fixed;
+    }
+
 
 </style>
 
