@@ -9,7 +9,7 @@ class JobMailer extends Mailer
     {
 
         $this
-            ->setTo($job->email)
+            ->setTo(\Cake\Core\Configure::read('ContactEmail.to'))
             ->setFrom('no-reply@easyworks.com')
             ->setSubject('Job Cancellation Notification')
             ->setEmailFormat('both')
