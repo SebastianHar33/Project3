@@ -55,8 +55,7 @@
                                 'class' => 'form-control date-time-picker',
                                 'placeholder' => 'Select a deadline',
                                 'id' => 'date-picker',
-                                'min' => date('Y-m-d'),
-                                'max' => date('Y-m-d', strtotime('+14 days')),
+                                'min' => date('Y-m-d', strtotime('+15 days')),
                                 'required' => true
                             ]) ?>
                             <div id="date-error" class="text-danger" style="display: none;"></div>
@@ -212,8 +211,6 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
         }
     });
-    
-    // 初始验证
-    validateDate();
+ 
 });
 </script>
