@@ -184,17 +184,34 @@ class DashboardController extends AppController
         }
 
         $jobsToday = $jobsTable->find()
-            ->where([
-                'user_id' => $userId,
-                'dateStartTime >=' => $startOfDay,
-                'dateStartTime <=' => $endOfDay,
-                'OR' => [
-                    ['status IS' => null],
-                    ['status !=' => 'Completed']
-                ]
-            ])
-            ->orderBy(['dateStartTime' => 'ASC'])
-            ->all();
+        ->where(['Jobs.user_id' => $userId])
+        // only non‐completed:
+        ->andWhere([
+            'OR' => [
+                ['Jobs.status IS'    => null],
+                ['Jobs.status !='    => 'Completed'],
+            ]
+        ])
+        // overlapping today
+        ->andWhere([
+            'OR' => [
+                // case 1: it starts today
+                [
+                    'Jobs.dateStartTime >=' => $startOfDay,
+                    'Jobs.dateStartTime <=' => $endOfDay,
+                ],
+                // case 2: it started before today and hasn’t ended yet (or has open end)
+                [
+                    'Jobs.dateStartTime <'  => $startOfDay,
+                    'OR' => [
+                        ['Jobs.dateEndTime >='    => $startOfDay],
+                        ['Jobs.dateEndTime IS'    => null],
+                    ]
+                ],
+            ]
+        ])
+        ->order(['Jobs.dateStartTime' => 'ASC'])
+        ->all();
 
 
         $this->set(compact(
@@ -462,6 +479,7 @@ class DashboardController extends AppController
 
                 $data['duration'] = $totalDuration;
                 $data['estimate'] = $data['rate'] * $totalDuration;
+                $data['dateEndTime'] = null;
             } else {
                 if (empty($data['estimate']) || $data['estimate'] <= 0) {
                     $this->Flash->error(__('Please enter a valid job value for a translation job.'));
