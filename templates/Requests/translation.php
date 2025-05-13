@@ -189,12 +189,6 @@ document.addEventListener('DOMContentLoaded', function() {
             return false;
         }
         
-        if (selectedDate > twoWeeksLater) {
-            dateError.textContent = 'Cannot select a date more than two weeks in the future';
-            dateError.style.display = 'block';
-            return false;
-        }
-        
         if (isDateBlocked(selectedDate)) {
             dateError.textContent = 'This date is unavailable, please select another date';
             dateError.style.display = 'block';

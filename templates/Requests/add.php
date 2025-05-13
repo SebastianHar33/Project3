@@ -192,11 +192,6 @@ document.addEventListener('DOMContentLoaded', function() {
             return false;
         }
         
-        if (selectedDateTime > twoWeeksLater) {
-            dateError.textContent = 'Cannot select a time more than two weeks in the future';
-            dateError.style.display = 'block';
-            return false;
-        }
         
         if (durationHours <= 0) {
             dateError.textContent = 'Please enter a valid duration';
