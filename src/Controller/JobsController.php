@@ -340,7 +340,7 @@ class JobsController extends AppController
 
 
     if ($this->Jobs->save($job)) {
-        $this->Flash->success('The Job has been cancelled as' . ($type === 'with_pay' ? 'Cancelled with pay' : 'Cancelled without pay'));
+        $this->Flash->success('The Job has been cancelled as ' . ($type === 'with_pay' ? 'Cancelled with pay' : 'Cancelled without pay'));
     } else {
         $this->Flash->error('Cancel failed, please try again.');
     }
