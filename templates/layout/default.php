@@ -47,16 +47,14 @@
             </div>
             <div class="sidebar-brand-text mx-3"><?= $this->ContentBlock->text('website-title'); ?></div>
         </a>
-
-        <hr class="sidebar-divider my-0">
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build('/dashboard') ?>">
                 <i class="fas fa-fw fa-tachometer-alt"></i>
                 <span>Dashboard</span>
             </a>
         </li>
+        <hr class="sidebar-divider d-none d-md-block">
 
-        <hr class="sidebar-divider">
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Jobs', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-briefcase"></i>
@@ -77,28 +75,28 @@
             </a>
         </li>
 
-        <hr class="sidebar-divider">
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Payment', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-dollar-sign"></i>
                 <span>Payments</span>
             </a>
         </li>
-        <hr class="sidebar-divider">
+        <hr class="sidebar-divider d-none d-md-block">
+
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-dollar-sign"></i>
                 <span>Enquiry List</span>
             </a>
         </li>
-        <hr class="sidebar-divider">
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-dollar-sign"></i>
                 <span>Job Request List</span>
             </a>
         </li>
-        <hr class="sidebar-divider">
+        <hr class="sidebar-divider d-none d-md-block">
+
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index', 'plugin' => false]) ?>">
                 <i class="fa-solid fa-users"></i>
@@ -111,7 +109,8 @@
                 <span>Add Client</span>
             </a>
         </li>
-        <hr class="sidebar-divider">
+        <hr class="sidebar-divider d-none d-md-block">
+
         <?php if ($this->request->getSession()->read('Admin.User')): ?>
             <li class="nav-item">
                 <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile', 'plugin' => false]) ?>">
@@ -126,7 +125,12 @@
                 </a>
             </li>
         <?php endif; ?>
-
+        <li class="nav-item">
+            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'guide', 'plugin' => false]) ?>">
+                <i class="fa-solid fa-book"></i>
+                <span>User Guide</span>
+            </a>
+        </li>
         <hr class="sidebar-divider d-none d-md-block">
 
         <div class="text-center d-none d-md-inline">

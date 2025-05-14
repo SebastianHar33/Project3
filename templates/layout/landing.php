@@ -71,7 +71,7 @@
                     Design by <a href="https://templatemo.com" target="_blank" rel="nofollow" class="text-white text-decoration-underline">TemplateMo</a>
                 </p>
             </div>
-            <div class="col-lg-6 text-lg-end">
+            <!--<div class="col-lg-6 text-lg-end">
                 <ul class="list-inline mb-0 small">
                     <li class="list-inline-item">
                         <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'privacy']) ?>" class="text-white text-decoration-none">Privacy Policy</a>
@@ -81,7 +81,7 @@
                         <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'terms']) ?>" class="text-white text-decoration-none">Terms & Conditions</a>
                     </li>
                 </ul>
-            </div>
+            </div>-->
         </div>
     </div>
 </footer>
