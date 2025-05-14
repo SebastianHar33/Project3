@@ -298,14 +298,19 @@ ul.pagination li.page-item.disabled span {
             for (let job of jobs) {
                 const date = new Date(job.dateStartTime);
                 const day = date.getDate();
-                let earnings = job.rate * job.duration;
-                if(job.title === "Translation"){
-                    earnings   = job.estimate;
+
+                let earnings = 0;
+                if (job.title === "Translation") {
+                    earnings = Number(job.estimate ?? 0);
+                } else {
+                    earnings = Number(job.rate ?? 0) * Number(job.duration ?? 0);
                 }
+
                 summary[day] = (summary[day] || 0) + earnings;
             }
             return summary;
         }
+
 
         const completedTotals = summarizeJobs(completedData);
         const pendingTotals = summarizeJobs(pendingData);
@@ -333,7 +338,7 @@ ul.pagination li.page-item.disabled span {
                         label: "Completed Earnings",
                         backgroundColor: "#1cc88a",
                         data: completedY,
-                       
+
                     },
                     {
                         label: "Canceled Earnings",

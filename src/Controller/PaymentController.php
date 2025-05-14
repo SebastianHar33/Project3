@@ -63,11 +63,12 @@ class PaymentController extends AppController
         $pendingJobs = $jobsTable->find()
             ->where([
                 'user_id' => $userId,
-                'status' => 'Upcoming',
+                'status IN' => ['Upcoming', 'pending', 'Pending'],
                 'YEAR(dateStartTime)' => $year,
                 'MONTH(dateStartTime)' => $month
             ])
             ->all();
+
         $cancelJobs = $jobsTable->find()
             ->where([
                 'user_id' => $userId,
