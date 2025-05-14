@@ -94,7 +94,7 @@ ul.pagination li.page-item.disabled span {
             <div class="card shadow-sm border-0">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="text-muted font-weight-bold mb-0">🎯 Monthly Target — <?= $selectedDate->format('F Y') ?></h6>
+                        <h6 class="text-muted font-weight-bold mb-0">🎯 Monthly Earning — <?= $selectedDate->format('F Y') ?></h6>
                         <?php if ($progress >= 100): ?>
                             <span class="badge badge-success">Target Hit!</span>
                         <?php endif; ?>
