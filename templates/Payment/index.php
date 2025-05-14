@@ -149,7 +149,14 @@ ul.pagination li.page-item.disabled span {
 
             <ul class="list-group mb-3">
                 <?php foreach ($payment as $job): ?>
-                    <?php $estimate = $job->rate * $job->duration; ?>
+                    <?php
+                        if ($job->title === 'Translation') {
+                            $estimate = $job->estimate;
+                        } else {
+                            $estimate = $job->rate * $job->duration;
+                        }
+                    ?>
+
 
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
