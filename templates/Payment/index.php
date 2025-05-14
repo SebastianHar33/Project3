@@ -124,6 +124,10 @@ ul.pagination li.page-item.disabled span {
             <input type="checkbox" class="custom-control-input" id="togglePending" checked>
             <label class="custom-control-label" for="togglePending">Upcoming</label>
         </div>
+        <div class="custom-control custom-switch">
+            <input type="checkbox" class="custom-control-input" id="toggleCanceled" checked>
+            <label class="custom-control-label" for="toggleCanceled">Canceled</label>
+        </div>
     </div>
 
     <!-- Chart Section -->
@@ -281,13 +285,16 @@ ul.pagination li.page-item.disabled span {
     document.addEventListener('DOMContentLoaded', function () {
         const completedData = <?= json_encode($completedJobs) ?>;
         const pendingData = <?= json_encode($pendingJobs) ?>;
-
+        const cancelData = <?= json_encode($cancelJobs) ?>;
         function summarizeJobs(jobs) {
             const summary = {};
             for (let job of jobs) {
                 const date = new Date(job.dateStartTime);
                 const day = date.getDate();
-                const earnings = job.rate * job.duration;
+                let earnings = job.rate * job.duration;
+                if(job.title === "Translation"){
+                    earnings   = job.estimate;
+                }
                 summary[day] = (summary[day] || 0) + earnings;
             }
             return summary;
@@ -295,13 +302,14 @@ ul.pagination li.page-item.disabled span {
 
         const completedTotals = summarizeJobs(completedData);
         const pendingTotals = summarizeJobs(pendingData);
+        const cancelTotals = summarizeJobs(cancelData);
 
         const allDays = [...new Set([...Object.keys(pendingTotals), ...Object.keys(completedTotals)].map(Number))].sort((a, b) => a - b);
         const monthname = '<?= $selectedDate->format('F') ?>';
-        console.log(monthname)
         const xAxisData = allDays.map(day => `${monthname} ${day}`);
         const completedY = allDays.map(day => completedTotals[day] || 0);
         const pendingY = allDays.map(day => pendingTotals[day] || 0);
+        const cancelY = allDays.map(day => cancelTotals[day] || 0);
 
         const ctx = document.getElementById("myBarChart");
         const myBarChart = new Chart(ctx, {
@@ -312,21 +320,25 @@ ul.pagination li.page-item.disabled span {
                     {
                         label: "Upcoming Earnings",
                         backgroundColor: "#f6c23e",
-                        data: pendingY
+                        data: pendingY,
                     },
                     {
                         label: "Completed Earnings",
                         backgroundColor: "#1cc88a",
-                        data: completedY
+                        data: completedY,
+                       
+                    },
+                    {
+                        label: "Canceled Earnings",
+                        backgroundColor: "#f33838",
+                        data: cancelY,
                     }
                 ]
             },
             options: {
                 maintainAspectRatio: false,
                 scales: {
-                    xAxes: [{ stacked: true }],
                     yAxes: [{
-                        stacked: true,
                         ticks: {
                             beginAtZero: true,
                             callback: value => '$' + value.toLocaleString()
@@ -352,6 +364,10 @@ ul.pagination li.page-item.disabled span {
 
         document.getElementById('togglePending').addEventListener('change', function () {
             myBarChart.getDatasetMeta(0).hidden = !this.checked;
+            myBarChart.update();
+        });
+        document.getElementById('toggleCanceled').addEventListener('change', function () {
+            myBarChart.getDatasetMeta(2).hidden = !this.checked;
             myBarChart.update();
         });
     });
