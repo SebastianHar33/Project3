@@ -38,13 +38,16 @@
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('phone', [
-                                'label' => 'Phone Number',
-                                'type' => 'number',
-                                'class' => 'form-control',
-                                'placeholder' => 'Contact Phone Number',
-                                'maxlength' => 10,
-                                'pattern' => '[0-9]{10}',
-                                'title' => 'Please enter a valid 10 digit phone number'
+                                'label'       => 'Phone Number',
+                                'type'        => 'tel',
+                                'class'       => 'form-control',
+                                'placeholder' => '08XXXXXXXX',
+                                'required'    => true,
+                                'maxlength'   => 10,
+                                'minlength'   => 8,
+                                'pattern'     => '[0-9]{8,10}',
+                                'inputmode'   => 'numeric',
+                                'title'       => 'Enter 8–10 digits only'
                             ]) ?>
                         </div>
 
@@ -77,13 +80,14 @@
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('duration', [
-                                'label' => 'Duration (in hours)',
-                                'class' => 'form-control',
+                                'label'       => 'Duration (in hours)',
+                                'type'        => 'number',
+                                'class'       => 'form-control',
                                 'placeholder' => 'e.g. 1.5',
-                                'id' => 'appointment-duration',
-                                'required' => true,
-                                'min' => 0.5,
-                                'step' => 0.5
+                                'required'    => true,
+                                'min'         => 0.5,
+                                'step'        => 0.5,
+                                'title'       => 'Enter a number, e.g. 1 or 1.5'
                             ]) ?>
                         </div>
 
