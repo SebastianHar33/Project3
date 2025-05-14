@@ -43,14 +43,18 @@ class DashboardController extends AppController
 
         $dailyEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
-            ->where(['user_id' => $userId])
+            ->where(['Jobs.user_id' => $userId])
             ->where([
-                'OR' => [['status IS' => null], ['status !=' => 'Completed']],
-                'dateStartTime >=' => $startOfDay,
-                'dateStartTime <=' => $endOfDay
+                'OR' => [
+                    ['Jobs.status' => 'Completed'],
+                    ['Jobs.paymentStatus' => 'Cancelled with pay'],
+                ],
+                'Jobs.dateStartTime >=' => $startOfDay,
+                'Jobs.dateStartTime <=' => $endOfDay,
             ])
             ->first()
-            ->total ?? 0;
+            ->total
+        ?? 0;
 
         $dailyProgress = $dailyTarget > 0 ? ($dailyEarned / $dailyTarget) * 100 : 0;
         $dailyProgress = min($dailyProgress, 100);
@@ -68,14 +72,19 @@ class DashboardController extends AppController
 
         $totalEarned = $jobsTable->find()
             ->select(['total' => 'SUM(rate * duration)'])
-            ->where(['user_id' => $userId])
+            ->where(['Jobs.user_id' => $userId])
             ->where([
-                'OR' => [['status IS' => null], ['status !=' => 'Completed']],
-                'dateStartTime >=' => $startOfMonth,
-                'dateStartTime <=' => $endOfMonth
+                'OR' => [
+                    ['Jobs.status' => 'Completed'],
+                    ['Jobs.paymentStatus' => 'Cancelled with pay'],
+                ],
+                'Jobs.dateStartTime >=' => $startOfMonth,
+                'Jobs.dateStartTime <=' => $endOfMonth,
             ])
             ->first()
-            ->total ?? 0;
+            ->total
+        ?? 0;
+    
 
         $startOfWeek = (clone $now)->modify('monday this week')->setTime(0, 0, 0);
         $endOfWeek = (clone $now)->modify('sunday this week')->setTime(23, 59, 59);
@@ -88,7 +97,8 @@ class DashboardController extends AppController
                 'OR' => [
                     ['status IS' => null],
                     ['status !=' => 'Completed']
-                ]
+                ],
+                'Jobs.status !=' => 'Cancelled'
             ])
             ->count();
 
@@ -134,7 +144,8 @@ class DashboardController extends AppController
                 'dateStartTime <=' => $endOfMonth,
                 'OR' => [
                     ['status !=' => 'Completed']
-                ]
+                ],
+                'Jobs.status !=' => 'Cancelled'
             ])
             ->count();
 
@@ -150,7 +161,8 @@ class DashboardController extends AppController
 
         $latestPendingJobs = $jobsTable->find()
             ->where(['user_id' => $userId])
-            ->where(['status IS NULL OR status !=' => 'Completed',
+            ->where(['status NOT IN' => ['Completed', 'Cancelled']])
+            ->where([
                 'dateStartTime >=' => $startOfMonth,
                 'dateStartTime <=' => $endOfMonth
             ])
@@ -190,7 +202,8 @@ class DashboardController extends AppController
             'OR' => [
                 ['Jobs.status IS'    => null],
                 ['Jobs.status !='    => 'Completed'],
-            ]
+            ],
+            'Jobs.status !=' => 'Cancelled'
         ])
         // overlapping today
         ->andWhere([
