@@ -89,12 +89,13 @@ class PaymentController extends AppController
         $targetIncome = $targetRecord->target ?? 0;
 
         $totalEarned = array_reduce($allJobs->toArray(), function ($sum, $job) {
-            if($job->title == "Translation"){
-                return $job->estimate;
-            }else{
-                return $sum + ($job->rate * $job->duration);
-            }
+            return $sum + (
+            $job->title === 'Translation'
+            ? $job->estimate
+            : ($job->rate * $job->duration)
+            );
         }, 0);
+
         $prevDate = (clone $selectedDate)->modify('-1 month');
 
         $prevEarned = $jobsTable->find()
