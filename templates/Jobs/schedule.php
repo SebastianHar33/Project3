@@ -183,7 +183,9 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
               data-type="<?= h($job->client->type ?? '') ?>"
               data-rate="<?= h($job->rate) ?>"
               data-estimate="<?= h($job->estimate) ?>"
-              >
+              data-reference="<?= h($job->reference) ?>"
+
+            >
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="flex-grow-1 text-truncate">
                     <i class="fas fa-briefcase mr-1"></i><?= h($job->title) ?>
@@ -302,6 +304,14 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                         <label class="text-muted small">Type</label>
                         <p class="form-display h6 mb-0" id="jobType"></p>
                     </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Reference</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobReference"></p>
+                            <input type="text" class="form-control d-none editable-input" id="editReferenceQuick" name="reference" />
+                        </div>
+                    </div>
+
                 </div>
 
                 <hr>
@@ -616,6 +626,9 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
             // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
             modal.find('#jobNotes').html(notes);
             modal.find('#editNotesQuick').val(notes);
+            const reference = button.data('reference') || '—';
+            modal.find('#jobReference').text(reference);
+            modal.find('#editReferenceQuick').val(reference);
 
             $('.editable-input').addClass('d-none');
             $('.form-display').removeClass('d-none');

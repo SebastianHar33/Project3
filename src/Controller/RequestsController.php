@@ -303,7 +303,7 @@ class RequestsController extends AppController
         $job->user_id = $userId;
         $job->status = 'pending';
         $job->created = date('Y-m-d H:i:s');
-        $job->notes = 'Reference is : ' . ($request->reference ?? 'None');
+        $job->reference = $request->reference ?? null;
         $job->request_id = $request->id;
 
         if (strtolower($request->mode) === 'translation') {

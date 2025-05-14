@@ -109,7 +109,7 @@
                                             data-notes="<?= h($job->notes) ?>"
                                             data-paymentstatus="<?= h($job->paymentStatus) ?>"
                                             data-estimate="<?= h($job->estimate) ?>"
-
+                                            data-reference="<?= h($job->reference) ?>"
                                     >
                                         View
                                     </button>
@@ -234,6 +234,14 @@
                             <p class="h6 mb-0" id="jobType"></p>
                         </div>
                     </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Reference</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobReference"></p>
+                            <input type="text" class="form-control d-none editable-input" id="editReferenceQuick" name="reference" />
+                        </div>
+                    </div>
+
                 </div>
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Time & Payment</h6>
@@ -492,6 +500,7 @@
                 modal.find('#editDurationHoursQuick').val(hrs);
                 modal.find('#editDurationMinutesQuick').val(mins);
 
+
                 modal.find('#jobRate').text('$' + rate);
                 modal.find('#editRateQuick').val(rate);
 
@@ -515,7 +524,9 @@
             modal.find('#editNotesQuick').val(notes);
             modal.find('#jobPaymentStatus').text(paymentStatus);
             modal.find('#editPaymentStatusQuick').val(paymentStatus);
-
+            const reference = button.data('reference') || '—';
+            modal.find('#jobReference').text(reference);
+            modal.find('#editReferenceQuick').val(reference);
             modal.find('.editable-input').addClass('d-none');
             modal.find('.form-display').removeClass('d-none');
             modal.find('#saveQuickEditBtn').addClass('d-none');

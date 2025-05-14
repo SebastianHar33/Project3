@@ -57,6 +57,7 @@ class Job extends Entity
         'agency' => true,
         'request' => true,
         'request_id' => true,
+        'reference' => true,
     ];
 
     protected array $_virtual = ['is_multiday'];

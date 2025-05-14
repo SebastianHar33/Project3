@@ -84,7 +84,7 @@ class DashboardController extends AppController
             ->first()
             ->total
         ?? 0;
-    
+
 
         $startOfWeek = (clone $now)->modify('monday this week')->setTime(0, 0, 0);
         $endOfWeek = (clone $now)->modify('sunday this week')->setTime(23, 59, 59);
@@ -166,7 +166,7 @@ class DashboardController extends AppController
                 'dateStartTime >=' => $startOfMonth,
                 'dateStartTime <=' => $endOfMonth
             ])
-            ->order(['created' => 'DESC'])
+            ->orderBy(['created' => 'DESC'])
             ->limit(5)
             ->all();
 
@@ -176,7 +176,7 @@ class DashboardController extends AppController
                 'dateStartTime >=' => $startOfMonth,
                 'dateStartTime <=' => $endOfMonth
             ])
-            ->order(['created' => 'DESC'])
+            ->orderBy(['created' => 'DESC'])
             ->limit(5)
             ->all();
 
@@ -196,7 +196,8 @@ class DashboardController extends AppController
         }
 
         $jobsToday = $jobsTable->find()
-        ->where(['Jobs.user_id' => $userId])
+            ->contain(['Requests.RequestFiles'])
+            ->where(['Jobs.user_id' => $userId])
         // only non‐completed:
         ->andWhere([
             'OR' => [
@@ -223,7 +224,7 @@ class DashboardController extends AppController
                 ],
             ]
         ])
-        ->order(['Jobs.dateStartTime' => 'ASC'])
+        ->orderBy(['Jobs.dateStartTime' => 'ASC'])
         ->all();
 
 
@@ -253,7 +254,10 @@ class DashboardController extends AppController
         $endWeek    = (clone $startWeek)->addDays(6)->endOfDay();
 
         $weekJobs = $jobsTable->find()
-            ->contain(['Clients'])
+            ->contain([
+                'Clients',
+                'Requests.RequestFiles'
+            ])
             ->where([
                 'Jobs.user_id'           => $userId,
                 'Jobs.dateStartTime <='  => $endWeek,

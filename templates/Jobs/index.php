@@ -250,7 +250,9 @@
                                                 data-notes="<?= $job->notes ?>"
                                                 data-type="<?= h(isset($job->client) ? $job->client->type : 'N/A') ?>"
                                                 data-rate="<?= h($job->rate) ?>"
-                                                data-estimate="<?= h($job->estimate) ?>">
+                                                data-estimate="<?= h($job->estimate) ?>"
+                                                data-reference="<?= h($job->reference) ?>"
+                                        >
 
                                             <i class="fa fa-circle-info"></i>
                                         </button>
@@ -422,6 +424,12 @@
                         <label class="text-muted small">Type</label>
                         <p class="form-display h6 mb-0" id="jobType"></p>
                     </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Reference</label>
+                        <p class="form-display h6 mb-0" id="jobReference"></p>
+                        <input type="text" class="form-control d-none editable-input" id="editReferenceQuick" name="reference" />
+                    </div>
+
                 </div>
 
                 <hr>
@@ -631,6 +639,14 @@
                             'required' => true
                         ]) ?>
                     </div>
+                    <div class="form-group">
+                        <?= $this->Form->control('reference', [
+                            'label' => 'Reference Number',
+                            'class' => 'form-control',
+                            'placeholder' => 'Enter reference number (optional)'
+                        ]) ?>
+                    </div>
+
                     <div class="form-group">
                         <?= $this->Form->control('notes', [
                             'label' => 'Notes',
@@ -1135,6 +1151,8 @@
             modal.find('#jobValueDisplay').text('$' + estimate);
             modal.find('#editJobValueQuick').val(estimate);
 
+            modal.find('#jobReference').text(button.data('reference') || '—');
+            modal.find('#editReferenceQuick').val(button.data('reference') || '');
 
             modal.find('#editStartTimeQuick').val(startTime);
             const formatted = new Date(startTime).toLocaleString('en-AU', {
@@ -1392,4 +1410,45 @@
     });
 </script>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const restrictToDecimal = (input) => {
+            input.addEventListener('input', function () {
+                let val = this.value;
+                val = val.replace(/[^0-9.]/g, '');
+                const parts = val.split('.');
+                if (parts.length > 2) {
+                    val = parts[0] + '.' + parts.slice(1).join('');
+                }
+                this.value = val;
+            });
+        };
+
+        restrictToDecimal(document.getElementById('hourlyRate'));
+        restrictToDecimal(document.getElementById('jobValue'));
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+        const titleField = document.getElementById('job-title');
+        const addressField = document.getElementById('location');
+
+        function updateAddressPlaceholder() {
+            const mode = titleField.value;
+            let placeholder = 'Enter job location';
+
+            if (mode === 'Phone') {
+                placeholder = 'Phone Number';
+            } else if (mode === 'Video') {
+                placeholder = 'Meeting Link';
+            } else if (mode === 'Translation') {
+                placeholder = 'Home';
+            }
+
+            addressField.placeholder = placeholder;
+        }
+
+        titleField.addEventListener('change', updateAddressPlaceholder);
+        updateAddressPlaceholder(); // initial run
+    });
+
+</script>
 

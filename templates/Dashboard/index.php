@@ -179,7 +179,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                         $dayStr = $day->format('Y-m-d');
                         $isBlocked  = in_array($dayStr, $blockedDays, true);
                     ?>
-                    <td class="schedule-cell position-relative 
+                    <td class="schedule-cell position-relative
                         <?= $isBlocked ? 'blocked-cell' : '' ?>
                         <?= $dayStr === $todayStr ? ' today-cell' : '' ?>"
                         style="height:180px; vertical-align:top; overflow:hidden;">
@@ -219,29 +219,29 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                             if (empty($job->dateStartTime)) {
                                 continue;
                             }
-            
+
                             // 1) break duration into hours + minutes
                             $total = (float)$job->duration;
                             $hrs   = (int) floor($total);
                             $mins  = (int) round(($total - $hrs) * 60);
-            
+
                             // 2) compute start + end once
                             $start = new FrozenTime($job->dateStartTime);
                             $end   = $job->dateEndTime
                                 ? new FrozenTime($job->dateEndTime)
                                 : (clone $start)->addHours($hrs)->addMinutes($mins);
-            
+
                             // 3) only render if it overlaps this calendar cell
                             if ($start->format('Y-m-d') <= $dayStr && $end->format('Y-m-d') >= $dayStr):
                                 $clientName = $job->client->name ?? $clients[$job->agency_id] ?? '—';
                                 $startFmt   = $start->format('j M, H:i');
                                 $value      = ($job->rate ?? 0) * ($job->duration ?? 0);
-            
+
                                 // 4) multi-day marker
                                 $startDay  = $start->startOfDay();
                                 $endDay    = $end  ->startOfDay();
                                 $totalDays = $startDay->diffInDays($endDay) + 1;
-            
+
                                 if ($totalDays > 1) {
                                     $dayDate  = new FrozenTime($dayStr);
                                     $dayIndex = $startDay->diffInDays($dayDate) + 1;
@@ -266,6 +266,8 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                             data-type="<?= h($job->client->type ?? '') ?>"
                             data-rate="<?= h($job->rate) ?>"
                             data-estimate="<?= h($job->estimate) ?>"
+                            data-reference="<?= h($job->reference) ?>"
+
                             style="font-size:.90rem; white-space:nowrap;"
                             >
                             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -295,6 +297,17 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                                 </small>
                             <?php endif; ?>
                             </button>
+                            <?php if (!empty($job->request) && !empty($job->request->request_files)): ?>
+                                <script type="application/json" id="job-files-<?= h($job->id) ?>">
+        <?= json_encode(array_map(function ($file) {
+                                        return [
+                                            'file_name' => $file->original_name ?? $file->file_name ?? $file->filename,
+                                            'file_path' => $file->file_path ?? $file->filename,
+                                        ];
+                                    }, $job->request->request_files)) ?>
+    </script>
+                            <?php endif; ?>
+
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </td>
@@ -420,9 +433,9 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                         >
                         <i class="fas fa-calendar-plus mr-1"></i> Add to Calendar
                     </a>
-                    <a 
-                        href="#" 
-                        id="exportIcsBtn" 
+                    <a
+                        href="#"
+                        id="exportIcsBtn"
                         data-url-template="<?= h($this->Url->build(['action'=>'exportIcs','__ID__'])) ?>"
                         class="btn btn-large btn-light d-flex align-items-center"
                         >
@@ -471,6 +484,15 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                         <label class="text-muted small">Type</label>
                         <p class="form-display h6 mb-0" id="jobType"></p>
                     </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="text-muted small">Reference</label>
+                        <div class="position-relative">
+                            <p class="form-display h6 mb-0" id="jobReference"></p>
+                            <input type="text" class="form-control d-none editable-input" id="editReferenceQuick" name="reference" />
+                        </div>
+                    </div>
+
+
                 </div>
 
                 <hr>
@@ -536,6 +558,14 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                         <textarea class="form-control d-none editable-input" id="editNotesQuick" name="notes" rows="3"></textarea>
                     </div>
                 </div>
+                <hr>
+                <h6 class="text-primary font-weight-bold mb-3">Files</h6>
+
+                <div class="form-group mt-4" id="jobFilesSection" style="display:none;">
+                    <label class="text-muted small">Uploaded Files</label>
+                    <ul class="list-unstyled mb-0" id="jobFileList"></ul>
+                </div>
+
             </div>
 
             <div class="modal-footer bg-white border-top-0">
@@ -706,6 +736,24 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
 
             const startDt = new Date(startTime);
             const endDt   = new Date(startDt.getTime() + duration * 3600 * 1000);
+            const filesJson = document.getElementById('job-files-' + jobId)?.textContent;
+            const files = filesJson ? JSON.parse(filesJson) : [];
+
+            const $fileList = modal.find('#jobFileList');
+            $fileList.empty();
+
+            if (files.length > 0) {
+                modal.find('#jobFilesSection').show();
+                files.forEach(file => {
+                    const link = $('<a>')
+                        .attr('href', '/uploads/' + file.file_path)
+                        .attr('target', '_blank')
+                        .text(file.file_name);
+                    $fileList.append($('<li>').append(link));
+                });
+            } else {
+                modal.find('#jobFilesSection').hide();
+            }
 
             function fmt(d) {
                 const z = (n) => String(n).padStart(2,'0');
@@ -767,6 +815,10 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
 
             modal.find('#jobAddress').text(address);
             modal.find('#editLocationQuick').val(address);
+            const reference = button.data('reference') || '';
+            modal.find('#editReferenceQuick').val(reference);
+
+            modal.find('#jobReference').text(reference);
 
             // modal.find('#jobNotes').html(notes ? notes.replace(/(https?:\/\/[^\s]+)/g, '<a href=\"$1\" target=\"_blank\">$1</a>') : 'No notes');
             modal.find('#jobNotes').html(notes);

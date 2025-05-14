@@ -128,6 +128,10 @@ class JobsTable extends Table
             ->allowEmptyString('notes');
 
         $validator
+            ->scalar('reference')
+            ->allowEmptyString('reference');
+
+        $validator
             ->scalar('paymentStatus')
             ->maxLength('paymentStatus', 64)
             ->allowEmptyString('paymentStatus');
