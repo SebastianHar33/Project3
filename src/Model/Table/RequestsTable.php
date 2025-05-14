@@ -44,6 +44,11 @@ class RequestsTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->hasMany('RequestFiles', [
+            'foreignKey' => 'request_id',
+            'dependent' => true,
+            'cascadeCallbacks' => true,
+        ]);
     }
 
     /**

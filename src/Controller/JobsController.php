@@ -60,14 +60,14 @@ class JobsController extends AppController
             $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
         $query = $this->Jobs->find()
-            ->contain(['Clients'])
+            ->contain(['Clients', 'RequestFiles'])
             ->where($conditions);
         $jobs = $this->paginate($query);
 
         // Apply conditions and order for allJobs.
         $allJobs = $this->Jobs->find()
             ->where($conditions)
-            ->contain(['Clients'])
+            ->contain(['Clients', 'RequestFiles'])
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
         $clients = $this->Jobs->Clients
@@ -158,7 +158,7 @@ class JobsController extends AppController
 
 
         $query = $this->Jobs->find()
-            ->contain(['Clients'])
+            ->contain(['Clients', 'Requests.RequestFiles'])
             ->where($conditions)
             ->orderBy(['Jobs.dateStartTime' => 'DESC']);
 
@@ -248,14 +248,17 @@ class JobsController extends AppController
             $conflict = $this->Jobs->find()
                 ->where([
                     'Jobs.user_id' => $data['user_id'],
-                    "(
-            Jobs.dateStartTime < :endTime
-            AND DATE_ADD(Jobs.dateStartTime, INTERVAL Jobs.duration * 60 MINUTE) > :startTime
-        )"
+                    'Jobs.dateStartTime <' => $endTime->format('Y-m-d H:i:s'),
                 ])
-                ->bind(':startTime', $startTime->format('Y-m-d H:i:s'), 'datetime')
-                ->bind(':endTime', $endTime->format('Y-m-d H:i:s'), 'datetime')
+                ->all()
+                ->filter(function ($job) use ($startTime) {
+                    $jobEnd = clone $job->dateStartTime;
+                    $jobEnd->modify("+{$job->duration} hours");
+                    return $jobEnd > $startTime;
+                })
                 ->first();
+
+
 
             if ($conflict) {
                 $this->Flash->error(__('You already have a job that overlaps with this time slot.'));
@@ -318,7 +321,7 @@ class JobsController extends AppController
 
     $job = $this->Jobs->patchEntity($job, [
         'status'         => 'Cancelled',
-        'paymentStatus'  => ($type === 'with_pay' ? 'Cancelled with pay' : 'Cancelled with no pay'),
+        'paymentStatus'  => ($type === 'with_pay' ? 'Cancelled with pay' : 'Cancelled without pay'),
         'cancel_type' => $type,
     ]);
 
@@ -527,7 +530,10 @@ class JobsController extends AppController
 
         // fetch overlapping jobs
         $jobs = $this->Jobs->find()
-            ->contain(['Clients'])
+            ->contain([
+                'Clients',
+                'Requests.RequestFiles'
+            ])
             ->where([
                 'Jobs.user_id'            => $userId,
                 'Jobs.dateStartTime <='   => $lastGrid->format('Y-m-d 23:59:59'),

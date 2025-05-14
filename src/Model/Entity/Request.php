@@ -33,6 +33,8 @@ class Request extends Entity
      * @var array<string, bool>
      */
     protected array $_accessible = [
+        '*' => true,
+        'id' => false,
         'name' => true,
         'email' => true,
         'phone' => true,
@@ -44,5 +46,7 @@ class Request extends Entity
         'reference' => true,
         'created' => true,
         'modified' => true,
+        'attachment' => true,
+
     ];
 }

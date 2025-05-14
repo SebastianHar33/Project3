@@ -110,6 +110,24 @@
                             <th>Created</th>
                             <td><?= h($request->created->format('d/m/Y g:i A')) ?></td>
                         </tr>
+                        <?php if (!empty($request->request_files)): ?>
+                            <tr>
+                                <th>Uploaded Files</th>
+                                <td>
+                                    <ul class="list-unstyled mb-0">
+                                        <?php foreach ($request->request_files as $file): ?>
+                                            <li>
+                                                <a href="<?= $this->Url->build('/uploads/' . h($file->file_path), ['fullBase' => true]) ?>" target="_blank">
+                                                    <?= h($file->file_name) ?>
+                                                </a>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+
+
                     </table>
 
                     <div class="mt-4">

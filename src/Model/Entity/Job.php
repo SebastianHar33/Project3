@@ -21,7 +21,6 @@ use Cake\ORM\Entity;
  * @property string|null $status
  * @property string|null $estimate
  * @property string|null $notes
- * @property string|null $type
  * @property string|null $paymentStatus
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
@@ -56,6 +55,8 @@ class Job extends Entity
         'created' => true,
         'modified' => true,
         'agency' => true,
+        'request' => true,
+        'request_id' => true,
     ];
 
     protected array $_virtual = ['is_multiday'];

@@ -342,6 +342,12 @@
                     </div>
 
             <?php endforeach; ?>
+            <?php foreach ($allJobs as $job): ?>
+                <script type="application/json" id="job-files-<?= $job->id ?>">
+        <?= json_encode($job->request_files ?? []) ?>
+    </script>
+            <?php endforeach; ?>
+
         </div>
     </div>
 </div>
@@ -481,6 +487,15 @@
                         <textarea class="form-control d-none editable-input" id="editNotesQuick" name="notes" rows="3"></textarea>
                     </div>
                 </div>
+                <hr>
+                <h6 class="text-primary font-weight-bold mb-3">Files</h6>
+
+                <div class="form-group mt-4" id="jobFilesSection" style="display:none;">
+                    <label class="text-muted small">Uploaded Files</label>
+                    <ul class="list-unstyled mb-0" id="jobFileList"></ul>
+                </div>
+
+
             </div>
 
             <div class="modal-footer bg-white border-top-0">
@@ -1069,7 +1084,24 @@
 
             const startDt = new Date(startTime);
             const endDt   = new Date(startDt.getTime() + duration * 3600 * 1000);
+            const filesJson = document.getElementById('job-files-' + jobId)?.textContent;
+            const files = filesJson ? JSON.parse(filesJson) : [];
 
+            const $fileList = modal.find('#jobFileList');
+            $fileList.empty();
+
+            if (files.length > 0) {
+                modal.find('#jobFilesSection').show();
+                files.forEach(file => {
+                    const link = $('<a>')
+                        .attr('href', '/uploads/' + file.file_path)
+                        .attr('target', '_blank')
+                        .text(file.file_name);
+                    $fileList.append($('<li>').append(link));
+                });
+            } else {
+                modal.find('#jobFilesSection').hide();
+            }
             function fmt(d) {
                 const z = (n) => String(n).padStart(2,'0');
                 return d.getFullYear()

@@ -59,6 +59,15 @@ class JobsTable extends Table
         $this->belongsTo('BlockedDays', [
             'foreignKey' => 'user_id'
         ]);
+        $this->belongsTo('Requests');
+        $this->hasMany('RequestFiles', [
+            'foreignKey' => 'request_id',
+            'bindingKey' => 'request_id',
+            'className' => 'RequestFiles',
+            'dependent' => false,
+        ]);
+
+
     }
 
     /**

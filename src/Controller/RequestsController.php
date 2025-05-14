@@ -78,10 +78,12 @@ class RequestsController extends AppController
         if (!$this->request->getSession()->read('Admin.User')) {
             return $this->redirect(['controller' => 'Users', 'action' => 'login']);
         }
-        $request = $this->Requests->get($id);
+
+        $request = $this->Requests->get($id, [
+            'contain' => ['RequestFiles']
+        ]);
 
         $isTranslation = strtolower($request->mode) === 'translation';
-        $request = $this->Requests->get($id, contain: []);
         $this->set(compact('request', 'isTranslation'));
     }
 
@@ -100,18 +102,32 @@ class RequestsController extends AppController
             $data = $this->request->getData();
             $data['reference'] = $this->generateReferenceNumber();
 
-            $file = $this->request->getData('attachment');
-            if ($file && $file->getError() === UPLOAD_ERR_OK) {
-                $filename = time() . '_' . $file->getClientFilename();
-                $targetPath = WWW_ROOT . 'uploads' . DS . $filename;
-                $file->moveTo($targetPath);
-                $data['attachment'] = $filename;
-            } else {
-                unset($data['attachment']);
+            $files = $this->request->getUploadedFiles()['attachments'] ?? [];
+            $uploadedFiles = [];
+
+            foreach ($files as $file) {
+                if ($file->getError() === UPLOAD_ERR_OK) {
+                    $filename = time() . '_' . $file->getClientFilename();
+                    $filePath = WWW_ROOT . 'uploads' . DS . $filename;
+                    $file->moveTo($filePath);
+
+                    $uploadedFiles[] = [
+                        'file_name' => $file->getClientFilename(),
+                        'file_path' => $filename,
+                        'mime_type' => $file->getClientMediaType(),
+                    ];
+                }
             }
+
 
             $request = $this->Requests->patchEntity($request, $data);
             if ($this->Requests->save($request)) {
+                foreach ($uploadedFiles as $fileData) {
+                    $fileData['request_id'] = $request->id;
+                    $this->Requests->RequestFiles->save(
+                        $this->Requests->RequestFiles->newEntity($fileData)
+                    );
+                }
                 $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
 
                 $this->getMailer('JobRequest')->send('bookingConfirmation', [$request]);
@@ -135,11 +151,11 @@ class RequestsController extends AppController
             if ($job->dateStartTime && $job->duration) {
                 $startTime = $job->dateStartTime;
                 $durationHours = (float)$job->duration;
-                
+
                 // 计算结束时间（开始时间 + 持续时间）
                 $endTime = clone $startTime;
                 $endTime = $endTime->modify("+{$durationHours} hours");
-                
+
                 $blockTimeArr[] = [
                     'start' => $startTime->format('Y-m-d H:i:s'),
                     'end' => $endTime->format('Y-m-d H:i:s')
@@ -288,6 +304,7 @@ class RequestsController extends AppController
         $job->status = 'pending';
         $job->created = date('Y-m-d H:i:s');
         $job->notes = 'Reference is : ' . ($request->reference ?? 'None');
+        $job->request_id = $request->id;
 
         if (strtolower($request->mode) === 'translation') {
             $job->title = 'Translation';
@@ -326,6 +343,7 @@ class RequestsController extends AppController
         $this->viewBuilder()->setLayout('landing');
 
         $request = $this->Requests->newEmptyEntity();
+
         if ($this->request->is('post')) {
             $data = $this->request->getData();
             $data['reference'] = $this->generateReferenceNumber();
@@ -335,42 +353,54 @@ class RequestsController extends AppController
                 $date = $date->setTime(0, 0, 0);
                 $data['date'] = $date->format('Y-m-d H:i:s');
             }
-            $file = $this->request->getData('attachment');
-            if ($file && $file->getError() === UPLOAD_ERR_OK) {
-                $filename = time() . '_' . $file->getClientFilename();
-                $targetPath = WWW_ROOT . 'uploads' . DS . $filename;
-                $file->moveTo($targetPath);
-                $data['attachment'] = $filename;
-            } else {
-                unset($data['attachment']);
+
+            $files = $this->request->getUploadedFiles()['attachments'] ?? [];
+            $uploadedFiles = [];
+
+            foreach ($files as $file) {
+                if ($file->getError() === UPLOAD_ERR_OK) {
+                    $filename = time() . '_' . $file->getClientFilename();
+                    $filePath = WWW_ROOT . 'uploads' . DS . $filename;
+                    $file->moveTo($filePath);
+
+                    $uploadedFiles[] = [
+                        'file_name' => $file->getClientFilename(),
+                        'file_path' => $filename,
+                        'mime_type' => $file->getClientMediaType(),
+                    ];
+                }
             }
+
+            unset($data['attachments']);
 
             $request = $this->Requests->patchEntity($request, $data);
             if ($this->Requests->save($request)) {
-                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
+                foreach ($uploadedFiles as $fileData) {
+                    $fileData['request_id'] = $request->id;
+                    $this->Requests->RequestFiles->save(
+                        $this->Requests->RequestFiles->newEntity($fileData)
+                    );
+                }
 
+                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
                 $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
                 $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
 
                 $this->Flash->success(__('Your translation request has been submitted.'));
                 return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
             }
+
             $this->Flash->error(__('The request could not be saved.'));
         }
-        // 从数据库中获取阻塞日期
+
         $blockedDaysTable = $this->fetchTable('BlockedDays');
-        // 查询条件
-        $conditions = [];
-        
-        // 只获取从今天开始的阻塞日期
-        $conditions['blocked_on >='] = date('Y-m-d');
-        
-        // 查询阻塞日期
+        $conditions = ['blocked_on >=' => date('Y-m-d')];
+
         $blockedDays = $blockedDaysTable->find()
             ->select(['blocked_on'])
             ->where($conditions)
             ->all();
-        // 转换为需要的格式（日期字符串数组）
+
         $blockTimeArr = [];
         foreach ($blockedDays as $blockedDay) {
             $blockTimeArr[] = $blockedDay->blocked_on->format('Y-m-d');
@@ -378,8 +408,6 @@ class RequestsController extends AppController
 
         $this->set(compact('request', 'blockTimeArr'));
     }
-
-
 
 }
 
