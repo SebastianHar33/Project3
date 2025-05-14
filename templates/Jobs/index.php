@@ -1288,7 +1288,11 @@
             $('#submitJob').toggleClass('d-none', step < totalSteps);
         }
         function validateStep(step) {
-            const $stepFields = $('#step-' + step).find(':input[required]').not('#hourlyRate, #jobValue');
+            const $stepFields = $('#step-' + step)
+                .find(':input[required]')
+                .filter(function () {
+                    return !$(this).prop('disabled') && $(this).is(':visible');
+                });
             let isValid = true;
 
             $stepFields.each(function () {
@@ -1311,6 +1315,35 @@
 
             return isValid;
         }
+        function validatePayFieldsInline() {
+            const title = $('#job-title').val();
+            const rateField = $('#hourlyRate');
+            const jobValueField = $('#jobValue');
+
+            const rateVal = rateField.prop('disabled') ? null : parseFloat(rateField.val());
+            const jobValueVal = jobValueField.prop('disabled') ? null : parseFloat(jobValueField.val());
+
+            rateField.removeClass('is-invalid').next('.invalid-feedback').remove();
+            jobValueField.removeClass('is-invalid').next('.invalid-feedback').remove();
+
+            if (title === 'Translation') {
+                if (!jobValueVal || jobValueVal <= 0) {
+                    jobValueField.addClass('is-invalid');
+                    jobValueField.after('<div class="invalid-feedback">Job value is required for translation jobs.</div>');
+                    return false;
+                }
+                return true;
+            }
+
+            if ((!rateVal || rateVal <= 0) && (!jobValueVal || jobValueVal <= 0)) {
+                rateField.addClass('is-invalid');
+                rateField.after('<div class="invalid-feedback">Enter either Hourly Rate or Job Value.</div>');
+                return false;
+            }
+
+            return true;
+        }
+
 
 
         $(document).on('blur', ':input', function () {
@@ -1369,29 +1402,6 @@
 
 <script>
     $(document).ready(function () {
-        function validatePayFieldsInline() {
-            const title = $('#job-title').val();
-            const rate = parseFloat($('#hourlyRate').val());
-            const jobValue = parseFloat($('#jobValue').val());
-
-            $('#hourlyRate, #jobValue').removeClass('is-invalid').next('.invalid-feedback').remove();
-
-            if (title === 'Translation') {
-                if (!jobValue || jobValue <= 0) {
-                    $('#jobValue').addClass('is-invalid');
-                    $('#jobValue').after('<div class="invalid-feedback">Job value is required for translation jobs.</div>');
-                    return false;
-                }
-                return true;
-            }
-            if ((!rate || rate <= 0) && (!jobValue || jobValue <= 0)) {
-                $('#hourlyRate').addClass('is-invalid');
-                $('#hourlyRate').after('<div class="invalid-feedback">Enter either Hourly Rate or Job Value.</div>');
-                return false;
-            }
-
-            return true;
-        }
 
 
         function togglePayFields() {
@@ -1456,26 +1466,29 @@
 </script>
 <script>
     $(document).ready(function () {
-        function handleEditJobModeChange() {
-            const mode = $('#editTitleQuick').val();
+        function handleJobModeChange() {
+            const mode = $('#job-title').val();
 
-            const $rate = $('#editRateQuick');
-            const $jobValue = $('#editJobValueQuick');
-            const $hrs = $('#editDurationHoursQuick');
-            const $mins = $('#editDurationMinutesQuick');
+            const $hourlyRate = $('#hourlyRate');
+            const $jobValue = $('#jobValue');
+            const $durationHours = $('#durationHours');
+            const $durationMinutes = $('#durationMinutes');
 
             if (mode === 'Translation') {
-                $rate.prop('disabled', true).val('');
-                $hrs.prop('disabled', true).val('');
-                $mins.prop('disabled', true).val('');
-                $jobValue.prop('disabled', false);
+                $jobValue.prop('disabled', false).prop('required', true);
+                $hourlyRate.prop('disabled', true).prop('required', false).val('');
+                $durationHours.prop('disabled', true).prop('required', false).val('');
+                $durationMinutes.prop('disabled', true).prop('required', false).val('');
             } else {
-                $rate.prop('disabled', false);
-                $hrs.prop('disabled', false);
-                $mins.prop('disabled', false);
-                $jobValue.prop('disabled', true).val('');
+                $jobValue.prop('disabled', true).prop('required', false).val('');
+                $hourlyRate.prop('disabled', false).prop('required', true);
+                $durationHours.prop('disabled', false).prop('required', true);
+                $durationMinutes.prop('disabled', false).prop('required', false); // optional
             }
         }
+        $('#job-title').on('change', handleJobModeChange);
+        handleJobModeChange();
+
 
         $('#editTitleQuick').on('change', handleEditJobModeChange);
 
