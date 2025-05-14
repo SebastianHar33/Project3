@@ -128,7 +128,7 @@ class RequestsController extends AppController
                         $this->Requests->RequestFiles->newEntity($fileData)
                     );
                 }
-                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
+                $adminEmail = Configure::read('ContactEmail.to', 'tania@u24s2119.iedev.org');
 
                 $this->getMailer('JobRequest')->send('bookingConfirmation', [$request]);
                 $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
@@ -382,7 +382,7 @@ class RequestsController extends AppController
                     );
                 }
 
-                $adminEmail = Configure::read('ContactEmail.to', 'ilee0024@u24s2119.iedev.org');
+                $adminEmail = Configure::read('ContactEmail.to', 'tania@u24s2119.iedev.org');
                 $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
                 $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
 
