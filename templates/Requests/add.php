@@ -40,14 +40,17 @@
                             <?= $this->Form->control('phone', [
                                 'label'       => 'Phone Number',
                                 'type'        => 'tel',
+                                'id'          => 'phone',
                                 'class'       => 'form-control',
-                                'placeholder' => '08XXXXXXXX',
+                                'placeholder' => '04XXXXXXXX',
                                 'required'    => true,
                                 'maxlength'   => 10,
                                 'minlength'   => 8,
                                 'pattern'     => '[0-9]{8,10}',
+                                'title'       => 'Enter 8–10 digits only',
                                 'inputmode'   => 'numeric',
-                                'title'       => 'Enter 8–10 digits only'
+                                'onkeypress'  => 'if (event.charCode < 48 || event.charCode > 57) event.preventDefault();',
+                                'oninput'     => 'this.value = this.value.replace(/[^0-9]/g, \"\").slice(0,10);',
                             ]) ?>
                         </div>
 
