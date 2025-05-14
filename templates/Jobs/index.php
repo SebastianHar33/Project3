@@ -572,8 +572,12 @@
                             'options' => ['On Site' => 'On Site', 'Phone' => 'Phone', 'Video' => 'Video', 'Translation' => 'Translation'],
                             'class' => 'form-control',
                             'id' => 'job-title',
-                            'required' => true
+                            'required' => true,
+                            'templates' => [
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a job mode.</div></div>'
+                            ]
                         ]) ?>
+
                     </div>
                     <div class="form-group">
                         <?= $this->Form->control('agency_id', [
@@ -581,7 +585,10 @@
                             'options' => $clients,
                             'class' => 'form-control select2',
                             'empty' => 'Select a client',
-                            'required' => true
+                            'required' => true,
+                            'templates' => [
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a client</div></div>'
+                            ]
                         ]) ?>
                     </div>
                 </div>
@@ -592,7 +599,10 @@
                             'type' => 'datetime-local',
                             'class' => 'form-control',
                             'min' => date('Y-m-d\TH:i'),
-                            'required' => true
+                            'required' => true,
+                            'templates' => [
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please select a date</div></div>'
+                            ]
                         ]) ?>
                     </div>
                     <div class="form-group">
@@ -604,9 +614,11 @@
                                     'type' => 'select',
                                     'options' => ['' => ''] + array_combine(range(0, 12), range(0, 12)),
                                     'class' => 'form-control',
-                                    'required' => true,
                                     'default' => 0,
-                                    'id' => 'durationHours'
+                                    'id' => 'durationHours',
+                                    'templates' => [
+                                        'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter number of hours</div></div>'
+                                    ]
                                 ]) ?>
                             </div>
                             <div class="col">
@@ -615,8 +627,8 @@
                                     'type' => 'select',
                                     'options' => ['0' => '0', '15' => '15', '30' => '30', '45' => '45'],
                                     'class' => 'form-control',
-                                    'required' => true,
-                                    'id' => 'durationMinutes'
+                                    'id' => 'durationMinutes',
+
                                 ]) ?>
                             </div>
                         </div>
@@ -630,8 +642,13 @@
                                     'type' => 'number',
                                     'class' => 'form-control',
                                     'min' => 0,
+                                    'max' => 1000,
                                     'step' => '0.01',
-                                    'id' => 'hourlyRate'
+                                    'id' => 'hourlyRate',
+                                    'placeholder' => 'Enter hourly rate ($)',
+                                    'templates' => [
+                                        'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter a hourly rate</div></div>'
+                                    ]
                                 ]) ?>
                             </div>
                             <div class="col">
@@ -640,8 +657,14 @@
                                     'type' => 'number',
                                     'class' => 'form-control',
                                     'min' => 0,
+                                    'max' => 1000,
                                     'step' => '0.01',
-                                    'id' => 'jobValue'
+                                    'id' => 'jobValue',
+                                    'placeholder' => 'Enter Job Value ($)',
+
+                                    'templates' => [
+                                        'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter in a job value</div></div>'
+                                    ]
                                 ]) ?>
                             </div>
                         </div>
@@ -653,7 +676,10 @@
                         <?= $this->Form->control('location', [
                             'label' => 'Address',
                             'class' => 'form-control',
-                            'required' => true
+                            'required' => true,
+                            'templates' => [
+                                'inputContainer' => '<div class="form-group">{{content}}<div class="invalid-feedback">Please enter an address</div></div>'
+                            ]
                         ]) ?>
                     </div>
                     <div class="form-group">
@@ -1262,12 +1288,14 @@
             $('#submitJob').toggleClass('d-none', step < totalSteps);
         }
         function validateStep(step) {
-            const $stepFields = $('#step-' + step).find(':input[required]');
+            const $stepFields = $('#step-' + step).find(':input[required]').not('#hourlyRate, #jobValue');
             let isValid = true;
 
             $stepFields.each(function () {
                 const $field = $(this);
-                if (!this.checkValidity()) {
+                const val = $field.val();
+
+                if (!this.checkValidity() || val === '') {
                     $field.addClass('is-invalid');
 
                     $field.off('input change').on('input change', function () {
@@ -1277,11 +1305,13 @@
                     isValid = false;
                 } else {
                     $field.removeClass('is-invalid');
+                    $field.next('.invalid-feedback').remove();
                 }
             });
 
             return isValid;
         }
+
 
         $(document).on('blur', ':input', function () {
             if (this.checkValidity()) {
@@ -1292,10 +1322,14 @@
 
         $('#nextStep').click(function () {
             if (validateStep(currentStep)) {
+                if (currentStep === 2 && !validatePayFieldsInline()) {
+                    return;
+                }
                 currentStep++;
                 showStep(currentStep);
             }
         });
+
 
         $('#prevStep').click(function () {
             currentStep--;
@@ -1335,6 +1369,31 @@
 
 <script>
     $(document).ready(function () {
+        function validatePayFieldsInline() {
+            const title = $('#job-title').val();
+            const rate = parseFloat($('#hourlyRate').val());
+            const jobValue = parseFloat($('#jobValue').val());
+
+            $('#hourlyRate, #jobValue').removeClass('is-invalid').next('.invalid-feedback').remove();
+
+            if (title === 'Translation') {
+                if (!jobValue || jobValue <= 0) {
+                    $('#jobValue').addClass('is-invalid');
+                    $('#jobValue').after('<div class="invalid-feedback">Job value is required for translation jobs.</div>');
+                    return false;
+                }
+                return true;
+            }
+            if ((!rate || rate <= 0) && (!jobValue || jobValue <= 0)) {
+                $('#hourlyRate').addClass('is-invalid');
+                $('#hourlyRate').after('<div class="invalid-feedback">Enter either Hourly Rate or Job Value.</div>');
+                return false;
+            }
+
+            return true;
+        }
+
+
         function togglePayFields() {
             const rate = parseFloat($('#hourlyRate').val());
             const value = parseFloat($('#jobValue').val());

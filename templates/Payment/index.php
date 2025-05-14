@@ -263,11 +263,14 @@ ul.pagination li.page-item.disabled span {
                 <?= $this->Form->create(null, ['url' => ['action' => 'setTarget']]) ?>
                 <div class="form-group">
                     <?= $this->Form->control('target', [
-                        'label' => 'Target ($)',
+                        'label' => 'New Monthly Target ($)',
                         'type' => 'number',
-                        'min' => 0,
+                        'class' => 'form-control',
                         'step' => '0.01',
-                        'class' => 'form-control'
+                        'min' => 0,
+                        'max' => 10000,
+                        'placeholder' => 'e.g. 1500.00',
+                        'required' => true
                     ]) ?>
                     <?= $this->Form->hidden('month', ['value' => $selectedDate->format('Y-m-01')]) ?>
                     <?= $this->Form->hidden('type', ['value' => 'monthly']) ?>

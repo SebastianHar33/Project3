@@ -77,14 +77,16 @@
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('duration', [
-                                'label' => 'Duration (in hours)',
+                                'label' => 'Duration (hours)',
+                                'type' => 'number',
                                 'class' => 'form-control',
+                                'min' => 0.25,
+                                'max' => 8,
+                                'step' => 0.25,
                                 'placeholder' => 'e.g. 1.5',
-                                'id' => 'appointment-duration',
-                                'required' => true,
-                                'min' => 0.5,
-                                'step' => 0.5
+                                'required' => true
                             ]) ?>
+
                         </div>
 
                         <div class="col-12 mb-4">

@@ -331,11 +331,15 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
             <div class="modal-body">
                 <?= $this->Form->control('dailyTarget', [
                     'label' => 'New Daily Target ($)',
-                    'class' => 'form-control',
                     'type' => 'number',
+                    'class' => 'form-control',
                     'step' => '0.01',
-                    'min' => 0
+                    'min' => 0,
+                    'max' => 1000,
+                    'placeholder' => 'e.g. 150.00',
+                    'required' => true
                 ]) ?>
+
             </div>
             <div class="modal-footer">
                 <?= $this->Form->button('Save Target', ['class' => 'btn btn-primary']) ?>
@@ -357,10 +361,13 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
             <div class="modal-body">
                 <?= $this->Form->control('target', [
                     'label' => 'New Monthly Target ($)',
-                    'class' => 'form-control',
                     'type' => 'number',
+                    'class' => 'form-control',
                     'step' => '0.01',
-                    'min' => 0
+                    'min' => 0,
+                    'max' => 10000,
+                    'placeholder' => 'e.g. 1500.00',
+                    'required' => true
                 ]) ?>
             </div>
             <div class="modal-footer">
