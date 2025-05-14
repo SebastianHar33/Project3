@@ -36,10 +36,25 @@ $nextMonth = $monthStart->modify('+1 month')->format('Y-m');
 // 5) Today
 $todayStr = FrozenTime::now()->format('Y-m-d');
 ?>
+<div class="container-fluid">
 
+<div class="page-header mb-4">
+    <div class="row align-items-end">
+        <div class="col-sm">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-no-gutter">
+                    <li class="breadcrumb-item">
+                        <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page"><?= __('Schedule') ?></li>
+                </ol>
+            </nav>
+            <h1 class="mb-4">Schedule for <?= h($monthStart->format('F Y')) ?></h1>
+        </div>
+    </div>
+</div>
+</div>
 <div class="container-fluid mt-4">
-  <h1 class="mb-4">Schedule for <?= h($monthStart->format('F Y')) ?></h1>
-
   <div class="d-flex justify-content-between align-items-center mb-3">
     <?= $this->Html->link('Previous',
           ['action'=>'schedule','?' => ['date'=> $prevMonth . '-01']],
@@ -82,7 +97,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
           $isBlocked = in_array($dayStr, $blockedDates, true);
         ?>
 
-        <td class="schedule-cell position-relative 
+        <td class="schedule-cell position-relative
             <?= $isBlocked ? 'blocked-cell' : '' ?>
             <?= $dayStr === $todayStr ? ' today-cell' : '' ?>"
             style="height:180px; vertical-align:top; overflow:hidden;">
@@ -224,9 +239,9 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                         >
                         <i class="fas fa-calendar-plus mr-1"></i> Add to Calendar
                     </a>
-                    <a 
-                        href="#" 
-                        id="exportIcsBtn" 
+                    <a
+                        href="#"
+                        id="exportIcsBtn"
                         data-url-template="<?= h($this->Url->build(['action'=>'exportIcs','__ID__'])) ?>"
                         class="btn btn-large btn-light d-flex align-items-center"
                         >
@@ -376,7 +391,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
         left: 4px;
         z-index: 10;
     }
-    
+
     .schedule-job-card {
         display: block;
         margin-top: 24px;
@@ -583,7 +598,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
     });
 </script>
 <script>
-    
+
     $(document).ready(function () {
         function handleJobModeChange() {
             const mode = $('#job-title').val();

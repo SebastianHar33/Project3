@@ -51,6 +51,24 @@ ul.pagination li.page-item.disabled span {
 </style>
 <div class="container-fluid">
 
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Payments') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('Payments') ?></h1>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
+
     <div class="row mb-4">
         <div class="col-md-6 mb-3">
             <div class="card shadow-sm border-0">

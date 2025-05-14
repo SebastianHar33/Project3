@@ -7,9 +7,27 @@
  */
     use Cake\I18n\FrozenTime;
 ?>
-<div class="container mt-4">
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Upcoming Jobs') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('Upcoming Jobs') ?></h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4 px-3">
+
     <div class="card-body">
-        <h1 class="h3 text-gray-800">Upcoming Jobs</h1>
 
         <button id="fabAddJob"
                 class="fab-add-job animate-pulse"

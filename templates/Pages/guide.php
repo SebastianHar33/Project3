@@ -1,3 +1,19 @@
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('User Guide') ?></li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="container p-4 rounded">
 <div class="container bg-white shadow p-4 rounded">
         <h1 class="text-center mb-4">EasyWorks User Guide</h1>

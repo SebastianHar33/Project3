@@ -7,11 +7,30 @@ $session = $this->getRequest()->getSession();
 $duplicates = $session->read('DuplicateFields');
 ?>
 <div class="container-fluid">
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Clients'), ['controller' => 'Clients', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('Add Client') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('Add Client') ?></h1>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
     <!-- Page Header -->
     <div class="page-header mb-4">
         <div class="row align-items-end">
             <div class="col-sm mb-2 mb-sm-0">
-                <h1 class="page-header-title"><?= __('Add Client') ?></h1>
             </div>
         </div>
     </div>

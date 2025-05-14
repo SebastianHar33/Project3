@@ -5,9 +5,24 @@
  */
 ?>
 <div class="container-fluid">
+    <div class="page-header mb-4">
+        <div class="row align-items-end">
+            <div class="col-sm">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item">
+                            <?= $this->Html->link(__('Dashboard'), ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'breadcrumb-link']) ?>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= __('My Profile') ?></li>
+                    </ol>
+                </nav>
+                <h1 class="page-header-title"><?= __('My Profile') ?></h1>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
     <!-- Page Heading -->
-    <h1 class="h3 mb-4 text-gray-800">User Profile</h1>
-
     <div class="row">
         <div class="col-lg-8">
             <div class="card shadow mb-4">
