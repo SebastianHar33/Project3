@@ -57,7 +57,7 @@ class UsersTable extends Table
         $validator
             ->scalar('name')
             ->maxLength('name', 64)
-            ->allowEmptyString('name');
+            ->notEmptyString('name');
 
         $validator
             ->email('email')

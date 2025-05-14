@@ -20,7 +20,7 @@ class UsersController extends AppController
 {
     use MailerAwareTrait;
 
-    
+
     public function initialize(): void
     {
         parent::initialize();
@@ -145,7 +145,7 @@ class UsersController extends AppController
 //    }
 
     /**
-     * 
+     *
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -184,7 +184,7 @@ class UsersController extends AppController
     }
 
     /**
-     * 
+     *
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -237,6 +237,7 @@ class UsersController extends AppController
                     $errorMessages[] = $message;
                 }
             }
+            debug($user->getErrors());
 
             $this->Flash->error($errorMessages[0] ?? __('Registration failed. Please try again.'));
         }
@@ -245,10 +246,10 @@ class UsersController extends AppController
     }
 
     /**
-     * 
+     *
      *
      * @param string
-     * @return bool 
+     * @return bool
      */
     private function verifyRecaptcha($recaptchaResponse)
     {
@@ -256,20 +257,20 @@ class UsersController extends AppController
             return false;
         }
 
-        
+
         $secretKey = '6Ld1vBorAAAAAAu5BpprAy1F0rJPt9oMq3gTsEum';
 
-       
+
         $http = new Client();
 
-       
+
         $response = $http->post('https://www.google.com/recaptcha/api/siteverify', [
             'secret' => $secretKey,
             'response' => $recaptchaResponse,
             'remoteip' => $this->request->clientIp()
         ]);
 
-        
+
         $result = $response->getJson();
 
         if (
@@ -287,7 +288,7 @@ class UsersController extends AppController
     }
 
     /**
-     * 
+     *
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -331,7 +332,7 @@ class UsersController extends AppController
 
 
     /**
-     * 
+     *
      *
      * @return \Cake\Http\Response|null|void
      */
@@ -377,14 +378,14 @@ class UsersController extends AppController
      */
     public function logout()
     {
-        
+
         $this->request->getSession()->delete('Admin.User');
         $this->Flash->success(__('You have been successfully logged out.'));
         return $this->redirect(['action' => 'login']);
     }
 
     /**
-     * 
+     *
      *
      * @return \Cake\Http\Response|null|void
      */
