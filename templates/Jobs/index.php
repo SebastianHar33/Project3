@@ -532,7 +532,8 @@
                 </button>
             </div>
 
-            <?= $this->Form->create(null, ['url' => ['action' => 'add'], 'id' => 'jobForm']) ?>
+            <?= $this->Form->create(null, ['url' => ['action' => 'add'], 'id' => 'jobForm', 'onsubmit' => "this.querySelector('button[type=submit]').disabled = true;"
+            ]) ?>
             <div class="modal-body px-5 pt-4 pb-2">
                 <ul class="nav nav-pills justify-content-between mb-4 px-3">
                     <li class="nav-item text-center">
