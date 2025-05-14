@@ -498,10 +498,26 @@
                 <hr>
                 <h6 class="text-primary font-weight-bold mb-3">Files</h6>
 
-                <div class="form-group mt-4" id="jobFilesSection" style="display:none;">
+                <div class="form-group mt-4" id="jobFilesSection">
                     <label class="text-muted small">Uploaded Files</label>
-                    <ul class="list-unstyled mb-0" id="jobFileList"></ul>
+                    <ul class="list-unstyled mb-0" id="jobFileList">
+                        <?php foreach ($job->request_files as $file): ?>
+                            <li class="d-flex align-items-center justify-content-between mb-2">
+                                <a href="<?= $this->Url->build('/uploads/' . h($file->file_path)) ?>" target="_blank">
+                                    <?= h($file->file_name) ?>
+                                </a>
+                                <a href="<?= $this->Url->build('/uploads/' . h($file->file_path)) ?>"
+                                   class="btn btn-sm btn-outline-secondary ml-3"
+                                   download
+                                   title="Download <?= h($file->file_name) ?>">
+                                    <i class="fas fa-download mr-1"></i> Download
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
                 </div>
+
+
 
 
             </div>

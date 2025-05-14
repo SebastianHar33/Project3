@@ -679,4 +679,26 @@ class JobsController extends AppController
             ->withStringBody($ics);
     }
 
+    public function downloadPdf($id = null)
+    {
+        $this->request->allowMethod(['get']);
+
+        $job = $this->Jobs->get($id, ['contain' => ['Clients']]);
+
+        $pdfPath = WWW_ROOT . 'files' . DS . 'jobs' . DS . $job->id . '.pdf';
+
+        if (!file_exists($pdfPath)) {
+            $this->Flash->error(__('PDF file not found.'));
+            return $this->redirect(['action' => 'index']);
+        }
+
+        return $this->response
+            ->withType('pdf')
+            ->withFile($pdfPath, [
+                'download' => false,
+                'name' => 'job_' . $job->id . '.pdf'
+            ]);
+    }
+
+
 }
