@@ -1,5 +1,5 @@
-<div class="booking-choice section py-5 bg-light">
-    <div class="container text-center">
+<div class="booking-choice section py-5 bg-light" style="min-height: 100vh;">
+<div class="container text-center">
         <h2 class="mb-3 display-5 fw-semibold">What Service Do You Need?</h2>
         <p class="lead mb-5 text-muted">Choose a service to begin your request.</p>
 
