@@ -48,7 +48,8 @@
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>#about">About Us</a></li>
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>#services">Services</a></li>
                         <li><a href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'add', 'plugin' => false]) ?>">Contact Us</a></li>
-                        <li><a href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'choose', 'plugin' => false]) ?>"><i class="fas fa-calendar"></i>Make a booking</a></li>
+                        <li class="booking-cta"><a href="<?= $this->Url->build(['controller'=>'Requests','action'=>'choose','plugin'=>false]) ?>"><i class="fas fa-calendar-alt me-1"></i> Make a booking</a></li>
+                        <li></li>
                     </ul>
                     <a class='menu-trigger'>
                         <span>Menu</span>
@@ -86,7 +87,41 @@
     </div>
 </footer>
 
+<style>
+    .header-area .main-nav .nav .booking-cta a {
+        padding-right: 15px;
+    }
 
+    .header-area .main-nav .nav .booking-cta a {
+        background-color: #1e1e1e;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 400;
+        text-transform: none;
+        border-radius: 20px;
+        padding-left: 0px;
+    }
+
+    .header-area .main-nav .nav .booking-cta a i {
+        background-color: #f35525;
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        text-align: center;
+        line-height: 40px;
+        margin-right: 10px;
+        border-radius: 50%;
+        margin-left: -1px;
+    }
+
+    .header-area .main-nav .nav .booking-cta:hover a {
+        background-color: #1e1e1e;
+    }
+
+    .header-area .main-nav .nav .booking-cta:hover a i {
+        color: #fff;
+    }
+</style>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
 
