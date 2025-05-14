@@ -128,7 +128,7 @@
                             <?= $this->Form->control('email', [
                                 'label' => 'Email Address',
                                 'class' => 'form-control',
-                                'placeholder' => 'Your E-mail...',
+                                'placeholder' => 'e.g. example@domain.com',
                                 'required' => true
                             ]) ?>
                         </div>
@@ -136,7 +136,11 @@
                             <?= $this->Form->control('phone', [
                                 'label' => 'Phone Number',
                                 'class' => 'form-control',
-                                'placeholder' => 'Your Phone Number...'
+                                'type' => 'tel',
+                                'placeholder' => '123-456-7890',
+                                'maxlength' => 10,
+                                'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
+                                'oninput' => 'this.value = this.value.replace(/[^0-9]/g, ""); if(this.value.length > 10) this.value = this.value.slice(0,10);'
                             ]) ?>
                         </div>
                         <div class="col-lg-12 mb-3">
