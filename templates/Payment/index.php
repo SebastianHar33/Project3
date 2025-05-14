@@ -316,7 +316,11 @@ ul.pagination li.page-item.disabled span {
         const pendingTotals = summarizeJobs(pendingData);
         const cancelTotals = summarizeJobs(cancelData);
 
-        const allDays = [...new Set([...Object.keys(pendingTotals), ...Object.keys(completedTotals)].map(Number))].sort((a, b) => a - b);
+        const allDays = [...new Set([
+            ...Object.keys(pendingTotals),
+            ...Object.keys(completedTotals),
+            ...Object.keys(cancelTotals)
+        ].map(Number))].sort((a, b) => a - b);
         const monthname = '<?= $selectedDate->format('F') ?>';
         const xAxisData = allDays.map(day => `${monthname} ${day}`);
         const completedY = allDays.map(day => completedTotals[day] || 0);
@@ -341,7 +345,7 @@ ul.pagination li.page-item.disabled span {
 
                     },
                     {
-                        label: "Canceled Earnings",
+                        label: "Cancelled Earnings",
                         backgroundColor: "#f33838",
                         data: cancelY,
                     }
