@@ -114,21 +114,25 @@ ul.pagination li.page-item.disabled span {
         </div>
     </div>
 
-    <div class="d-flex justify-content-end align-items-center mb-2">
-        <label class="mr-2 mb-0 font-weight-bold">Show:</label>
+    <div class="d-flex justify-content-end align-items-center mb-2 flex-wrap">
+        <label class="mr-3 mb-0 font-weight-bold">Show:</label>
+
         <div class="custom-control custom-switch mr-3">
             <input type="checkbox" class="custom-control-input" id="toggleCompleted" checked>
             <label class="custom-control-label" for="toggleCompleted">Completed</label>
         </div>
-        <div class="custom-control custom-switch">
+
+        <div class="custom-control custom-switch mr-3">
             <input type="checkbox" class="custom-control-input" id="togglePending" checked>
             <label class="custom-control-label" for="togglePending">Upcoming</label>
         </div>
-        <div class="custom-control custom-switch">
+
+        <div class="custom-control custom-switch mr-3">
             <input type="checkbox" class="custom-control-input" id="toggleCanceled" checked>
-            <label class="custom-control-label" for="toggleCanceled">Canceled</label>
+            <label class="custom-control-label" for="toggleCanceled">Cancelled</label>
         </div>
     </div>
+
 
     <!-- Chart Section -->
     <div class="card shadow mb-4">
