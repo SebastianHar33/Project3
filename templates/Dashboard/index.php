@@ -33,7 +33,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
         </div>
 
         <div class="col-md-6 mb-3">
-            <?php if (strtolower($userEmail) === 'taniapineda.stuart@gmail.com'): ?>
+            <?php if (strtolower($userEmail) === 'tania@u24s2119.iedev.org'): ?>
             <div class="d-flex justify-content-end flex-wrap">
                 <a href="<?= $this->Url->build(['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>"
                    class="btn btn-outline-primary mr-2 mb-2 d-flex align-items-center">
@@ -331,11 +331,15 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
             <div class="modal-body">
                 <?= $this->Form->control('dailyTarget', [
                     'label' => 'New Daily Target ($)',
-                    'class' => 'form-control',
                     'type' => 'number',
+                    'class' => 'form-control',
                     'step' => '0.01',
-                    'min' => 0
+                    'min' => 0,
+                    'max' => 1000,
+                    'placeholder' => 'e.g. 150.00',
+                    'required' => true
                 ]) ?>
+
             </div>
             <div class="modal-footer">
                 <?= $this->Form->button('Save Target', ['class' => 'btn btn-primary']) ?>
@@ -357,10 +361,13 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
             <div class="modal-body">
                 <?= $this->Form->control('target', [
                     'label' => 'New Monthly Target ($)',
-                    'class' => 'form-control',
                     'type' => 'number',
+                    'class' => 'form-control',
                     'step' => '0.01',
-                    'min' => 0
+                    'min' => 0,
+                    'max' => 10000,
+                    'placeholder' => 'e.g. 1500.00',
+                    'required' => true
                 ]) ?>
             </div>
             <div class="modal-footer">

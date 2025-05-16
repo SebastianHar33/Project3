@@ -38,19 +38,13 @@
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('phone', [
-                                'label'       => 'Phone Number',
-                                'type'        => 'tel',
-                                'id'          => 'phone',
-                                'class'       => 'form-control',
-                                'placeholder' => '04XXXXXXXX',
-                                'required'    => true,
-                                'maxlength'   => 10,
-                                'minlength'   => 8,
-                                'pattern'     => '[0-9]{8,10}',
-                                'title'       => 'Enter 8–10 digits only',
-                                'inputmode'   => 'numeric',
-                                'onkeypress'  => 'if (event.charCode < 48 || event.charCode > 57) event.preventDefault();',
-                                'oninput'     => 'this.value = this.value.replace(/[^0-9]/g, \"\").slice(0,10);',
+                                'label' => 'Phone Number',
+                                'type' => 'tel',
+                                'class' => 'form-control',
+                                'placeholder' => 'Contact Phone Number',
+                                'maxlength' => 10,
+                                'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
+                                'oninput' => 'this.value = this.value.replace(/[^0-9]/g, ""); if(this.value.length > 10) this.value = this.value.slice(0,10);'
                             ]) ?>
                         </div>
 
@@ -83,15 +77,16 @@
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('duration', [
-                                'label'       => 'Duration (in hours)',
-                                'type'        => 'number',
-                                'class'       => 'form-control',
+                                'label' => 'Duration (hours)',
+                                'type' => 'number',
+                                'class' => 'form-control',
+                                'min' => 0.25,
+                                'max' => 8,
+                                'step' => 0.25,
                                 'placeholder' => 'e.g. 1.5',
-                                'required'    => true,
-                                'min'         => 0.5,
-                                'step'        => 0.5,
-                                'title'       => 'Enter a number, e.g. 1 or 1.5'
+                                'required' => true
                             ]) ?>
+
                         </div>
 
                         <div class="col-12 mb-4">

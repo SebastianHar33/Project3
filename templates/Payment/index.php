@@ -94,7 +94,7 @@ ul.pagination li.page-item.disabled span {
             <div class="card shadow-sm border-0">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="text-muted font-weight-bold mb-0">🎯 Monthly Target — <?= $selectedDate->format('F Y') ?></h6>
+                        <h6 class="text-muted font-weight-bold mb-0">🎯 Monthly Earning — <?= $selectedDate->format('F Y') ?></h6>
                         <?php if ($progress >= 100): ?>
                             <span class="badge badge-success">Target Hit!</span>
                         <?php endif; ?>
@@ -114,17 +114,25 @@ ul.pagination li.page-item.disabled span {
         </div>
     </div>
 
-    <div class="d-flex justify-content-end align-items-center mb-2">
-        <label class="mr-2 mb-0 font-weight-bold">Show:</label>
+    <div class="d-flex justify-content-end align-items-center mb-2 flex-wrap">
+        <label class="mr-3 mb-0 font-weight-bold">Show:</label>
+
         <div class="custom-control custom-switch mr-3">
             <input type="checkbox" class="custom-control-input" id="toggleCompleted" checked>
             <label class="custom-control-label" for="toggleCompleted">Completed</label>
         </div>
-        <div class="custom-control custom-switch">
+
+        <div class="custom-control custom-switch mr-3">
             <input type="checkbox" class="custom-control-input" id="togglePending" checked>
             <label class="custom-control-label" for="togglePending">Upcoming</label>
         </div>
+
+        <div class="custom-control custom-switch mr-3">
+            <input type="checkbox" class="custom-control-input" id="toggleCanceled" checked>
+            <label class="custom-control-label" for="toggleCanceled">Cancelled</label>
+        </div>
     </div>
+
 
     <!-- Chart Section -->
     <div class="card shadow mb-4">
@@ -145,7 +153,14 @@ ul.pagination li.page-item.disabled span {
 
             <ul class="list-group mb-3">
                 <?php foreach ($payment as $job): ?>
-                    <?php $estimate = $job->rate * $job->duration; ?>
+                    <?php
+                        if ($job->title === 'Translation') {
+                            $estimate = $job->estimate;
+                        } else {
+                            $estimate = $job->rate * $job->duration;
+                        }
+                    ?>
+
 
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
@@ -248,11 +263,14 @@ ul.pagination li.page-item.disabled span {
                 <?= $this->Form->create(null, ['url' => ['action' => 'setTarget']]) ?>
                 <div class="form-group">
                     <?= $this->Form->control('target', [
-                        'label' => 'Target ($)',
+                        'label' => 'New Monthly Target ($)',
                         'type' => 'number',
-                        'min' => 0,
+                        'class' => 'form-control',
                         'step' => '0.01',
-                        'class' => 'form-control'
+                        'min' => 0,
+                        'max' => 10000,
+                        'placeholder' => 'e.g. 1500.00',
+                        'required' => true
                     ]) ?>
                     <?= $this->Form->hidden('month', ['value' => $selectedDate->format('Y-m-01')]) ?>
                     <?= $this->Form->hidden('type', ['value' => 'monthly']) ?>
@@ -281,27 +299,40 @@ ul.pagination li.page-item.disabled span {
     document.addEventListener('DOMContentLoaded', function () {
         const completedData = <?= json_encode($completedJobs) ?>;
         const pendingData = <?= json_encode($pendingJobs) ?>;
-
+        const cancelData = <?= json_encode($cancelJobs) ?>;
         function summarizeJobs(jobs) {
             const summary = {};
             for (let job of jobs) {
                 const date = new Date(job.dateStartTime);
                 const day = date.getDate();
-                const earnings = job.rate * job.duration;
+
+                let earnings = 0;
+                if (job.title === "Translation") {
+                    earnings = Number(job.estimate ?? 0);
+                } else {
+                    earnings = Number(job.rate ?? 0) * Number(job.duration ?? 0);
+                }
+
                 summary[day] = (summary[day] || 0) + earnings;
             }
             return summary;
         }
 
+
         const completedTotals = summarizeJobs(completedData);
         const pendingTotals = summarizeJobs(pendingData);
+        const cancelTotals = summarizeJobs(cancelData);
 
-        const allDays = [...new Set([...Object.keys(pendingTotals), ...Object.keys(completedTotals)].map(Number))].sort((a, b) => a - b);
+        const allDays = [...new Set([
+            ...Object.keys(pendingTotals),
+            ...Object.keys(completedTotals),
+            ...Object.keys(cancelTotals)
+        ].map(Number))].sort((a, b) => a - b);
         const monthname = '<?= $selectedDate->format('F') ?>';
-        console.log(monthname)
         const xAxisData = allDays.map(day => `${monthname} ${day}`);
         const completedY = allDays.map(day => completedTotals[day] || 0);
         const pendingY = allDays.map(day => pendingTotals[day] || 0);
+        const cancelY = allDays.map(day => cancelTotals[day] || 0);
 
         const ctx = document.getElementById("myBarChart");
         const myBarChart = new Chart(ctx, {
@@ -312,21 +343,25 @@ ul.pagination li.page-item.disabled span {
                     {
                         label: "Upcoming Earnings",
                         backgroundColor: "#f6c23e",
-                        data: pendingY
+                        data: pendingY,
                     },
                     {
                         label: "Completed Earnings",
                         backgroundColor: "#1cc88a",
-                        data: completedY
+                        data: completedY,
+
+                    },
+                    {
+                        label: "Cancelled Earnings",
+                        backgroundColor: "#f33838",
+                        data: cancelY,
                     }
                 ]
             },
             options: {
                 maintainAspectRatio: false,
                 scales: {
-                    xAxes: [{ stacked: true }],
                     yAxes: [{
-                        stacked: true,
                         ticks: {
                             beginAtZero: true,
                             callback: value => '$' + value.toLocaleString()
@@ -352,6 +387,10 @@ ul.pagination li.page-item.disabled span {
 
         document.getElementById('togglePending').addEventListener('change', function () {
             myBarChart.getDatasetMeta(0).hidden = !this.checked;
+            myBarChart.update();
+        });
+        document.getElementById('toggleCanceled').addEventListener('change', function () {
+            myBarChart.getDatasetMeta(2).hidden = !this.checked;
             myBarChart.update();
         });
     });

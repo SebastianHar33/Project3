@@ -63,7 +63,17 @@ class PaymentController extends AppController
         $pendingJobs = $jobsTable->find()
             ->where([
                 'user_id' => $userId,
-                'status !=' => 'Completed',
+                'status IN' => ['Upcoming', 'pending', 'Pending'],
+                'YEAR(dateStartTime)' => $year,
+                'MONTH(dateStartTime)' => $month
+            ])
+            ->all();
+
+        $cancelJobs = $jobsTable->find()
+            ->where([
+                'user_id' => $userId,
+                'status' => 'Cancelled',
+                'paymentStatus' => "Cancelled with pay",
                 'YEAR(dateStartTime)' => $year,
                 'MONTH(dateStartTime)' => $month
             ])
@@ -80,7 +90,11 @@ class PaymentController extends AppController
         $targetIncome = $targetRecord->target ?? 0;
 
         $totalEarned = array_reduce($allJobs->toArray(), function ($sum, $job) {
-            return $sum + ($job->rate * $job->duration);
+            return $sum + (
+            $job->title === 'Translation'
+            ? $job->estimate
+            : ($job->rate * $job->duration)
+            );
         }, 0);
 
         $prevDate = (clone $selectedDate)->modify('-1 month');
@@ -125,6 +139,7 @@ class PaymentController extends AppController
             'selectedDate',
             'clients',
             'completedJobs',
+            "cancelJobs",
             'pendingJobs',
             'totalEstimate',
             'showMonthlyTargetPopup'

@@ -42,9 +42,9 @@
                                 'class' => 'form-control',
                                 'placeholder' => 'Contact Phone Number',
                                 'maxlength' => 10,
-                                'type' => 'number',
-                                'pattern' => '[0-9]{10}',
-                                'title' => 'Please enter a valid 10 digit phone number'
+                                'type' => 'tel',
+                                'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
+                                'oninput' => 'this.value = this.value.replace(/[^0-9]/g, ""); if(this.value.length > 10) this.value = this.value.slice(0,10);'
                             ]) ?>
                         </div>
 
