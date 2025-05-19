@@ -63,23 +63,34 @@ class RequestsTable extends Table
             ->scalar('name')
             ->maxLength('name', 64)
             ->requirePresence('name', 'create')
-            ->notEmptyString('name');
+            ->notEmptyString('name', 'Please enter your name.');
 
         $validator
-            ->email('email')
+            ->email('email', false, 'Please enter a valid email address.')
             ->requirePresence('email', 'create')
-            ->notEmptyString('email');
+            ->notEmptyString('email', 'Email is required.');
 
         $validator
             ->scalar('phone')
-            ->maxLength('phone', 20)
             ->requirePresence('phone', 'create')
-            ->notEmptyString('phone');
+            ->notEmptyString('phone', 'Phone number is required.')
+            ->add('phone', 'minLength', [
+                'rule' => ['minLength', 8],
+                'message' => 'Phone number must be at least 8 digits.'
+            ])
+            ->add('phone', 'maxLength', [
+                'rule' => ['maxLength', 10],
+                'message' => 'Phone number cannot exceed 10 digits.'
+            ])
+            ->add('phone', 'numericOnly', [
+                'rule' => ['custom', '/^[0-9]+$/'],
+                'message' => 'Phone number must be digits only.'
+            ]);
 
         $validator
             ->dateTime('date')
             ->requirePresence('date', 'create')
-            ->notEmptyDateTime('date');
+            ->notEmptyDateTime('date', 'Please pick a valid date & time.');
 
         $validator
             ->scalar('status')
@@ -89,14 +100,16 @@ class RequestsTable extends Table
             ->scalar('mode')
             ->maxLength('mode', 255)
             ->requirePresence('mode', 'create')
-            ->notEmptyString('mode');
+            ->notEmptyString('mode', 'Please select a mode.');
 
         $validator
-            ->decimal('duration')
-            ->allowEmptyString('duration')
-            ->add('duration', 'requiredForNonTranslation', [
+            ->numeric('duration', 'Duration must be a number.')
+            ->add('duration', 'requiredForInterpreting', [
                 'rule' => function ($value, $context) {
-                    return isset($context['data']['mode']) && $context['data']['mode'] === 'Translation' || !empty($value);
+                    if (!empty($context['data']['mode']) && $context['data']['mode'] === 'Translation') {
+                        return true;
+                    }
+                    return is_numeric($value) && $value > 0;
                 },
                 'message' => 'Duration is required for interpreting jobs.'
             ]);
@@ -104,7 +117,7 @@ class RequestsTable extends Table
         $validator
             ->scalar('notes')
             ->requirePresence('notes', 'create')
-            ->notEmptyString('notes');
+            ->notEmptyString('notes', 'Please enter some notes.');
 
         $validator
             ->scalar('reference')
