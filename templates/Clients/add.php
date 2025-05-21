@@ -143,33 +143,4 @@ $duplicates = $session->read('DuplicateFields');
 <?php $session->delete('DuplicateFields'); ?>
 <?php endif; ?>
 
-<!-- JS Section -->
-<?= $this->Html->scriptBlock("
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('agencyForm');
-        const phoneInput = document.getElementById('phoneInput');
-
-        if (phoneInput) {
-            phoneInput.addEventListener('input', function () {
-                // Remove any non-digit characters and limit to 10 digits
-                this.value = this.value.replace(/[^\\d]/g, '').slice(0, 10);
-            });
-        }
-
-        const modalEl = document.getElementById('duplicateModal');
-        if (modalEl) {
-            const bsModal = new bootstrap.Modal(modalEl);
-            bsModal.show();
-
-            document.getElementById('confirmAddBtn')?.addEventListener('click', function () {
-                document.getElementById('confirmDuplicate').value = '1';
-                bsModal.hide();
-                form.submit();
-            });
-
-            document.getElementById('cancelAddBtn')?.addEventListener('click', function () {
-                bsModal.hide();
-            });
-        }
-    });
-") ?>
+<?= $this->Html->script('clients/add', ['block' => true]) ?>

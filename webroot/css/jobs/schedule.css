@@ -1,0 +1,111 @@
+.schedule-cell {
+    position: relative;
+    padding-bottom: 2.5rem !important;
+    overflow: visible !important;
+}
+
+.schedule-job-card.btn-info {
+    background-color: #17a2b8;
+    border-color:rgb(6, 70, 79);
+    color: #fff;
+    transition: background-color .2s, color .2s;
+}
+
+.day-number {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 10;
+}
+
+.schedule-job-card {
+    display: block;
+    margin-top: 24px;
+    white-space: nowrap;
+}
+
+.completed-icon {
+    color: #28a745;
+    -webkit-text-stroke: 0.5px #000;
+    text-stroke: 1px #000;
+}
+
+.cancelled-icon {
+    color: #dc3545;
+    -webkit-text-stroke: 0.5px #000;
+    text-stroke: 1px #000;
+}
+
+.schedule-job-card small {
+    white-space: normal !important;
+    word-break: break-word;
+}
+
+.schedule-job-card:hover,
+.schedule-job-card:focus {
+    color: #fff !important;
+}
+
+.schedule-job-card:hover small,
+.schedule-job-card:focus small,
+.schedule-job-card:hover .badge,
+.schedule-job-card:focus .badge {
+    color: rgba(255,255,255,0.85) !important;
+}
+
+.blocked-cell {
+    background-color: #f8d7da;
+}
+
+.today-cell {
+    border: 2px solid #28a745;
+    box-shadow: inset 0 0 0 3px #28a745;
+}
+
+.block-day-btn {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    z-index: 20;
+    font-size: 1rem;
+    padding: 4px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.block-day-btn.block i {
+    color: #dc3545;
+}
+
+.block-day-btn.unblock i {
+    color: #28a745;
+}
+
+.block-day-btn:hover {
+    background: rgba(0,0,0,0.1);
+}
+
+.multi-day-marker {
+    font-size: 0.8rem;
+    opacity: 0.85;
+    color:rgb(251, 255, 0) !important;
+}
+
+/* Always allow horizontal scroll on mobile */
+.calendar-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Make the calendar “stick” at a reasonable width so it never squashes too far */
+.calendar-table {
+    min-width: 700px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}

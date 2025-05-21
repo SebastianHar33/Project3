@@ -1,0 +1,47 @@
+/* Base settings, remove default list styles, and use flex layout for center display */
+ul.pagination {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    margin: 20px 0;  /* Adjust top and bottom spacing as needed */
+    list-style: none;
+}
+
+/* Spacing for each pagination item */
+ul.pagination li.page-item {
+    margin: 0 3px;
+}
+
+/* Pagination link and current page display style */
+ul.pagination li.page-item a,
+ul.pagination li.page-item span {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #007bff;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Hover effect */
+ul.pagination li.page-item a:hover {
+    background-color: #e9ecef;
+    color: #0056b3;
+}
+
+/* Current page style: disabled link, identified by background color */
+ul.pagination li.page-item.active span {
+    background-color: #007bff;
+    color: #fff;
+    border-color: #007bff;
+    cursor: default;
+}
+
+/* Disabled state (such as "previous" on first page or "next" on last page) */
+ul.pagination li.page-item.disabled span {
+    color: #6c757d;
+    background-color: #fff;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+} 

@@ -1,54 +1,6 @@
-<style>
-/* 基础设置，去除默认列表样式，并使用 flex 布局实现居中显示 */
-ul.pagination {
-    display: flex;
-    justify-content: center;
-    padding: 0;
-    margin: 20px 0;  /* 根据需要调整上下间距 */
-    list-style: none;
-}
+<?= $this->Html->css('payment/index') ?>
+<?= $this->Html->script('payment/index') ?>
 
-/* 每个分页项的间距 */
-ul.pagination li.page-item {
-    margin: 0 3px;
-}
-
-/* 分页链接和当前页显示样式 */
-ul.pagination li.page-item a,
-ul.pagination li.page-item span {
-    display: inline-block;
-    padding: 8px 12px;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    text-decoration: none;
-    color: #007bff;
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* 鼠标悬停效果 */
-ul.pagination li.page-item a:hover {
-    background-color: #e9ecef;
-    color: #0056b3;
-}
-
-/* 当前页样式：禁用链接，并以背景色标识 */
-ul.pagination li.page-item.active span {
-    background-color: #007bff;
-    color: #fff;
-    border-color: #007bff;
-    cursor: default;
-}
-
-/* 不可用状态（如第一页的“前一页”或最后一页的“下一页”） */
-ul.pagination li.page-item.disabled span {
-    color: #6c757d;
-    background-color: #fff;
-    border-color: #dee2e6;
-    cursor: not-allowed;
-}
-
-
-</style>
 <div class="container-fluid">
 
     <div class="page-header mb-4">
@@ -213,11 +165,11 @@ ul.pagination li.page-item.disabled span {
 
         <!--<div class="col-lg-4">
             <div class="alert alert-<?= $totalEarned >= $prevEarned ? 'success' : 'warning' ?> shadow-sm mt-4">
-                <h6 class="mb-1">📅 Last Month’s Earnings</h6>
+                <h6 class="mb-1">📅 Last Month's Earnings</h6>
                 <p class="mb-0">
                     <strong>$<?= number_format($prevEarned, 2) ?></strong><br>
                     <?= ($totalEarned >= $prevEarned)
-                        ? '📈 You’ve earned more this month!'
+                        ? '📈 You have earned more this month!'
                         : '📉 You earned less than last month.' ?>
                 </p>
             </div>
@@ -225,7 +177,7 @@ ul.pagination li.page-item.disabled span {
     </div>
 </div>
 
-<!-- 🎯 Target Reached Modal -->
+<!-- Target Reached Modal -->
 <div class="modal fade" id="monthlyTargetReachedModal" tabindex="-1" role="dialog" aria-labelledby="monthlyTargetReachedLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content shadow-sm border-0">
@@ -237,7 +189,7 @@ ul.pagination li.page-item.disabled span {
             </div>
             <div class="modal-body text-center">
                 <p class="lead mb-1">
-                    You’ve reached your monthly target of
+                    You have reached your monthly target of
                     <strong>$<?= number_format($targetIncome, 2) ?></strong> 🎯
                 </p>
                 <p class="text-muted mb-0">Awesome effort this month — take a well-deserved rest! 😌</p>
@@ -251,7 +203,7 @@ ul.pagination li.page-item.disabled span {
     </div>
 </div>
 
-<!-- 📆 Set Monthly Target Modal -->
+<!-- Set Monthly Target Modal -->
 <div class="modal fade" id="setTargetModal" tabindex="-1" role="dialog" aria-labelledby="setTargetModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-sm">
@@ -285,113 +237,13 @@ ul.pagination li.page-item.disabled span {
     </div>
 </div>
 
-<?php if ($showMonthlyTargetPopup): ?>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            $('#targetReachedModal').modal('show');
-        });
-    </script>
-<?php endif; ?>
-
-
-<!-- 📊 Chart Script -->
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const completedData = <?= json_encode($completedJobs) ?>;
-        const pendingData = <?= json_encode($pendingJobs) ?>;
-        const cancelData = <?= json_encode($cancelJobs) ?>;
-        function summarizeJobs(jobs) {
-            const summary = {};
-            for (let job of jobs) {
-                const date = new Date(job.dateStartTime);
-                const day = date.getDate();
-
-                let earnings = 0;
-                if (job.title === "Translation") {
-                    earnings = Number(job.estimate ?? 0);
-                } else {
-                    earnings = Number(job.rate ?? 0) * Number(job.duration ?? 0);
-                }
-
-                summary[day] = (summary[day] || 0) + earnings;
-            }
-            return summary;
-        }
-
-
-        const completedTotals = summarizeJobs(completedData);
-        const pendingTotals = summarizeJobs(pendingData);
-        const cancelTotals = summarizeJobs(cancelData);
-
-        const allDays = [...new Set([
-            ...Object.keys(pendingTotals),
-            ...Object.keys(completedTotals),
-            ...Object.keys(cancelTotals)
-        ].map(Number))].sort((a, b) => a - b);
-        const monthname = '<?= $selectedDate->format('F') ?>';
-        const xAxisData = allDays.map(day => `${monthname} ${day}`);
-        const completedY = allDays.map(day => completedTotals[day] || 0);
-        const pendingY = allDays.map(day => pendingTotals[day] || 0);
-        const cancelY = allDays.map(day => cancelTotals[day] || 0);
-
-        const ctx = document.getElementById("myBarChart");
-        const myBarChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: xAxisData,
-                datasets: [
-                    {
-                        label: "Upcoming Earnings",
-                        backgroundColor: "#f6c23e",
-                        data: pendingY,
-                    },
-                    {
-                        label: "Completed Earnings",
-                        backgroundColor: "#1cc88a",
-                        data: completedY,
-
-                    },
-                    {
-                        label: "Cancelled Earnings",
-                        backgroundColor: "#f33838",
-                        data: cancelY,
-                    }
-                ]
-            },
-            options: {
-                maintainAspectRatio: false,
-                scales: {
-                    yAxes: [{
-                        ticks: {
-                            beginAtZero: true,
-                            callback: value => '$' + value.toLocaleString()
-                        }
-                    }]
-                },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
-                    callbacks: {
-                        label: (tooltipItem, data) => {
-                            return `${data.datasets[tooltipItem.datasetIndex].label}: $${tooltipItem.yLabel.toFixed(2)}`;
-                        }
-                    }
-                }
-            }
-        });
-
-        document.getElementById('toggleCompleted').addEventListener('change', function () {
-            myBarChart.getDatasetMeta(1).hidden = !this.checked;
-            myBarChart.update();
-        });
-
-        document.getElementById('togglePending').addEventListener('change', function () {
-            myBarChart.getDatasetMeta(0).hidden = !this.checked;
-            myBarChart.update();
-        });
-        document.getElementById('toggleCanceled').addEventListener('change', function () {
-            myBarChart.getDatasetMeta(2).hidden = !this.checked;
-            myBarChart.update();
-        });
-    });
+    // Make variables available to the external JS file
+    var completedJobs = <?= json_encode($completedJobs) ?>;
+    var pendingJobs = <?= json_encode($pendingJobs) ?>;
+    var cancelJobs = <?= json_encode($cancelJobs) ?>;
+    var selectedMonthName = '<?= $selectedDate->format('F') ?>';
+    var showMonthlyTargetPopup = <?= $showMonthlyTargetPopup ? 'true' : 'false' ?>;
 </script>
+
+
