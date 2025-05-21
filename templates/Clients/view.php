@@ -175,24 +175,4 @@ $clients = $clients ?? []; // make sure $clients is available for modal data
     </div>
 </div>
 
-<?= $this->Html->scriptBlock("$(document).ready(function () {
-    $('#jobDetailsModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget);
-        $('#jobDetailsLabel').text(button.data('title'));
-        $('#jobAgency').text(button.data('client'));
-        $('#jobDuration').text(button.data('duration'));
-        $('#jobStartTime').text(button.data('starttime'));
-        $('#jobAddress').text(button.data('address'));
-        $('#jobType').text(button.data('type'));
-
-        var notes = button.data('notes');
-        var jobNote = $('#jobNotes');
-        if (notes) {
-            var urlPattern = /(https?:\\/\\/[^\s]+)/g;
-            var urlNote = notes.replace(urlPattern, '<a href=\"$1\" target=\"_blank\">$1</a>');
-            jobNote.html(urlNote);
-        } else {
-            jobNote.text('No notes.');
-        }
-    });
-});") ?>
+<?= $this->Html->script('clients/view', ['block' => true]) ?>

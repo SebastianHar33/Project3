@@ -47,7 +47,7 @@
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>">Home</a></li>
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>#about">About Us</a></li>
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>#services">Services</a></li>
-                        <li><a href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'add', 'plugin' => false]) ?>">Contact Us</a></li>
+                        <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => '#aboutus', 'plugin' => false]) ?>">Contact Us</a></li>
                         <li><a href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'choose', 'plugin' => false]) ?>"><i class="fas fa-calendar"></i>Make a booking</a></li>
                     </ul>
                     <a class='menu-trigger'>

@@ -4,6 +4,7 @@
  * @var \App\Model\Entity\Contact $contact
  */
 ?>
+<?= $this->Html->script('landing/index', ['block' => true]) ?>
 <section id="home" class="main-banner">
     <div class="owl-carousel owl-banner">
         <div class="item" style="position: relative; background: url('<?= $this->Url->image($this->ContentBlock->imagePath("slide1-image")) ?>') center center/cover no-repeat;">
@@ -91,7 +92,7 @@
     </div>
 </section>
 
-<div class="contact-page section">
+<div class="contact-page section" id="aboutus">
     <div class="container">
         <div class="row">
 

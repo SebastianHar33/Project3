@@ -399,5 +399,6 @@
 
 
 </script>
+<?= $this->fetch('script') ?>
 </body>
 </html>
