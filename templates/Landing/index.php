@@ -9,7 +9,7 @@
     <div class="owl-carousel owl-banner">
         <div class="item" style="position: relative; background: url('<?= $this->Url->image($this->ContentBlock->imagePath("slide1-image")) ?>') center center/cover no-repeat;">
             <div class="overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4);"></div>
-            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: center;">
+            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: left;">
                 <h2><?= $this->ContentBlock->text("slide1-title") ?></h2>
                 <p><?= $this->ContentBlock->text("slide1-description") ?></p>
             </div>
@@ -92,10 +92,9 @@
     </div>
 </section>
 
-<div class="contact-page section" id="aboutus">
+<div class="contact-page section" id="contact">
     <div class="container">
         <div class="row">
-
             <div class="col-lg-6">
                 <div class="section-heading mb-4">
                     <h6>| Contact Us</h6>

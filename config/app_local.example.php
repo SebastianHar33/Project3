@@ -91,4 +91,9 @@ return [
             'url' => env('EMAIL_TRANSPORT_DEFAULT_URL', null),
         ],
     ],
+    'Email' => [
+        'default' => [
+            'from' => 'you@localhost',
+        ],
+    ],
 ];
