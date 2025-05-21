@@ -53,9 +53,9 @@
             <?php if ($this->request->getQuery('archived')): ?>
                 <?= $this->Html->link('Show Active Enquiries', ['action' => 'index'], ['class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm']) ?>
             <?php else: ?>
-                <?= $this->Html->link('Show Archived Enquiries', ['action' => 'index', '?' => ['archived' => 1]], ['class' => 'btn btn-secondary w-100 w-lg-auto h-100 shadow-sm']) ?>
-            <?php endif; ?>
-        </div>
+                <?= $this->Html->link('Show Archived Enquiries',['action' => 'index', '?' => ['archived' => 1]],['class' => 'btn btn-danger w-100 w-lg-auto h-100 shadow-sm']) ?>
+            <?php endif;?>
+            </div>
     </div>
 
     <div class="card">
