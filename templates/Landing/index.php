@@ -17,7 +17,7 @@
 
         <div class="item" style="position: relative; background: url('<?= $this->Url->image($this->ContentBlock->imagePath("slide2-image")) ?>') center center/cover no-repeat;">
             <div class="overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4);"></div>
-            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: center;">
+            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: left;">
                 <h2><?= $this->ContentBlock->text("slide2-title") ?></h2>
                 <p><?= $this->ContentBlock->text("slide2-description") ?></p>
             </div>
@@ -25,7 +25,7 @@
 
         <div class="item" style="position: relative; background: url('<?= $this->Url->image($this->ContentBlock->imagePath("slide3-image")) ?>') center center/cover no-repeat;">
             <div class="overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4);"></div>
-            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: center;">
+            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: left;">
                 <h2><?= $this->ContentBlock->text("slide3-title") ?></h2>
                 <p><?= $this->ContentBlock->text("slide3-description") ?></p>
             </div>
@@ -33,7 +33,7 @@
 
         <div class="item" style="position: relative; background: url('<?= $this->Url->image($this->ContentBlock->imagePath("slide4-image")) ?>') center center/cover no-repeat;">
             <div class="overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4);"></div>
-            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: center;">
+            <div class="header-text" style="position: relative; z-index: 2; top: 50%; transform: translateY(-50%); text-align: left;">
                 <h2><?= $this->ContentBlock->text("slide4-title") ?></h2>
                 <p><?= $this->ContentBlock->text("slide4-description") ?></p>
             </div>
