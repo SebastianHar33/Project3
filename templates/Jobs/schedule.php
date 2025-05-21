@@ -137,7 +137,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
 
             <!-- 3) jobs overlapping this day -->
             <?php foreach ($jobs as $job):
-                if (empty($job->dateStartTime)) {
+                if (empty($job->dateStartTime)|| $job->status === 'Cancelled') {
                     continue;
                 }
 
