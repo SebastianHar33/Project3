@@ -163,7 +163,28 @@ class RequestsController extends AppController
             }
         }
 
-        $this->set(compact('request','blockTimeArr'));
+        $usersTable = $this->fetchTable('Users');
+        $tania = $usersTable->find()
+            ->select(['id'])
+            ->where(['email' => 'tania@u24s2119.iedev.org'])
+            ->first();
+
+        $blockedDatesArr = [];
+        if ($tania) {
+            $blockedDatesArr = $this->fetchTable('BlockedDays')
+                ->find()
+                ->select(['blocked_on'])
+                ->where([
+                    'user_id'       => $tania->id,
+                    'blocked_on >=' => date('Y-m-d'),
+                ])
+                ->all()
+                ->extract('blocked_on')
+                ->map(fn($d) => $d->format('Y-m-d'))
+                ->toList();
+        }
+
+        $this->set(compact('request','blockTimeArr','blockedDatesArr'));
     }
 
     /**
