@@ -1838,3 +1838,49 @@ body {
     margin-right: 100px;
   }
 }
+
+#about .row {
+    display: flex;
+    align-items: stretch;
+}
+
+#about .col-lg-6 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#about .about-text-content {
+    flex-grow: 1;
+}
+
+#about img {
+    max-height: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+#about .section-heading {
+    padding: 20px 0;
+}
+
+@media (max-width: 992px) {
+    #about .row {
+        flex-direction: column;
+    }
+
+    #about .col-lg-6 {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    #about img {
+        margin-bottom: 30px;
+    }
+}
+#about .row {
+    align-items: flex-start !important;
+}
+
+

@@ -45,7 +45,7 @@
 
 <section id="about" class="section">
     <div class="container">
-        <div class="row align-items-center">
+        <div class="row d-flex align-items-start">
             <div class="col-lg-6">
                 <img src="<?= $this->Url->image($this->ContentBlock->imagePath("about-image")) ?>" class="img-fluid rounded" alt="About Tania">
             </div>
@@ -186,6 +186,7 @@
         background-size: cover !important;
         background-position: center center !important;
     }
+
 
 </style>
 
