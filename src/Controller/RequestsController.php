@@ -162,6 +162,7 @@ class RequestsController extends AppController
                 ];
             }
         }
+        $durationOptions = $this->generateDurationOptions();
 
         $usersTable = $this->fetchTable('Users');
         $tania = $usersTable->find()
@@ -428,6 +429,22 @@ class RequestsController extends AppController
         }
 
         $this->set(compact('request', 'blockTimeArr'));
+    }
+
+    function generateDurationOptions()
+    {
+        $options = [];
+        for ($h = 0; $h <= 12; $h++) {
+            foreach ([0, 15, 30, 45] as $m) {
+                if ($h === 0 && $m === 0) {
+                    continue;
+                }
+                $label = ($h > 0 ? "{$h}h" : '') . ($m > 0 ? " {$m}m" : '');
+                $value = $h + ($m / 60);
+                $options[number_format($value, 2)] = trim($label);
+            }
+        }
+        return $options;
     }
 
 }
