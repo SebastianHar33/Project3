@@ -103,7 +103,7 @@ class RequestsTable extends Table
             ->notEmptyString('mode', 'Please select a mode.');
 
         $validator
-            ->numeric('duration', 'Duration must be a number.')
+            ->numeric('duration')
             ->add('duration', 'requiredForInterpreting', [
                 'rule' => function ($value, $context) {
                     if (!empty($context['data']['mode']) && $context['data']['mode'] === 'Translation') {
@@ -116,8 +116,7 @@ class RequestsTable extends Table
 
         $validator
             ->scalar('notes')
-            ->requirePresence('notes', 'create')
-            ->notEmptyString('notes', 'Please enter some notes.');
+            ->requirePresence('notes', 'create');
 
         $validator
             ->scalar('reference')

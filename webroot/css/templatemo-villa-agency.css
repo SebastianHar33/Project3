@@ -134,6 +134,8 @@ body {
 }
 
 .section-heading {
+    padding-left: 20px;
+    padding-right: 20px;
   margin-bottom: 70px;
 }
 
@@ -1839,48 +1841,103 @@ body {
   }
 }
 
-#about .row {
+.about-section {
     display: flex;
     align-items: stretch;
 }
 
-#about .col-lg-6 {
+.about-section .text-col {
     display: flex;
     flex-direction: column;
     justify-content: center;
-}
-
-#about .about-text-content {
-    flex-grow: 1;
-}
-
-#about img {
+    padding: 0 20px;
     max-height: 100%;
-    height: auto;
-    object-fit: cover;
-    border-radius: 10px;
+    overflow: hidden;
 }
 
-#about .section-heading {
-    padding: 20px 0;
+.about-section p {
+    max-height: 350px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-@media (max-width: 992px) {
-    #about .row {
-        flex-direction: column;
-    }
-
-    #about .col-lg-6 {
-        width: 100%;
-        max-width: 100%;
-    }
-
-    #about img {
-        margin-bottom: 30px;
-    }
-}
-#about .row {
-    align-items: flex-start !important;
+.about-section ul {
+    margin-top: auto;
 }
 
+input[type="date"].form-control,
+select.form-control {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #333;
+}
+select.form-control,
+input[readonly].form-control {
+    background-color: #fff;
+    color: #333;
+}
+.service-card {
+    background-color: #fff;
+    border-radius: 12px;
+    transition: all 0.3s ease-in-out;
+    text-align: center;
+}
 
+.service-card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    transform: translateY(-5px);
+}
+
+.icon-circle {
+    background-color: #f35525;
+    color: #fff;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.booking-card {
+    background-color: #fff;
+    border-radius: 12px;
+    transition: all 0.3s ease-in-out;
+    text-align: center;
+}
+
+.booking-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.icon-circle {
+    background-color: #f35525;
+    color: #fff;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-primary {
+    background-color: #1e1e1e;
+    border-color: #1e1e1e;
+    color: #fff;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #f35525;
+    border-color: #f35525;
+    color: #fff;
+}

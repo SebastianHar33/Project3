@@ -45,7 +45,7 @@
 
 <section id="about" class="section">
     <div class="container">
-        <div class="row d-flex align-items-start">
+        <div class="row align-items-center about-section">
             <div class="col-lg-6">
                 <img src="<?= $this->Url->image($this->ContentBlock->imagePath("about-image")) ?>" class="img-fluid rounded" alt="About Tania">
             </div>
@@ -63,29 +63,51 @@
     </div>
 </section>
 
-<section id="services" class="fun-facts bg-light py-5">
+<section id="services" class="py-5 bg-light">
     <div class="container text-center">
         <div class="section-heading mb-5">
-            <h6>| Services</h6>
-            <h2><?= $this->ContentBlock->text("services-title") ?></h2>
+            <h6 class="text-uppercase text-danger fw-bold">| Services</h6>
+            <h2 class="fw-bold">Language Support Tailored For You</h2>
         </div>
-        <div class="row">
-            <div class="col-lg-4">
-                <div class="counter">
-                    <h4><?= $this->ContentBlock->text("service1-title") ?></h4>
-                    <p><?= $this->ContentBlock->text("service1-description") ?></p>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card service-card border-0 shadow-sm h-100 p-4">
+                    <div class="icon-circle mx-auto mb-3">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h5 class="fw-bold"><?= $this->ContentBlock->text("service1-title") ?></h5>
+                    <p class="text-muted small"><?= $this->ContentBlock->text("service1-description") ?></p>
                 </div>
             </div>
-            <div class="col-lg-4">
-                <div class="counter">
-                    <h4><?= $this->ContentBlock->text("service2-title") ?></h4>
-                    <p><?= $this->ContentBlock->text("service2-description") ?></p>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card service-card border-0 shadow-sm h-100 p-4">
+                    <div class="icon-circle mx-auto mb-3">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h5 class="fw-bold"><?= $this->ContentBlock->text("service2-title") ?></h5>
+                    <p class="text-muted small"><?= $this->ContentBlock->text("service2-description") ?></p>
                 </div>
             </div>
-            <div class="col-lg-4">
-                <div class="counter">
-                    <h4><?= $this->ContentBlock->text("service3-title") ?></h4>
-                    <p><?= $this->ContentBlock->text("service3-description") ?></p>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card service-card border-0 shadow-sm h-100 p-4">
+                    <div class="icon-circle mx-auto mb-3">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h5 class="fw-bold"><?= $this->ContentBlock->text("service3-title") ?></h5>
+                    <p class="text-muted small"><?= $this->ContentBlock->text("service3-description") ?></p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card service-card border-0 shadow-sm h-100 p-4">
+                    <div class="icon-circle mx-auto mb-3">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <h5 class="fw-bold"><?= $this->ContentBlock->text("service3-title") ?></h5>
+                    <p class="text-muted small"><?= $this->ContentBlock->text("service3-description") ?></p>
                 </div>
             </div>
         </div>
@@ -124,15 +146,17 @@
                     <div class="row">
                         <div class="col-lg-12 mb-3">
                             <?= $this->Form->control('name', [
-                                'label' => 'Full Name',
+                                'label' => 'Full Name <span class="text-danger">*</span>',
+                                'escape' => false,
                                 'class' => 'form-control',
-                                'placeholder' => 'Your Name...',
+                                'placeholder' => 'Your Full Name...',
                                 'required' => true
                             ]) ?>
                         </div>
                         <div class="col-lg-12 mb-3">
                             <?= $this->Form->control('email', [
-                                'label' => 'Email Address',
+                                'label' => 'Email Address <span class="text-danger">*</span>',
+                                'escape' => false,
                                 'class' => 'form-control',
                                 'placeholder' => 'e.g. example@domain.com',
                                 'required' => true
@@ -140,7 +164,8 @@
                         </div>
                         <div class="col-lg-12 mb-3">
                             <?= $this->Form->control('phone', [
-                                'label' => 'Phone Number',
+                                'label' => 'Phone Number <span class="text-danger">*</span>',
+                                'escape' => false,
                                 'class' => 'form-control',
                                 'type' => 'tel',
                                 'placeholder' => '123-456-7890',
@@ -151,14 +176,16 @@
                         </div>
                         <div class="col-lg-12 mb-3">
                             <?= $this->Form->control('subject', [
-                                'label' => 'Subject',
+                                'label' => 'Subject <span class="text-danger">*</span>',
+                                'escape' => false,
                                 'class' => 'form-control',
                                 'placeholder' => 'Subject...'
                             ]) ?>
                         </div>
                         <div class="col-lg-12 mb-3">
                             <?= $this->Form->control('text', [
-                                'label' => 'Message',
+                                'label' => 'Message <span class="text-danger">*</span>',
+                                'escape' => false,
                                 'type' => 'textarea',
                                 'rows' => 5,
                                 'class' => 'form-control',
@@ -186,7 +213,6 @@
         background-size: cover !important;
         background-position: center center !important;
     }
-
 
 </style>
 
