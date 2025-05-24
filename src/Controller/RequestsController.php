@@ -185,7 +185,7 @@ class RequestsController extends AppController
                 ->toList();
         }
 
-        $this->set(compact('request','blockTimeArr','blockedDatesArr'));
+        $this->set(compact('request','blockTimeArr','blockedDatesArr','durationOptions'));
     }
 
     /**
