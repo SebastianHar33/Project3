@@ -4,11 +4,20 @@
  * @var \App\Model\Entity\Request $request
  */
 ?>
-<?= $this->Html->script('requests/add') ?>
+<?= $this->Html->css('https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css') ?>
+<?= $this->Html->script('https://cdn.jsdelivr.net/npm/flatpickr') ?>
+
+<?= $this->Html->scriptBlock(
+    'window.blockedDates     = ' . json_encode($blockedDatesArr ?? []) . ';
+     window.blockedTimesArray = ' . json_encode($blockTimeArr ?? []) . ';'
+) ?>
+
 <script>
     // Make blocked times available to the external JS file
     var blockedTimesArray = <?= json_encode($blockTimeArr ?? []); ?>;
+    var blockedDates       = <?= json_encode($blockedDatesArr ?? []) ?>;
 </script>
+<?= $this->Html->script('requests/add') ?>
 <div class="booking-page section">
     <div class="container">
         <div class="row justify-content-center">
@@ -93,10 +102,10 @@
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('date', [
-                                'label' => 'Booking Date & Time <span class="text-danger">*</span>',
-                                'escape' => false,
-                                'type' => 'datetime-local',
-                                'class' => 'form-control',
+                                'label' => 'Booking Date & Time',
+                                'type' => 'text',
+                                'class' => 'form-control datepicker',
+                                'placeholder' => 'Select a date',
                                 'min' => date('Y-m-d\TH:i', strtotime('+15 days')),
                                 'id' => 'appointment-date',
                                 'data-required' => true,

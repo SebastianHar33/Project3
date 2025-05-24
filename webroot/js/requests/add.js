@@ -7,11 +7,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Get blocked time slots
     const blockedTimes = blockedTimesArray || [];
+    const blockedDates     = window.blockedDates || [];
 
     // Set current date and two weeks later
     const now = new Date();
     const twoWeeksLater = new Date();
     twoWeeksLater.setDate(now.getDate() + 14);
+
+    flatpickr(dateInput, {
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i',
+        minDate: now,
+        disable: blockedDates,
+        onChange: validateDateTime
+    });
 
     // Format to HTML datetime-local format
     function formatDateForInput(date) {
