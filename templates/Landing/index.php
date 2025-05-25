@@ -106,8 +106,8 @@
                     <div class="icon-circle mx-auto mb-3">
                         <i class="fas fa-microphone"></i>
                     </div>
-                    <h5 class="fw-bold"><?= $this->ContentBlock->text("service3-title") ?></h5>
-                    <p class="text-muted small"><?= $this->ContentBlock->text("service3-description") ?></p>
+                    <h5 class="fw-bold"><?= $this->ContentBlock->text("service4-title") ?></h5>
+                    <p class="text-muted small"><?= $this->ContentBlock->text("service4-description") ?></p>
                 </div>
             </div>
         </div>
