@@ -584,7 +584,8 @@
                 <div class="form-step animated fadeIn" id="step-1">
                     <div class="form-group">
                         <?= $this->Form->control('title', [
-                            'label' => 'Job Mode',
+                            'label' => 'Job Mode <span class="text-danger">*</span>',
+                            'escape' => false,
                             'options' => ['On Site' => 'On Site', 'Phone' => 'Phone', 'Video' => 'Video', 'Translation' => 'Translation'],
                             'class' => 'form-control',
                             'id' => 'job-title',
@@ -597,7 +598,8 @@
                     </div>
                     <div class="form-group">
                         <?= $this->Form->control('agency_id', [
-                            'label' => 'Client',
+                            'label' => 'Client <span class="text-danger">*</span>',
+                            'escape' => false,
                             'options' => $clients,
                             'class' => 'form-control select2',
                             'empty' => 'Select a client',
@@ -611,7 +613,8 @@
                 <div class="form-step animated fadeIn d-none" id="step-2">
                     <div class="form-group">
                         <?= $this->Form->control('dateStartTime', [
-                            'label' => 'Start Time',
+                            'label' => 'Start Time <span class="text-danger">*</span>',
+                            'escape' => false,
                             'type' => 'datetime-local',
                             'class' => 'form-control',
                             'min' => date('Y-m-d\TH:i'),
@@ -626,7 +629,8 @@
                         <div class="form-row" id="durationGroup">
                             <div class="col">
                                 <?= $this->Form->control('duration_hours', [
-                                    'label' => 'Hours',
+                                    'label' => 'Hours <span class="text-danger">*</span>',
+                                    'escape' => false,
                                     'type' => 'select',
                                     'options' => ['' => ''] + array_combine(range(0, 12), range(0, 12)),
                                     'class' => 'form-control',
@@ -639,7 +643,8 @@
                             </div>
                             <div class="col">
                                 <?= $this->Form->control('duration_minutes', [
-                                    'label' => 'Minutes',
+                                    'label' => 'Minutes <span class="text-danger">*</span>',
+                                    'escape' => false,
                                     'type' => 'select',
                                     'options' => ['0' => '0', '15' => '15', '30' => '30', '45' => '45'],
                                     'class' => 'form-control',
@@ -654,8 +659,9 @@
                         <div class="form-row">
                             <div class="col">
                                 <?= $this->Form->control('rate', [
-                                    'label' => 'Hourly Rate',
+                                    'label' => 'Hourly Rate <span class="text-danger">*</span>',
                                     'type' => 'number',
+                                    'escape' => false,
                                     'class' => 'form-control',
                                     'min' => 0,
                                     'max' => 1000,
@@ -669,8 +675,9 @@
                             </div>
                             <div class="col">
                                 <?= $this->Form->control('estimate', [
-                                    'label' => 'Job Value',
+                                    'label' => 'Job Value <span class="text-danger">*</span>',
                                     'type' => 'number',
+                                    'escape' => false,
                                     'class' => 'form-control',
                                     'min' => 0,
                                     'max' => 1000,
