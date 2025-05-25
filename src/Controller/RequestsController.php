@@ -371,15 +371,10 @@ class RequestsController extends AppController
             $data['reference'] = $this->generateReferenceNumber();
 
             if (!empty($data['date'])) {
-                try {
-                    $date = new DateTime($data['date']);
-                    $data['date'] = $date->format('Y-m-d H:i:s');
-                } catch (\Exception $e) {
-                    $this->Flash->error('Invalid date format submitted.');
-                    return $this->redirect(['action' => 'translation']);
-                }
+                $date = new DateTime($data['date']);
+                $date = $date->setTime(0, 0, 0);
+                $data['date'] = $date->format('Y-m-d H:i:s');
             }
-
 
             $files = $this->request->getUploadedFiles()['attachments'] ?? [];
             $uploadedFiles = [];
