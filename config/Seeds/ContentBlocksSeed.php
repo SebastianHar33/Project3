@@ -219,6 +219,22 @@ class ContentBlocksSeed extends AbstractSeed
                 'type' => 'text',
                 'value' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
             ],
+            [
+                'parent' => 'landing-services',
+                'label' => 'Service 4 - Title',
+                'description' => 'Title for the third service',
+                'slug' => 'service4-title',
+                'type' => 'text',
+                'value' => 'Lorem ipsum dolor sit amet',
+            ],
+            [
+                'parent' => 'landing-services',
+                'label' => 'Service 4 - Description',
+                'description' => 'Description for the third service',
+                'slug' => 'service4-description',
+                'type' => 'text',
+                'value' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+            ],
 
             // Contact Section
             [
