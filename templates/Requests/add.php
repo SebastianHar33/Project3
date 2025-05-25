@@ -33,6 +33,18 @@
                     <h6>| Book a Job</h6>
                     <h2>Interpreter Booking Request</h2>
                     <p>Please fill in the details and we'll get back to you.</p>
+                    <p>
+                        If you have any questions, feel free to contact us via the
+                        <?= $this->Html->link(
+                            'contact form here',
+                            [
+                                'controller' => 'Landing',
+                                'action' => 'index',
+                                'plugin' => false,
+                                '#' => 'contact'
+                            ]
+                        ) ?>.
+                    </p>
                 </div>
 
                 <div class="contact form content shadow-sm p-5 bg-white rounded">
@@ -102,7 +114,8 @@
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('date', [
-                                'label' => 'Booking Date & Time',
+                                'label' => 'Booking Date & Time <span class="text-danger">*</span>',
+                                'escape' => false,
                                 'type' => 'text',
                                 'class' => 'form-control datepicker',
                                 'placeholder' => 'Select a date',

@@ -220,6 +220,9 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                             if (empty($job->dateStartTime)) {
                                 continue;
                             }
+                            if ($job->status === 'Cancelled') {
+                                continue;
+                            }
 
                             // 1) break duration into hours + minutes
                             $total = (float)$job->duration;

@@ -24,6 +24,18 @@
                     <h6>| Book a Translation</h6>
                     <h2>Translation Service Request</h2>
                     <p>Please upload the documents you need translated and specify any deadlines.</p>
+                    <p>
+                        If you have any questions, feel free to contact us via the
+                        <?= $this->Html->link(
+                            'contact form here',
+                            [
+                                'controller' => 'Landing',
+                                'action' => 'index',
+                                'plugin' => false,
+                                '#' => 'contact'
+                            ]
+                        ) ?>.
+                    </p>
                 </div>
 
                 <div class="contact form content shadow-sm p-5 bg-white rounded">

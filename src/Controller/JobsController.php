@@ -59,6 +59,10 @@ class JobsController extends AppController
         if (!empty($queryParams['pay_max'])) {
             $conditions['Jobs.rate <='] = $queryParams['pay_max'];
         }
+        if (!empty($queryParams['reference'])) {
+            $conditions['Jobs.reference LIKE'] = '%' . trim($queryParams['reference']) . '%';
+        }
+
         $query = $this->Jobs->find()
             ->contain(['Clients', 'RequestFiles'])
             ->where($conditions);
@@ -154,6 +158,9 @@ class JobsController extends AppController
 
         if ($paymentStatus = $this->request->getQuery('payment_status')) {
             $conditions['Jobs.paymentStatus'] = $paymentStatus;
+        }
+        if (!empty($queryParams['reference'])) {
+            $conditions['Jobs.reference LIKE'] = '%' . trim($queryParams['reference']) . '%';
         }
 
 

@@ -51,9 +51,9 @@
         </div>
         <div class="col-12 col-lg-3 text-lg-end">
             <?php if ($this->request->getQuery('archived')): ?>
-                <?= $this->Html->link('Show Active Enquiries', ['action' => 'index'], ['class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm']) ?>
+                <?= $this->Html->link('Show Active Enquiries', ['action' => 'index'], ['class' => 'btn btn-outline-primary w-100 w-lg-auto h-100 shadow-sm']) ?>
             <?php else: ?>
-                <?= $this->Html->link('Show Archived Enquiries',['action' => 'index', '?' => ['archived' => 1]],['class' => 'btn btn-danger w-100 w-lg-auto h-100 shadow-sm']) ?>
+                <?= $this->Html->link('Show Archived Enquiries',['action' => 'index', '?' => ['archived' => 1]],['class' => 'btn btn-outline-danger w-100 w-lg-auto h-100 shadow-sm']) ?>
             <?php endif;?>
             </div>
     </div>
@@ -90,7 +90,7 @@
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <div class="d-flex justify-content-center flex-wrap button-margin">
                                     <?= $this->Html->link(__('View'), ['action' => 'view', $entry->id], ['class' => 'btn btn-outline-primary btn-sm']) ?>
 
                                     <?php if (!$entry->sent && !$entry->archived): ?>
@@ -172,3 +172,9 @@
 </div>
 
 <?= $this->Html->script('contact/index', ['block' => true]) ?>
+<style>
+    .button-margin > * {
+        margin: 0.25rem;
+    }
+
+</style>

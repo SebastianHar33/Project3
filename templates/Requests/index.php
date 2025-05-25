@@ -1,4 +1,4 @@
-<?php
+    <?php
 /**
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Request> $requests
@@ -51,7 +51,7 @@
             <?php if ($this->request->getQuery('status') === 'rejected'): ?>
                 <?= $this->Html->link('Show Active Requests', ['action' => 'index'], ['class' => 'btn btn-outline-primary w-100 w-lg-auto']) ?>
             <?php else: ?>
-                <?= $this->Html->link('Show Rejected Requests', ['action' => 'index', '?' => ['status' => 'rejected']], ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']) ?>
+                <?= $this->Html->link('Show Rejected Requests', ['action' => 'index', '?' => ['status' => 'rejected']], ['class' => 'btn btn-outline-danger w-100 w-lg-auto']) ?>
             <?php endif; ?>
         </div>
     </div>
@@ -87,7 +87,7 @@
                             <td><?= h($request->mode === 'Translation' ? '-' : $request->duration . ' hrs') ?></td>
                             <td><?= h($request->created) ?></td>
                             <td>
-                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <div class="d-flex justify-content-center flex-wrap button-margin">
                                     <?= $this->Html->link(__('View'), ['action' => 'view', $request->id], ['class' => 'btn btn-outline-primary btn-sm']) ?>
                                     <?php if ($request->status !== 'Rejected' && $request->status !== 'Accepted'): ?>
                                         <button type="button"
@@ -184,3 +184,9 @@
         </div>
     </div>
 </div>
+    <style>
+        .button-margin > * {
+            margin: 0.25rem;
+        }
+
+    </style>

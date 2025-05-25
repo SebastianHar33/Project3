@@ -3,7 +3,7 @@
  * @var \App\View\AppView $this
  */
 ?>
-<div class="success-page section py-5">
+<div class="success-page section py-5 d-flex align-items-center justify-content-center" style="min-height: 100vh;">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-12 col-md-10 col-lg-8 text-center">
@@ -16,6 +16,9 @@
                     <h2 class="mb-3 font-weight-bold">Thank You!</h2>
                     <p class="lead text-muted">
                         Your request has been successfully submitted.
+                    </p>
+                    <p class="text-muted">
+                        Please wait for the confirmation email that your job has been accepted.
                     </p>
 
                     <?php if (!empty($reference)): ?>

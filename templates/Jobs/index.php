@@ -108,6 +108,15 @@
                         <?= $this->Form->text('pay_max', ['class' => 'form-control', 'placeholder' => 'Max', 'value' => $this->request->getQuery('pay_max')]) ?>
                     </div>
                 </div>
+                <div class="form-group col-md-3">
+                    <label><i class="fas fa-hashtag mr-1 text-secondary"></i> Reference</label>
+                    <?= $this->Form->text('reference', [
+                        'class' => 'form-control',
+                        'placeholder' => 'Enter reference...',
+                        'value' => $this->request->getQuery('reference')
+                    ]) ?>
+                </div>
+
                 <div class="form-group col-md-3 align-self-end">
                     <button type="submit" class="btn btn-primary btn-block">
                         <i class="fas fa-search mr-1"></i> Filter
@@ -182,8 +191,8 @@
                                     <div class="job-details-list mb-4">
                                         <div class="detail-item">
                                             <i class="fas fa-hashtag text-secondary"></i>
-                                            <span class="label">Job ID:</span>
-                                            <span class="value"><?= h($job->id) ?></span>
+                                            <span class="label">Job Reference:</span>
+                                            <span class="value"><?= !empty($job->reference) ? h($job->reference) : 'N/A' ?></span>
                                         </div>
                                         <div class="detail-item">
                                             <i class="fas fa-briefcase text-secondary"></i>
