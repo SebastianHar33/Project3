@@ -9,6 +9,7 @@ use Cake\I18n\FrozenTime;
 
 $todayStr = FrozenTime::now()->format('Y-m-d');
 ?>
+<?= $this->Html->css('dashboard/index') ?>
 
 <div class="container-fluid mt-4">
 
