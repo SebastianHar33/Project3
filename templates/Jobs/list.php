@@ -57,7 +57,7 @@
             <?php if ($statusFilter === 'cancelled'): ?>
                 <?= $this->Html->link('Show Completed Jobs', ['action' => 'list'], ['class' => 'btn btn-outline-primary w-100 w-lg-auto']) ?>
             <?php else: ?>
-                <?= $this->Html->link('Show Cancelled Jobs', ['action' => 'list', '?' => ['status' => 'cancelled']], ['class' => 'btn btn-outline-secondary w-100 w-lg-auto']) ?>
+                <?= $this->Html->link('Show Cancelled Jobs', ['action' => 'list', '?' => ['status' => 'cancelled']], ['class' => 'btn btn-outline-danger w-100 w-lg-auto']) ?>
             <?php endif; ?>
         </div>
     </div>
@@ -95,7 +95,7 @@
                             <td><span class="badge badge-success"><?= h($job->status) ?></span></td>
                             <td><span class="badge badge-info"><?= h($job->paymentStatus ?: 'Billable') ?></span></td>
                             <td>
-                                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <div class="d-flex justify-content-center flex-wrap button-margin">
                                     <button type="button"
                                             class="btn btn-sm btn-outline-primary"
                                             data-toggle="modal"
@@ -403,3 +403,9 @@
 
 <?= $this->Html->script('jobs/list') ?>
 
+<style>
+    .button-margin > * {
+        margin: 0.25rem;
+    }
+
+</style>

@@ -79,7 +79,7 @@
                                 <td><?= h($client->phone) ?></td>
                                 <td><?= h($client->type) ?></td>
                                 <td>
-                                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                    <div class="d-flex justify-content-center flex-wrap button-margin">
                                         <!-- Single button for View/Edit. Notice the data-related-jobs attribute uses the related_jobs element -->
                                         <button type="button" class="btn btn-outline-primary btn-sm px-3"
                                                 data-toggle="modal"
@@ -373,5 +373,10 @@
         </div>
     </div>
 </div>
+    <style>
+        .button-margin > * {
+            margin: 0.25rem;
+        }
 
+    </style>
 <?= $this->Html->script('clients/index', ['block' => true]) ?>

@@ -103,15 +103,8 @@
 
                         </div>
 
-                        <div class="col-lg-6 mb-4">
-                            <?= $this->Form->control('mode', [
-                                'label' => 'Mode',
-                                'class' => 'form-control',
-                                'placeholder' => 'Default: Translation',
-                                'value' => 'Translation',
-                                'readonly' => true
-                            ]) ?>
-                        </div>
+                        <?= $this->Form->hidden('mode', ['value' => 'Translation']) ?>
+
 
                         <div class="col-lg-6 mb-4">
                             <?= $this->Form->control('attachments[]', [
