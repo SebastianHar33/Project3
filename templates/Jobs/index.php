@@ -45,7 +45,7 @@
                 <i class="fas fa-sliders-h mr-1"></i> Show/Hide
             </button>
         </div>
-        <div class="collapse" id="advancedFilterCollapse">
+        <div class="collapse show" id="advancedFilterCollapse">
             <?= $this->Form->create(null, ['type' => 'get', 'class' => 'card card-body shadow-sm mb-4']) ?>
             <div class="form-row">
                 <!-- [Filter inputs remain unchanged] -->
