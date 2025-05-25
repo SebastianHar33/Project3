@@ -132,7 +132,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                         'title'      => 'Mark day as available',
                         ]
                     ) ?>
-                <?php endif; ?>
+                <?php endif; ?> 
             </div>
 
             <!-- 3) jobs overlapping this day -->

@@ -181,6 +181,11 @@
                                     </div>
                                     <div class="job-details-list mb-4">
                                         <div class="detail-item">
+                                            <i class="fas fa-hashtag text-secondary"></i>
+                                            <span class="label">Job ID:</span>
+                                            <span class="value"><?= h($job->id) ?></span>
+                                        </div>
+                                        <div class="detail-item">
                                             <i class="fas fa-briefcase text-secondary"></i>
                                             <span class="label">Job Mode:</span>
                                             <span class="value"><?= h($job->title) ?></span>

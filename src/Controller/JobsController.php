@@ -466,7 +466,7 @@ class JobsController extends AppController
 
         $job->status = 'Completed';
         if ($this->Jobs->save($job)) {
-            $this->Flash->success(__('The job has been marked as completed.'));
+            $this->Flash->success(__('The job #{0} has been marked as completed.', $job->id));
         } else {
             $this->Flash->error(__('The job could not be marked as completed. Please try again.'));
         }
