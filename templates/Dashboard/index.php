@@ -34,7 +34,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
         </div>
 
         <div class="col-md-6 mb-3">
-            <?php if (strtolower($userEmail) === 'tania@u24s2119.iedev.org'): ?>
+            <?php if (1==1): ?>
             <div class="d-flex justify-content-end flex-wrap">
                 <a href="<?= $this->Url->build(['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']) ?>"
                    class="btn btn-outline-primary mr-2 mb-2 d-flex align-items-center">

@@ -58,11 +58,11 @@
 
 <body>
 <div class="email-container">
-    <h2>Job Cancellation Notice</h2>
+    <h2><?= $this->ContentBlock->text('job-cancelled-title') ?></h2>
 
     <p>Dear <?= h($job->client->name ?? 'Client') ?>,</p>
 
-    <p>We regret to inform you that the following job has been cancelled:</p>
+    <p><?= $this->ContentBlock->text('job-cancelled-intro') ?></p>
 
     <div class="details-box">
         <p><strong>Job Title:</strong> <?= h($job->title) ?></p>
@@ -73,11 +73,12 @@
     <p><strong>Reason for Cancellation:</strong></p>
     <blockquote><?= nl2br(h($reason)) ?></blockquote>
 
-    <p>We sincerely apologize for any inconvenience this may have caused.</p>
+    <p><?= $this->ContentBlock->text('job-cancelled-apology') ?></p>
 
     <div class="footer">
-        <p>Kind regards,<br><strong>Tania</strong></p>
-        <p><em>This is an automated message from The Language Desk. Please contact us if you have any questions.</em></p>
+        <p><?= $this->ContentBlock->text('booking-confirmation-signature') ?><br><strong><?= $this->ContentBlock->text('company-name') ?></strong></p>
+        <p><?= str_replace('%YEAR%', date('Y'), $this->ContentBlock->text('email-footer-copyright')) ?></p>
+        <p><?= $this->ContentBlock->text('email-footer-text') ?></p>
     </div>
 </div>
 </body>

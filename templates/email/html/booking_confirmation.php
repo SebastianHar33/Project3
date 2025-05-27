@@ -42,11 +42,11 @@
 </style>
 <body>
 <div class="email-container">
-    <h2>Booking Request Received</h2>
+    <h2><?= $this->ContentBlock->text('booking-confirmation-title') ?></h2>
 
     <p>Dear <?= h($name) ?>,</p>
 
-    <p>Thank you for submitting your job booking request. We’ve successfully received it and will be reviewing the details shortly. You’ll receive a follow-up email once your booking is confirmed.</p>
+    <p><?= $this->ContentBlock->text('booking-confirmation-intro') ?></p>
 
     <div class="details-box">
         <p><strong>Reference:</strong> <?= h($reference) ?></p>
@@ -57,10 +57,12 @@
         <p><strong>Additional Notes:</strong> <?= h($notes) ?></p>
     </div>
 
-    <p>If you have any questions or need to make changes, simply reply to this email and we’ll be happy to assist you.</p>
+    <p><?= $this->ContentBlock->text('booking-confirmation-questions') ?></p>
 
     <div class="footer">
-        <p>Kind regards,<br>EasyWorks Team</p>
+        <p><?= $this->ContentBlock->text('booking-confirmation-signature') ?><br><?= $this->ContentBlock->text('company-name') ?> Team</p>
+        <p><?= str_replace('%YEAR%', date('Y'), $this->ContentBlock->text('email-footer-copyright')) ?></p>
+        <p><?= $this->ContentBlock->text('email-footer-text') ?></p>
     </div>
 </div>
 </body>

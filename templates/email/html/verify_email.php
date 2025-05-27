@@ -9,7 +9,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Email Verification</title>
+    <title><?= $this->ContentBlock->text('verify-email-title') ?></title>
     <style>
         body {
             margin: 0;
@@ -70,22 +70,26 @@
 <div class="email-wrapper">
     <div class="email-container">
         <div class="email-header">
-            <h2>Verify Your Email</h2>
+            <h2><?= $this->ContentBlock->text('verify-email-title') ?></h2>
         </div>
 
         <div class="email-body">
             <p>Hi <?= h($user->name) ?>,</p>
 
-            <p>Thanks for registering with us. To activate your account, please confirm your email by clicking the button below:</p>
+            <p><?= $this->ContentBlock->text('verify-email-intro') ?></p>
 
             <p style="text-align: center;">
-                <a href="<?= h($verifyUrl) ?>" class="email-button">Verify Email</a>
+                <a href="<?= h($verifyUrl) ?>" class="email-button"><?= $this->ContentBlock->text('verify-email-button') ?></a>
             </p>
+            
+            <p><?= $this->ContentBlock->text('verify-email-help') ?></p>
+            <p><a href="<?= h($verifyUrl) ?>"><?= h($verifyUrl) ?></a></p>
         </div>
 
         <div class="email-footer">
-            <p>This link will expire in 24 hours.</p>
-            <p>If you didn't create this account, you can safely ignore this email.</p>
+            <p><?= $this->ContentBlock->text('reset-password-expiry') ?></p>
+            <p><?= $this->ContentBlock->text('verify-email-ignore') ?></p>
+            <p><?= str_replace('%YEAR%', date('Y'), $this->ContentBlock->text('email-footer-copyright')) ?></p>
         </div>
     </div>
 </div>
