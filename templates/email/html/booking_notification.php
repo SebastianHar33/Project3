@@ -79,9 +79,9 @@
 
 <body>
 <div class="email-container">
-    <h2>New Job Booking Received</h2>
+    <h2><?= $this->ContentBlock->text('booking-notification-title') ?></h2>
 
-    <p>A new booking request has been submitted. Here are the details:</p>
+    <p><?= $this->ContentBlock->text('booking-notification-intro') ?></p>
 
     <div class="details-box">
         <p><strong>Full Name:</strong> <?= h($name) ?></p>
@@ -99,13 +99,13 @@
 
     <div class="button-container">
         <a href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'view', $id], ['fullBase' => true]) ?>" class="btn" target="_blank">
-            View Submission
+            <?= $this->ContentBlock->text('contact-form-view-button') ?>
         </a>
     </div>
 
     <div class="footer">
-        <p>&copy; <?= date("Y") ?> EasyWorks. All rights reserved.</p>
-        <p>This message was generated automatically by your website.</p>
+        <p><?= str_replace('%YEAR%', date('Y'), $this->ContentBlock->text('email-footer-copyright')) ?></p>
+        <p><?= $this->ContentBlock->text('email-footer-text') ?></p>
     </div>
 </div>
 </body>

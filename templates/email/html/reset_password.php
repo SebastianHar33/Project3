@@ -8,7 +8,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Reset Your Password</title>
+    <title><?= $this->ContentBlock->text('reset-password-title') ?></title>
     <style>
         body {
             margin: 0;
@@ -63,17 +63,19 @@
 </head>
 <body>
 <div class="email-container">
-    <h2>Hello <?= h($user->name) ?>,</h2>
+    <h2><?= $this->ContentBlock->text('reset-password-title') ?></h2>
 
-    <p>You recently requested to reset your password. Click the button below to proceed:</p>
+    <p>Hello <?= h($user->name) ?>,</p>
+    
+    <p><?= $this->ContentBlock->text('reset-password-intro') ?></p>
 
     <div class="button-container">
-        <a href="<?= h($resetUrl) ?>" class="email-button">Reset Password</a>
+        <a href="<?= h($resetUrl) ?>" class="email-button"><?= $this->ContentBlock->text('reset-password-button') ?></a>
     </div>
 
     <div class="footer">
-        <p>This link will expire in 1 hour.</p>
-        <p>If you didn’t request a password reset, you can safely ignore this email.</p>
+        <p><?= $this->ContentBlock->text('reset-password-expiry') ?></p>
+        <p><?= str_replace('%YEAR%', date('Y'), $this->ContentBlock->text('email-footer-copyright')) ?></p>
     </div>
 </div>
 </body>

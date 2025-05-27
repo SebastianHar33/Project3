@@ -42,11 +42,13 @@
 </style>
 <body>
 <div class="email-container">
-    <h2>Booking Request Rejected</h2>
+    <h2><?= $this->ContentBlock->text('request-rejected-title') ?></h2>
 
     <p>Dear <?= h($name) ?>,</p>
 
-    <p>We regret to inform you that your booking request has been declined. Below are the details of your submission:</p>
+    <p><?= $this->ContentBlock->text('request-rejected-intro') ?></p>
+    
+    <p><?= $this->ContentBlock->text('request-rejected-reason') ?></p>
 
     <div class="details-box">
         <p><strong>Reference:</strong> <?= h($reference) ?></p>
@@ -55,10 +57,12 @@
         <p><strong>Reason for Rejection:</strong> <?= h($reason) ?></p>
     </div>
 
-    <p>If you believe this was a mistake or would like to clarify anything, feel free to contact us and we’ll be happy to assist you.</p>
+    <p><?= $this->ContentBlock->text('request-rejected-apology') ?></p>
 
     <div class="footer">
-        <p>Kind regards,<br>Tania</p>
+        <p><?= $this->ContentBlock->text('booking-confirmation-signature') ?><br><?= $this->ContentBlock->text('company-name') ?></p>
+        <p><?= str_replace('%YEAR%', date('Y'), $this->ContentBlock->text('email-footer-copyright')) ?></p>
+        <p><?= $this->ContentBlock->text('email-footer-text') ?></p>
     </div>
 </div>
 </body>
