@@ -3,6 +3,9 @@
  * @var \App\View\AppView $this
  */
 ?>
+<head>
+    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/easyworks-logo-version-3.0.png') ?>?v=<?= time() ?>">
+</head>
 <?= $this->Html->css('users/login') ?>
 <?= $this->Html->script('users/login') ?>
 
