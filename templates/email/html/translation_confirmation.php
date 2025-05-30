@@ -42,11 +42,11 @@
 </style>
 <body>
 <div class="email-container">
-    <h2>Translation Request Received</h2>
+    <h2><?= $this->ContentBlock->text('translation-confirmation-title') ?></h2>
 
     <p>Dear <?= h($name) ?>,</p>
 
-    <p>Thank you for submitting your translation request. We've successfully received your booking and will begin reviewing it shortly.</p>
+    <p><?= $this->ContentBlock->text('translation-confirmation-intro') ?></p>
 
     <div class="details-box">
         <p><strong>Reference:</strong> <?= h($reference) ?></p>
@@ -55,10 +55,12 @@
         <p><strong>Notes:</strong> <?= h($notes) ?></p>
     </div>
 
-    <p>If we need any additional information, we’ll be in touch. In the meantime, feel free to reply to this email if you have any questions.</p>
+    <p><?= $this->ContentBlock->text('translation-confirmation-timeline') ?></p>
 
     <div class="footer">
-        <p>Kind regards,<br>EasyWorks Translation Team</p>
+        <p><?= $this->ContentBlock->text('booking-confirmation-signature') ?><br><?= $this->ContentBlock->text('company-name') ?> Translation Team</p>
+        <p><?= str_replace('%YEAR%', date('Y'), $this->ContentBlock->text('email-footer-copyright')) ?></p>
+        <p><?= $this->ContentBlock->text('email-footer-text') ?></p>
     </div>
 </div>
 </body>
