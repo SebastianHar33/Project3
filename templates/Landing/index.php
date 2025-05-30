@@ -67,7 +67,7 @@
     <div class="container text-center">
         <div class="section-heading mb-5">
             <h6 class="text-uppercase text-danger fw-bold">| Services</h6>
-            <h2 class="fw-bold"><?= $this->ContentBlock->text("service-title") ?></h2>
+            <h2 class="fw-bold"><?= $this->ContentBlock->text("services-title") ?></h2>
         </div>
 
         <div class="row g-4">
