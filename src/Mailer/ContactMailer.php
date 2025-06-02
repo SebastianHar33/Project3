@@ -15,7 +15,9 @@ class ContactMailer extends Mailer
             ->setEmailFormat('html')
             ->viewBuilder()
             ->disableAutoLayout()
-            ->setTemplate('contact');
+            ->setTemplate('contact')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
 
         $this->setViewVars([
             'name'    => $contact->name,

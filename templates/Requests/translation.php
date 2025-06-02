@@ -4,6 +4,12 @@
  * @var \App\Model\Entity\Request $request
  */
 ?>
+<?= $this->Html->css('https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css') ?>
+<?= $this->Html->script('https://cdn.jsdelivr.net/npm/flatpickr') ?>
+<script>
+    const blockedDatesArray = <?= json_encode($blockedDates ?? []); ?>;
+</script>
+
 <?= $this->Html->script('requests/translation') ?>
 <script>
     // Make blocked dates available to the external JS file
@@ -91,11 +97,10 @@
                             <?= $this->Form->control('date', [
                                 'label' => 'Deadline (Preferred Completion Date) <span class="text-danger">*</span>',
                                 'escape' => false,
-                                'type' => 'datetime-local',
-                                'class' => 'form-control',
+                                'type' => 'text',
+                                'class' => 'form-control datepicker',
                                 'placeholder' => 'Select a deadline',
                                 'id' => 'date-picker',
-                                'min' => date('Y-m-d', strtotime('+15 days')),
                                 'data-required' => true,
                                 'required' => false
                             ]) ?>

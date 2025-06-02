@@ -18,6 +18,8 @@ class JobMailer extends Mailer
                 'reason' => $reason
             ])
             ->viewBuilder()
-            ->setTemplate('job_cancelled');
+            ->setTemplate('job_cancelled')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
     }
 }

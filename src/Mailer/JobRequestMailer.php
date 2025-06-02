@@ -14,7 +14,9 @@ class JobRequestMailer extends Mailer
             ->setEmailFormat('html')
             ->viewBuilder()
             ->disableAutoLayout()
-            ->setTemplate('booking_confirmation');
+            ->setTemplate('booking_confirmation')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
 
         $this->setViewVars([
             'name' => $request->name,
@@ -36,7 +38,9 @@ class JobRequestMailer extends Mailer
             ->setEmailFormat('html')
             ->viewBuilder()
             ->disableAutoLayout()
-            ->setTemplate('booking_notification');
+            ->setTemplate('booking_notification')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
 
         $this->setViewVars([
             'name' => $request->name,
@@ -59,7 +63,9 @@ class JobRequestMailer extends Mailer
             ->setEmailFormat('html')
             ->viewBuilder()
             ->disableAutoLayout()
-            ->setTemplate('translation_confirmation');
+            ->setTemplate('translation_confirmation')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
 
         $this->setViewVars([
             'name' => $request->name,
@@ -84,7 +90,9 @@ class JobRequestMailer extends Mailer
                 'reason' => $reason,
             ])
             ->viewBuilder()
-            ->setTemplate('request_rejected');
+            ->setTemplate('request_rejected')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
     }
 
     public function requestAccepted($request)
@@ -96,7 +104,9 @@ class JobRequestMailer extends Mailer
             ->setEmailFormat('html')
             ->viewBuilder()
             ->disableAutoLayout()
-            ->setTemplate('request_accepted');
+            ->setTemplate('request_accepted')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
 
         $this->setViewVars([
             'name' => $request->name,

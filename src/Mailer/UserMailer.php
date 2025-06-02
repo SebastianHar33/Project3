@@ -14,7 +14,9 @@ class UserMailer extends Mailer
             ->setEmailFormat('html')
             ->viewBuilder()
             ->disableAutoLayout()
-            ->setTemplate('verify_email');
+            ->setTemplate('verify_email')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
 
         $this->setViewVars([
             'user' => $user,
@@ -31,7 +33,9 @@ class UserMailer extends Mailer
             ->setEmailFormat('html')
             ->viewBuilder()
             ->disableAutoLayout()
-            ->setTemplate('reset_password');
+            ->setTemplate('reset_password')
+            ->addHelpers(['ContentBlocks.ContentBlock']);
+
 
         $this->setViewVars([
             'user' => $user,

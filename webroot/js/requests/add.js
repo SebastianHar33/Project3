@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', function() {
         enableTime: true,
         dateFormat: 'Y-m-d H:i',
         minDate: now,
+        time_24hr: true,
+        minTime: "08:00",
+        maxTime: "23:59",
         disable: blockedDates,
         onChange: validateDateTime
     });
