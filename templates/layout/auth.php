@@ -22,6 +22,8 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
+    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/easyworks-logo-version-3.0.png') ?>?v=<?= time() ?>">
+
     <title>EasyWorks - <?= $this->fetch('title') ?></title>
 
     <!-- Custom fonts for this template -->
@@ -78,7 +80,7 @@
                     'element' => 'flash/info',
                     'params' => ['class' => 'alert alert-info shadow']
                 ]);
-                
+
                 echo $this->Flash->render();
                 ?>
             </div>

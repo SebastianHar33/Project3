@@ -40,7 +40,7 @@
                 </select>
 
                 <select name="payment_status" class="form-control me-2" style="max-width: 140px;">
-                    <option value=""><?= __('Payment') ?></option>
+                    <option value=""><?= __('All Payments') ?></option>
                     <option value="Paid" <?= $this->request->getQuery('payment_status') === 'Paid' ? 'selected' : '' ?>>Paid</option>
                     <option value="Invoiced" <?= $this->request->getQuery('payment_status') === 'Invoiced' ? 'selected' : '' ?>>Invoiced</option>
                     <option value="Billable" <?= $this->request->getQuery('payment_status') === 'Billable' ? 'selected' : '' ?>>Billable</option>

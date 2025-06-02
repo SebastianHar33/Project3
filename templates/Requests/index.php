@@ -36,7 +36,7 @@
                     <option value="Translation" <?= $this->request->getQuery('mode') === 'Translation' ? 'selected' : '' ?>>Translation</option>
                 </select>
                 <select name="status" class="form-control" style="flex: 1;">
-                    <option value=""><?= __('Status') ?></option>
+                    <option value=""><?= __('All Statuses') ?></option>
                     <option value="pending" <?= $this->request->getQuery('status') === 'Pending' ? 'selected' : '' ?>>Pending</option>
                     <option value="Accepted" <?= $this->request->getQuery('status') === 'Accepted' ? 'selected' : '' ?>>Accepted</option>
                 </select>
