@@ -10,6 +10,14 @@ class ContentBlocksSeed extends AbstractSeed
         $data = [
             [
                 'parent' => 'global',
+                'label' => 'Admin Email',
+                'description' => 'Only the admin email can edit the website content.',
+                'slug' => 'admin_email',
+                'type' => 'text',
+                'value' => 'taniapineda.stuart@gmail.com',
+            ],
+            [
+                'parent' => 'global',
                 'label' => 'Website Title',
                 'description' => 'Shown on the home page, as well as any tabs in the users browser.',
                 'slug' => 'website-title',

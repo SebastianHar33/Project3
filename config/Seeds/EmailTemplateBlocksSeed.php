@@ -10,7 +10,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
         $data = [
             // 通用邮件元素
             [
-                'parent' => 'email',
+                'parent' => 'contact form',
                 'label' => 'Company Name',
                 'description' => 'Company name shown in email signatures',
                 'slug' => 'company-name',
@@ -18,7 +18,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'EasyWorks',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'contact form',
                 'label' => 'Email Footer Copyright',
                 'description' => 'Copyright information shown at the bottom of emails',
                 'slug' => 'email-footer-copyright',
@@ -26,7 +26,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => '© %YEAR% EasyWorks. All rights reserved.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'contact form',
                 'label' => 'Email Footer Text',
                 'description' => 'Additional text shown in the email footer',
                 'slug' => 'email-footer-text',
@@ -36,7 +36,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 预订确认邮件
             [
-                'parent' => 'email',
+                'parent' => 'booking confirmation',
                 'label' => 'Booking Confirmation Title',
                 'description' => 'Title for the booking confirmation email',
                 'slug' => 'booking-confirmation-title',
@@ -44,7 +44,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Booking Request Received',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking confirmation',
                 'label' => 'Booking Confirmation Intro',
                 'description' => 'Introduction text for the booking confirmation email',
                 'slug' => 'booking-confirmation-intro',
@@ -52,7 +52,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Thank you for submitting your job booking request. We\'ve successfully received it and will be reviewing the details shortly. You\'ll receive a follow-up email once your booking is confirmed.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking confirmation',
                 'label' => 'Booking Confirmation Questions',
                 'description' => 'Text for questions or changes',
                 'slug' => 'booking-confirmation-questions',
@@ -60,7 +60,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'If you have any questions or need to make changes, simply reply to this email and we\'ll be happy to assist you.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking confirmation',
                 'label' => 'Booking Confirmation Signature',
                 'description' => 'Signature for the booking confirmation email',
                 'slug' => 'booking-confirmation-signature',
@@ -70,7 +70,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 预订通知邮件
             [
-                'parent' => 'email',
+                'parent' => 'booking notification',
                 'label' => 'Booking Notification Title',
                 'description' => 'Title for the booking notification email',
                 'slug' => 'booking-notification-title',
@@ -78,7 +78,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'New Booking Request',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking notification',
                 'label' => 'Booking Notification Intro',
                 'description' => 'Introduction text for the booking notification email',
                 'slug' => 'booking-notification-intro',
@@ -88,7 +88,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 联系表单邮件
             [
-                'parent' => 'email',
+                'parent' => 'contact form',
                 'label' => 'Contact Form Email Title',
                 'description' => 'Title for the contact form email',
                 'slug' => 'contact-form-title',
@@ -96,7 +96,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'New Contact Inquiry',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'contact form',
                 'label' => 'Contact Form Email Intro',
                 'description' => 'Introduction text for the contact form email',
                 'slug' => 'contact-form-intro',
@@ -104,7 +104,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'You\'ve received a new message from your website contact form:',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'contact form',
                 'label' => 'Contact Form Footer Note',
                 'description' => 'Footer note for the contact form email',
                 'slug' => 'contact-form-footer-note',
@@ -112,7 +112,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'This message was generated by your website contact form.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'contact form',
                 'label' => 'Contact Form View Button',
                 'description' => 'Text for the view submission button',
                 'slug' => 'contact-form-view-button',
@@ -122,7 +122,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 工作取消邮件
             [
-                'parent' => 'email',
+                'parent' => 'job cancel email',
                 'label' => 'Job Cancelled Title',
                 'description' => 'Title for the job cancelled email',
                 'slug' => 'job-cancelled-title',
@@ -130,7 +130,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Booking Cancellation Notice',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'job cancel email',
                 'label' => 'Job Cancelled Intro',
                 'description' => 'Introduction text for the job cancelled email',
                 'slug' => 'job-cancelled-intro',
@@ -138,7 +138,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'We\'re writing to inform you that the following booking has been cancelled:',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'job cancel email',
                 'label' => 'Job Cancelled Apology',
                 'description' => 'Apology text for the job cancelled email',
                 'slug' => 'job-cancelled-apology',
@@ -148,7 +148,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 请求接受邮件
             [
-                'parent' => 'email',
+                'parent' => 'booking confirmation',
                 'label' => 'Request Accepted Title',
                 'description' => 'Title for the request accepted email',
                 'slug' => 'request-accepted-title',
@@ -156,7 +156,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Your Booking Request Has Been Accepted',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking confirmation',
                 'label' => 'Request Accepted Intro',
                 'description' => 'Introduction text for the request accepted email',
                 'slug' => 'request-accepted-intro',
@@ -164,7 +164,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'We\'re pleased to inform you that your booking request has been accepted. Here are the details of your confirmed booking:',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking confirmation',
                 'label' => 'Request Accepted Closing',
                 'description' => 'Closing text for the request accepted email',
                 'slug' => 'request-accepted-closing',
@@ -174,7 +174,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 请求拒绝邮件
             [
-                'parent' => 'email',
+                'parent' => 'booking rejection',
                 'label' => 'Request Rejected Title',
                 'description' => 'Title for the request rejected email',
                 'slug' => 'request-rejected-title',
@@ -182,7 +182,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Regarding Your Booking Request',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking rejection',
                 'label' => 'Request Rejected Intro',
                 'description' => 'Introduction text for the request rejected email',
                 'slug' => 'request-rejected-intro',
@@ -190,7 +190,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'We regret to inform you that we are unable to accept your booking request at this time.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking rejection',
                 'label' => 'Request Rejected Reason',
                 'description' => 'Text explaining possible reasons for rejection',
                 'slug' => 'request-rejected-reason',
@@ -198,7 +198,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'This could be due to scheduling conflicts, resource limitations, or other operational constraints.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'booking rejection',
                 'label' => 'Request Rejected Apology',
                 'description' => 'Apology text for the request rejected email',
                 'slug' => 'request-rejected-apology',
@@ -208,7 +208,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 重置密码邮件
             [
-                'parent' => 'email',
+                'parent' => 'email reset password',
                 'label' => 'Reset Password Title',
                 'description' => 'Title for the reset password email',
                 'slug' => 'reset-password-title',
@@ -216,7 +216,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Reset Your Password',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email reset password',
                 'label' => 'Reset Password Intro',
                 'description' => 'Introduction text for the reset password email',
                 'slug' => 'reset-password-intro',
@@ -224,7 +224,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'We received a request to reset your password. If you did not make this request, you can safely ignore this email.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email reset password',
                 'label' => 'Reset Password Button',
                 'description' => 'Text for the reset password button',
                 'slug' => 'reset-password-button',
@@ -232,7 +232,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Reset Password',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email reset password',
                 'label' => 'Reset Password Expiry',
                 'description' => 'Text explaining expiry of reset link',
                 'slug' => 'reset-password-expiry',
@@ -242,7 +242,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 翻译确认邮件
             [
-                'parent' => 'email',
+                'parent' => 'email translation confirmation',
                 'label' => 'Translation Confirmation Title',
                 'description' => 'Title for the translation confirmation email',
                 'slug' => 'translation-confirmation-title',
@@ -250,7 +250,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Translation Request Received',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email translation confirmation',
                 'label' => 'Translation Confirmation Intro',
                 'description' => 'Introduction text for the translation confirmation email',
                 'slug' => 'translation-confirmation-intro',
@@ -258,7 +258,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Thank you for submitting your translation request. We\'ve successfully received it and will begin processing shortly.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email translation confirmation',
                 'label' => 'Translation Confirmation Timeline',
                 'description' => 'Text explaining translation timeline',
                 'slug' => 'translation-confirmation-timeline',
@@ -268,7 +268,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
             
             // 验证邮箱邮件
             [
-                'parent' => 'email',
+                'parent' => 'email verify email',
                 'label' => 'Verify Email Title',
                 'description' => 'Title for the verify email',
                 'slug' => 'verify-email-title',
@@ -276,7 +276,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Verify Your Email Address',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email verify email',
                 'label' => 'Verify Email Intro',
                 'description' => 'Introduction text for the verify email',
                 'slug' => 'verify-email-intro',
@@ -284,7 +284,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Thank you for registering! Please verify your email address to complete your account setup.',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email verify email',
                 'label' => 'Verify Email Button',
                 'description' => 'Text for the verify email button',
                 'slug' => 'verify-email-button',
@@ -292,7 +292,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'Verify Email',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email verify email',
                 'label' => 'Verify Email Help',
                 'description' => 'Help text for the verify email',
                 'slug' => 'verify-email-help',
@@ -300,7 +300,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'value' => 'If you\'re having trouble clicking the button, copy and paste the URL below into your web browser:',
             ],
             [
-                'parent' => 'email',
+                'parent' => 'email verify email',
                 'label' => 'Verify Email Ignore',
                 'description' => 'Text explaining what to do if didn\'t register',
                 'slug' => 'verify-email-ignore',
