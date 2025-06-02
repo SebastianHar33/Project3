@@ -53,7 +53,9 @@
                 <div class="section-heading">
                     <h6>| About Me</h6>
                     <h2><?= $this->ContentBlock->text("about-title") ?></h2>
-                    <?= $this->ContentBlock->html("about-description") ?>
+                    <div class="text-justify">
+                        <?= $this->ContentBlock->html("about-description") ?>
+                    </div>
                     <ul>
                         <?= $this->ContentBlock->html("about-features") ?>
                     </ul>

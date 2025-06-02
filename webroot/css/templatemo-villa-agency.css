@@ -1864,6 +1864,9 @@ body {
 .about-section ul {
     margin-top: auto;
 }
+.text-justify {
+    text-align: justify;
+}
 
 input[type="date"].form-control,
 select.form-control {
