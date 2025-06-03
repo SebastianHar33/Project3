@@ -733,3 +733,9 @@
     </div>
 </div>
 <?= $this->Html->script('jobs/index') ?>
+<script>
+    const existingJobs = <?= json_encode($jobTimes) ?>;
+</script>
+<div id="clashWarning" class="text-danger mt-2 d-none">
+    ⚠️ This time slot overlaps with another job.
+</div>

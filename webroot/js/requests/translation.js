@@ -13,16 +13,20 @@ document.addEventListener('DOMContentLoaded', function () {
     twoWeeksLater.setHours(0, 0, 0, 0); // Set time to midnight
 
     flatpickr('#date-picker', {
-        enableTime: true,
+        enableTime: false,
         time_24hr: true,
-        dateFormat: 'Y-m-d H:i',
+        dateFormat: 'Y-m-d',
         minDate: new Date().fp_incr(15),
-        minTime: "08:00",
-        maxTime: "23:59",
         disable: blockedDatesArray || [],
-        onChange: validateDate
+        onChange: appendTimeToDate
     });
 
+    function appendTimeToDate(selectedDates, dateStr, instance) {
+        if (dateStr) {
+            const fullDateTime = `${dateStr} 17:30`;
+            instance.input.value = fullDateTime;
+        }
+    }
 
     // Format to yyyy-mm-dd format (for date input control)
     function formatDateForInput(date) {
@@ -68,14 +72,6 @@ document.addEventListener('DOMContentLoaded', function () {
         // Check if selected date is in the past
         if (selectedDate < now) {
             dateError.textContent = 'Cannot select a date before today';
-            dateError.style.display = 'block';
-            dateInput.classList.add('is-invalid');
-            return false;
-        }
-
-        // Check if time is outside allowed range (before 09:00 or after 23:59)
-        if (selectedHours < 9 || (selectedHours === 0 && selectedMinutes === 0)) {
-            dateError.textContent = 'Time must be between 09:00 and 23:59';
             dateError.style.display = 'block';
             dateInput.classList.add('is-invalid');
             return false;

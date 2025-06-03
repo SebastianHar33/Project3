@@ -143,7 +143,7 @@ class RequestsController extends AppController
 
         $jobsTable = $this->fetchTable('Jobs');
         $jobs = $jobsTable->find()
-            ->where(['status' => 'pending'])
+            ->where(['status IN' => ['pending', 'Upcoming', 'Pending']])
             ->where(['dateStartTime >=' => date('Y-m-d H:i:s')])
             ->all();
         $blockTimeArr = [];
@@ -372,9 +372,9 @@ class RequestsController extends AppController
 
             if (!empty($data['date'])) {
                 $date = new DateTime($data['date']);
-                $date = $date->setTime(0, 0, 0);
                 $data['date'] = $date->format('Y-m-d H:i:s');
             }
+
 
             $files = $this->request->getUploadedFiles()['attachments'] ?? [];
             $uploadedFiles = [];

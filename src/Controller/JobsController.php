@@ -80,6 +80,18 @@ class JobsController extends AppController
         'user_id' => $userId
     ])
         ->toArray();
+        $jobTimes = array_map(function ($job) {
+            $start = new \DateTime($job->dateStartTime->format('Y-m-d H:i:s'));
+            $end = clone $start;
+            $end->modify("+{$job->duration} hours");
+            return [
+                'start' => $start->format('Y-m-d H:i'),
+                'end' => $end->format('Y-m-d H:i'),
+            ];
+        }, array_filter($allJobs, fn($j) => in_array($j->status, ['pending', 'Upcoming'])));
+
+        $this->set('jobTimes', $jobTimes);
+
         $justAddedIdSession = $this->request->getSession()->read('JustAddedJobId');
         if (!empty($justAddedIdSession) && time() - $justAddedIdSession['time'] > 60) {
             $this->request->getSession()->delete('JustAddedJobId');
@@ -255,17 +267,15 @@ class JobsController extends AppController
             $conflict = $this->Jobs->find()
                 ->where([
                     'Jobs.user_id' => $data['user_id'],
-                    'Jobs.dateStartTime <' => $endTime->format('Y-m-d H:i:s'),
+                    'Jobs.status IN' => ['pending', 'Upcoming'],
+                    'OR' => [
+                        [
+                            'Jobs.dateStartTime <=' => $endTime->format('Y-m-d H:i:s'),
+                            'DATE_ADD(Jobs.dateStartTime, INTERVAL Jobs.duration * 60 MINUTE) >=' => $startTime->format('Y-m-d H:i:s'),
+                        ]
+                    ]
                 ])
-                ->all()
-                ->filter(function ($job) use ($startTime) {
-                    $jobEnd = clone $job->dateStartTime;
-                    $jobEnd->modify("+{$job->duration} hours");
-                    return $jobEnd > $startTime;
-                })
                 ->first();
-
-
 
             if ($conflict) {
                 $this->Flash->error(__('You already have a job that overlaps with this time slot.'));
