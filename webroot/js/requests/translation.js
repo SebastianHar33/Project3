@@ -18,7 +18,11 @@ document.addEventListener('DOMContentLoaded', function () {
         dateFormat: 'Y-m-d',
         minDate: new Date().fp_incr(15),
         disable: blockedDatesArray || [],
-        onChange: appendTimeToDate
+        onChange: function(selectedDates, dateStr, instance) {
+            if (dateStr && !blockedDatesArray.includes(dateStr)) {
+                instance.input.value = `${dateStr} 17:30`;
+            }
+        }
     });
 
     function appendTimeToDate(selectedDates, dateStr, instance) {

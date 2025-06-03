@@ -6,15 +6,12 @@
 ?>
 <?= $this->Html->css('https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css') ?>
 <?= $this->Html->script('https://cdn.jsdelivr.net/npm/flatpickr') ?>
-<script>
-    const blockedDatesArray = <?= json_encode($blockedDates ?? []); ?>;
-</script>
 
 <?= $this->Html->script('requests/translation') ?>
 <script>
-    // Make blocked dates available to the external JS file
-    var blockedDatesArray = <?= json_encode($blockTimeArr ?? []); ?>;
+    const blockedDatesArray = <?= json_encode($blockedDays ?? []); ?>;
 </script>
+
 <div class="booking-page section">
     <div class="container">
         <div class="row justify-content-center">

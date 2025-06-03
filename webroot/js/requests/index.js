@@ -4,7 +4,7 @@ $(document).ready(function() {
         e.preventDefault();
         acceptUrl = $(this).data('url');
         const requestName = $(this).data('name');
-        $('#acceptConfirmationMessage').text('Are you sure you want to accept ' + requestName + '?');
+        $('#acceptConfirmationMessage').text('Are you sure you want to accept this request from ' + requestName + '?');
         $('#acceptConfirmationModal').modal('show');
     });
 
@@ -76,4 +76,4 @@ $(document).ready(function() {
             form.appendTo('body').submit();
         });
     });
-}); 
+});
