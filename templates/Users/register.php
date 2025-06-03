@@ -5,7 +5,7 @@
  */
 ?>
 <!-- Add reCAPTCHA script -->
-<script src="https://www.google.com/recaptcha/api.js?render=6LcsXFQrAAAAAE8wOmLmwbS65IQ_5QXnqPTk0Ptb"></script>
+<script src="https://www.google.com/recaptcha/api.js?render=6LdEY1QrAAAAAODVQ2hv3U_YinNLAdV9La6aGxZz"></script>
 <?= $this->Html->css('users/register') ?>
 <?= $this->Html->script('users/register') ?>
 
