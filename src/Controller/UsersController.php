@@ -258,7 +258,7 @@ class UsersController extends AppController
         }
 
 
-        $secretKey = '6LcrYkorAAAAAErv2mpBS7bPxgSi1LKFuD2-h0fZ';
+        $secretKey = '6LewVlQrAAAAAAtTR312r9SYDut_1xfO5AXjRK4B';
 
 
         $http = new Client();
