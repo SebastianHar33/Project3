@@ -107,6 +107,12 @@ class RequestsController extends AppController
 
             foreach ($files as $file) {
                 if ($file->getError() === UPLOAD_ERR_OK) {
+                    $allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png'];
+                    if (!in_array($file->getClientMediaType(), $allowedTypes)) {
+                        $this->Flash->error(__('One or more files are not in an allowed format (PDF, DOC, DOCX, JPG, PNG).'));
+                        return $this->redirect($this->referer());
+                    }
+
                     $filename = time() . '_' . $file->getClientFilename();
                     $filePath = WWW_ROOT . 'uploads' . DS . $filename;
                     $file->moveTo($filePath);
@@ -117,6 +123,7 @@ class RequestsController extends AppController
                         'mime_type' => $file->getClientMediaType(),
                     ];
                 }
+
             }
 
 

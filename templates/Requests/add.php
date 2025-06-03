@@ -159,6 +159,8 @@
                                 'label' => 'Upload Supporting Document',
                                 'class' => 'form-control',
                                 'required' => false,
+                                'accept' => '.pdf,.doc,.docx,.png,.jpg,.jpeg'
+
                             ]) ?>
                         </div>
                         <?= $this->Form->hidden('status', ['value' => 'pending']) ?>

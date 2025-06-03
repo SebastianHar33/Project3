@@ -1852,14 +1852,14 @@ body {
     justify-content: center;
     padding: 0 20px;
     max-height: 100%;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .about-section p {
-    max-height: 350px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    max-height: none;
+    overflow: visible;
 }
+
 
 .about-section ul {
     margin-top: auto;

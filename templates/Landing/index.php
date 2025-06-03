@@ -43,20 +43,23 @@
 </section>
 
 
-<section id="about" class="section">
+<section id="about" class="section py-5">
     <div class="container">
-        <div class="row align-items-start about-section">
-            <div class="col-lg-6">
-                <img src="<?= $this->Url->image($this->ContentBlock->imagePath("about-image")) ?>" class="img-fluid rounded" alt="About Tania">
+        <div class="row align-items-center about-section">
+            <div class="col-12 col-lg-6 mb-4 mb-lg-0">
+                <img src="<?= $this->Url->image($this->ContentBlock->imagePath("about-image")) ?>"
+                     class="img-fluid rounded w-100"
+                     alt="About Tania"
+                     style="max-height: 100%; object-fit: cover;">
             </div>
-            <div class="col-lg-6">
+            <div class="col-12 col-lg-6">
                 <div class="section-heading">
-                    <h6>| About Me</h6>
+                    <h6 class="text-muted">| About Me</h6>
                     <h2><?= $this->ContentBlock->text("about-title") ?></h2>
-                    <div class="text-justify">
+                    <div class="text-justify" style="word-break: break-word;">
                         <?= $this->ContentBlock->html("about-description") ?>
                     </div>
-                    <ul>
+                    <ul class="mt-3">
                         <?= $this->ContentBlock->html("about-features") ?>
                     </ul>
                 </div>
@@ -64,6 +67,7 @@
         </div>
     </div>
 </section>
+
 
 <section id="services" class="py-5 bg-light">
     <div class="container text-center">
