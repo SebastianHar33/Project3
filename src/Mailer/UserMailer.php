@@ -9,7 +9,7 @@ class UserMailer extends Mailer
     {
         $this
             ->setTo($user->email)
-            ->setFrom('no-reply@easyworks.com')
+            ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setSubject('Please verify your email address')
             ->setEmailFormat('html')
             ->viewBuilder()
@@ -28,7 +28,7 @@ class UserMailer extends Mailer
     {
         $this
             ->setTo($user->email)
-            ->setFrom('no-reply@easyworks.com')
+            ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setSubject('Reset your password')
             ->setEmailFormat('html')
             ->viewBuilder()

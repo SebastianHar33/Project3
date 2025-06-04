@@ -9,7 +9,7 @@ class JobRequestMailer extends Mailer
     {
         $this
             ->setTo($request->email)
-            ->setFrom('no-reply@easyworks.com')
+            ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setSubject('Your booking request was received')
             ->setEmailFormat('html')
             ->viewBuilder()
@@ -33,7 +33,7 @@ class JobRequestMailer extends Mailer
     {
         $this
             ->setTo($adminEmail)
-            ->setFrom('no-reply@easyworks.com')
+            ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setSubject('New Job Booking Received')
             ->setEmailFormat('html')
             ->viewBuilder()
@@ -58,7 +58,7 @@ class JobRequestMailer extends Mailer
     {
         $this
             ->setTo($request->email)
-            ->setFrom('no-reply@easyworks.com')
+            ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setSubject('Translation booking received')
             ->setEmailFormat('html')
             ->viewBuilder()
@@ -99,7 +99,7 @@ class JobRequestMailer extends Mailer
     {
         $this
             ->setTo($request->email)
-            ->setFrom('no-reply@easyworks.com')
+            ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setSubject('Your job booking has been accepted')
             ->setEmailFormat('html')
             ->viewBuilder()

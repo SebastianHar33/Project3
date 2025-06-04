@@ -8,7 +8,7 @@ class ContactMailer extends Mailer
     public function contactSubmission($contact)
     {
         $this
-            ->setTo(\Cake\Core\Configure::read('ContactEmail.to'))
+            ->setTo($contact->email)
             ->setFrom(\Cake\Core\Configure::read('ContactEmail.from'))
             ->setReplyTo($contact->email)
             ->setSubject($contact->subject)
