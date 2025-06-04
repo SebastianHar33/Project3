@@ -83,19 +83,25 @@
         </li>
         <hr class="sidebar-divider d-none d-md-block">
 
-        <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'index', 'plugin' => false]) ?>">
-                <i class="fa-solid fa-dollar-sign"></i>
-                <span>Enquiry List</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'index', 'plugin' => false]) ?>">
-                <i class="fa-solid fa-dollar-sign"></i>
-                <span>Job Request List</span>
-            </a>
-        </li>
-        <hr class="sidebar-divider d-none d-md-block">
+        <?php
+        $sessionEmail = $this->getRequest()->getSession()->read('Admin.User.email');
+        if (strtolower($sessionEmail) === strtolower($this->ContentBlock->text('admin_email'))):
+            ?>            <li class="nav-item">
+                <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Contact', 'action' => 'index', 'plugin' => false]) ?>">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                    <span>Enquiry List</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Requests', 'action' => 'index', 'plugin' => false]) ?>">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                    <span>Job Request List</span>
+                </a>
+            </li>
+            <hr class="sidebar-divider d-none d-md-block">
+
+        <?php endif; ?>
+
 
         <li class="nav-item">
             <a class="nav-link" href="<?= $this->Url->build(['controller' => 'Clients', 'action' => 'index', 'plugin' => false]) ?>">
@@ -205,15 +211,15 @@
             </nav>
             <?= $this->Flash->render() ?>
             <?php
-  
+
             echo $this->Html->scriptBlock("
                             window.addEventListener('DOMContentLoaded', function(){
                             setTimeout(function(){
                             document.querySelectorAll('.flash-message, .alert').forEach(function(el){
-          
+
                             el.style.transition = 'opacity 0.5s ease';
                             el.style.opacity = '0';
-          
+
                             setTimeout(function(){ el.remove(); }, 500);
                             });
                         }, 3000);
