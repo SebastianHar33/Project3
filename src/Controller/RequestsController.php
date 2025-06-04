@@ -293,8 +293,35 @@ class RequestsController extends AppController
             return $this->redirect(['action' => 'index']);
         }
 
+        if (strtolower($request->mode) !== 'translation') {
+            $start = $request->date;
+            $durationHours = (float)$request->duration;
+            $end = (clone $start)->modify("+{$durationHours} hours");
+
+            $existingJobs = $this->fetchTable('Jobs')->find()
+                ->where(['status IN' => ['pending', 'upcoming', 'Upcoming']])
+                ->all()
+                ->filter(function ($existingJob) use ($start, $end) {
+                    if (!$existingJob->dateStartTime || !$existingJob->duration) {
+                        return false;
+                    }
+
+                    $existingStart = $existingJob->dateStartTime;
+                    $existingDuration = (float)$existingJob->duration;
+                    $existingEnd = (clone $existingStart)->modify("+{$existingDuration} hours");
+
+                    return $existingStart < $end && $existingEnd > $start;
+                });
+
+            if (!$existingJobs->isEmpty()) {
+                $this->Flash->error(__('Conflict detected: A job already exists during this time. Request not accepted.'));
+                return $this->redirect(['action' => 'index']);
+            }
+        }
+
         $request->status = 'Accepted';
         $this->Requests->save($request);
+
 
         $userId = $this->request->getSession()->read('Admin.User.id');
 

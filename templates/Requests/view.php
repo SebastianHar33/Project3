@@ -42,11 +42,11 @@
                     <?= $this->Html->link(__('Back to Requests'), ['action' => 'index'], ['class' => 'btn btn-outline-secondary w-100 mb-2']) ?>
 
                     <?php if ($request->status !== 'Accepted' && $request->status !== 'Rejected'): ?>
-                        <?= $this->Html->link(__('Accept Request'), ['action' => 'accept', $request->id], [
+                        <?= $this->Form->postLink(__('Accept Request'), ['action' => 'accept', $request->id], [
                             'class' => 'btn btn-success w-100 mb-2',
                             'confirm' => __('Are you sure you want to accept this request and create a job?')
                         ]) ?>
-                        <?= $this->Html->link(__('Reject Request'), ['action' => 'reject', $request->id], [
+                        <?= $this->Form->postLink(__('Reject Request'), ['action' => 'reject', $request->id], [
                             'class' => 'btn btn-danger w-100',
                             'confirm' => __('Are you sure you want to reject this request?')
                         ]) ?>
