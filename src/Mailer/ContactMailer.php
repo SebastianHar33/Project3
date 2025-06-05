@@ -9,7 +9,7 @@ class ContactMailer extends Mailer
     {
         $this
             ->setTo($contact->email)
-            ->setFrom(\Cake\Core\Configure::read('ContactEmail.from'))
+            ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setReplyTo($contact->email)
             ->setSubject($contact->subject)
             ->setEmailFormat('html')
