@@ -80,6 +80,7 @@ class JobRequestMailer extends Mailer
     {
         $this
             ->setTo($request->email)
+            ->setFrom(\Cake\Core\Configure::read('ContactEmail.from'))
             ->setSubject('Booking Request Rejected')
             ->setEmailFormat('html')
             ->setViewVars([
