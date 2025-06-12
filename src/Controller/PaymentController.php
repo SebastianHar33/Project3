@@ -46,7 +46,8 @@ class PaymentController extends AppController
         $query = $jobsTable->find()
             ->where([
                 'user_id' => $userId,
-                'status !=' => 'Completed',
+                'paymentStatus !='   => 'Cancelled without pay',
+                'status !=' => 'Upcoming',
                 'YEAR(dateStartTime)' => $year,
                 'MONTH(dateStartTime)' => $month
             ])
@@ -90,13 +91,12 @@ class PaymentController extends AppController
         $targetIncome = $targetRecord->target ?? 0;
 
         $totalEarned = array_reduce($allJobs->toArray(), function ($sum, $job) {
-            return $sum + (
-            $job->title === 'Translation'
-            ? $job->estimate
-            : ($job->rate * $job->duration)
-            );
+            if ($job->title === 'Translation') {
+                return $sum + $job->estimate;
+            }
+    
+            return $sum + ($job->rate * $job->duration);
         }, 0);
-
         $prevDate = (clone $selectedDate)->modify('-1 month');
 
         $prevEarned = $jobsTable->find()

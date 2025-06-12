@@ -51,7 +51,7 @@
                             <span class="badge badge-success">Target Hit!</span>
                         <?php endif; ?>
                     </div>
-                    <h4 class="text-dark mb-0">$<?= number_format($totalEarned, 2) ?></h4>
+                    <h4 class="text-dark mb-0">$<?= number_format($totalEarned, 2)?></h4>
                     <small class="text-muted">Target: $<?= number_format($targetIncome, 2) ?> (<?= round($progress) ?>%)</small>
                     <div class="progress mt-2" style="height: 6px;">
                         <div class="progress-bar <?= $progress >= 100 ? 'bg-success' : 'bg-primary' ?>" role="progressbar"
@@ -117,7 +117,7 @@
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
                             <strong><?= h($clients[$job->agency_id] ?? 'Unknown') ?></strong> – <?= h($job->title) ?>
-                            <span class="badge badge-light ml-2"><?= h($job->type) ?></span>
+                            <span class="badge badge-primary"><?= h($job->status) ?></span>
                         </div>
                         <span class="badge badge-primary">$<?= number_format($estimate, 2) ?></span>
                     </li>

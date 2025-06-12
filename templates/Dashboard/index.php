@@ -89,6 +89,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                             Set Monthly Target
                         </button>
                     </div>
+
                     <h4 class="small font-weight-bold">
                         Earned This Month: $<?= h(number_format($totalEarned, 2)) ?>
                         <span class="float-right">$<?= h(number_format($targetIncome, 2)) ?> Goal</span>
