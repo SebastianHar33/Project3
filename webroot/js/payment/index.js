@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     data: completedY,
                 },
                 {
-                    label: "Cancelled Earnings",
+                    label: "Cancellation Earnings",
                     backgroundColor: "#f33838",
                     data: cancelY,
                 }

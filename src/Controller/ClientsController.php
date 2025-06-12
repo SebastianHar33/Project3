@@ -27,7 +27,10 @@ class ClientsController extends AppController
         // Load related jobs as well.
         $query = $this->Clients->find()
             ->contain(['Jobs'])
-            ->where(['Clients.user_id' => $this->request->getSession()->read('Admin.User.id')]);
+            ->where([
+                'Clients.user_id' => $this->request->getSession()->read('Admin.User.id'),
+                'Clients.deleted IS' => null
+            ]);
 
         $search = $this->request->getQuery('search');
         if (!empty($search)) {
@@ -217,25 +220,12 @@ class ClientsController extends AppController
             ])
             ->firstOrFail();
 
-        try {
-            if ($this->Clients->delete($client)) {
-                $this->Flash->success(__('The client has been deleted.'));
-            } else {
-                $this->Flash->error(__('The client could not be deleted. Please, try again.'));
-            }
-        } catch (\Exception $e) {
-            $errorMessage = $e->getMessage();
-
-            if (str_contains($errorMessage, 'foreign key constraint fails') ||
-                str_contains($errorMessage, 'Integrity constraint violation')) {
-
-                $this->Flash->error(__('This client has associated jobs. Please delete or reassign the jobs before deleting this client.'));
-            } else {
-                $this->Flash->error(__('The client could not be deleted. Please, try again. error: ' . $errorMessage));
-            }
+        // 使用软删除而不是真实删除
+        if ($this->Clients->softDelete($client)) {
+            $this->Flash->success(__('The client has been deleted.'));
+        } else {
+            $this->Flash->error(__('The client could not be deleted. Please, try again.'));
         }
-
-
 
         return $this->redirect(['action' => 'index']);
     }

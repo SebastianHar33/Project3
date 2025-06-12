@@ -33,6 +33,14 @@ class ContentBlocksSeed extends AbstractSeed
             ],
             [
                 'parent' => 'landing-banner',
+                'label' => 'Landing Title',
+                'description' => 'Title for the landing page',
+                'slug' => 'landing-title',
+                'type' => 'text',
+                'value' => 'Tania',
+            ],
+            [
+                'parent' => 'landing-banner',
                 'label' => 'Slider 1 - Title',
                 'description' => 'Title for the first slide',
                 'slug' => 'slide1-title',
