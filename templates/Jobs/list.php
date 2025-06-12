@@ -70,6 +70,7 @@
                 <table class="table table-borderless table-thead-bordered table-nowrap text-center mb-0">
                     <thead class="thead-light">
                     <tr>
+                        <th><?= __('dateStartTime')?></th>
                         <th><?= __('Reference')?></th>
                         <th><?= __('Mode') ?></th>
                         <th><?= __('Client') ?></th>
@@ -82,6 +83,7 @@
                     <tbody>
                     <?php foreach ($jobs as $job): ?>
                         <tr>
+                            <td><?= h($job->dateStartTime ?? '-') ?></td>
                             <td><?= h($job->reference ?? '-') ?></td>
                             <td><?= h($job->title) ?></td>
                             <td><?= h($clients[$job->agency_id] ?? '-') ?></td>
