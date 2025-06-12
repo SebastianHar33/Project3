@@ -127,13 +127,13 @@
                                 </div>
                                 <?php if (!empty($job->request) && !empty($job->request->request_files)): ?>
                                     <script type="application/json" id="job-files-<?= h($job->id) ?>">
-        <?= json_encode(array_map(function ($file) {
+                                        <?= json_encode(array_map(function ($file) {
                                             return [
                                                 'file_name' => $file->original_name ?? $file->file_name ?? $file->filename,
                                                 'file_path' => $file->file_path ?? $file->filename,
                                             ];
                                         }, $job->request->request_files)) ?>
-    </script>
+                                    </script>
                                 <?php endif; ?>
 
                             </td>

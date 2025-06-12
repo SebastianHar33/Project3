@@ -212,7 +212,7 @@ $todayStr = FrozenTime::now()->format('Y-m-d');
                 </small>
               <?php else: ?>
                 <small class="d-block font-weight-bold">
-                    $<?= h(number_format($job->rate ?? 0, 2)) ?>
+                    $<?= h(number_format($job->estimate ?? 0, 2)) ?>
                 </small>
               <?php endif; ?>
                 <?php if (!empty($job->request) && !empty($job->request->request_files)): ?>
