@@ -87,4 +87,53 @@ class ClientsTable extends Table
 
         return $validator;
     }
+
+    /**
+     * Find active (non-deleted) records
+     *
+     * @param \Cake\ORM\Query\SelectQuery $query
+     * @param array $options
+     * @return \Cake\ORM\Query\SelectQuery
+     */
+    public function findActive(SelectQuery $query, array $options): SelectQuery
+    {
+        return $query->where(['deleted IS' => null]);
+    }
+
+    /**
+     * Find deleted records
+     *
+     * @param \Cake\ORM\Query\SelectQuery $query
+     * @param array $options
+     * @return \Cake\ORM\Query\SelectQuery
+     */
+    public function findDeleted(SelectQuery $query, array $options): SelectQuery
+    {
+        return $query->where(['deleted IS NOT' => null]);
+    }
+
+    /**
+     * Soft delete a record
+     *
+     * @param \Cake\Datasource\EntityInterface $entity
+     * @return bool
+     */
+    public function softDelete($entity): bool
+    {
+        $entity->deleted = new \DateTime();
+        return (bool)$this->save($entity);
+    }
+
+    /**
+     * Restore a soft deleted record
+     *
+     * @param \Cake\Datasource\EntityInterface $entity
+     * @return bool
+     */
+    public function restore($entity): bool
+    {
+        $entity->deleted = null;
+        return (bool)$this->save($entity);
+    }
+
 }

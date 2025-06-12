@@ -42,7 +42,7 @@
             <div class="col-12">
                 <nav class="main-nav">
                     <a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>" class="logo">
-                        <h1>Tania</h1>
+                        <h1><?= $this->ContentBlock->text("landing-title") ?></h1>
                     </a>
                     <ul class="nav">
                         <li><a href="<?= $this->Url->build(['controller' => 'Landing', 'action' => 'index', 'plugin' => false]) ?>">Home</a></li>

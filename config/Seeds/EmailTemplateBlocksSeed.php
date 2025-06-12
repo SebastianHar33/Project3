@@ -15,7 +15,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'description' => 'Company name shown in email signatures',
                 'slug' => 'company-name',
                 'type' => 'text',
-                'value' => 'EasyWorks',
+                'value' => 'The Language Desk',
             ],
             [
                 'parent' => 'contact form',
@@ -23,7 +23,7 @@ class EmailTemplateBlocksSeed extends AbstractSeed
                 'description' => 'Copyright information shown at the bottom of emails',
                 'slug' => 'email-footer-copyright',
                 'type' => 'text',
-                'value' => '© %YEAR% EasyWorks. All rights reserved.',
+                'value' => '© %YEAR% %COMPANY_NAME% . All rights reserved.',
             ],
             [
                 'parent' => 'contact form',

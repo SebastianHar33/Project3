@@ -26,6 +26,10 @@
     <div class="row mb-4 gx-3 gy-3 align-items-stretch">
         <div class="col-12 col-lg-9">
             <?= $this->Form->create(null, ['type' => 'get']) ?>
+            <!-- 添加隐藏字段来保持状态过滤器 -->
+            <?php if ($statusFilter === 'cancelled'): ?>
+                <input type="hidden" name="status" value="cancelled" />
+            <?php endif; ?>
             <div class="input-group shadow-sm mb-3 align-items-stretch">
                 <input type="search" name="search" class="form-control me-2"
                        style="min-width: 220px; font-weight: 500;"

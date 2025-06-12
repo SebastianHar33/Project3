@@ -75,11 +75,9 @@ class JobsController extends AppController
             ->orderBy(['dateStartTime' => 'ASC'])
             ->toArray();
         $clients = $this->Jobs->Clients
-            ->find('list', keyField: 'id', valueField: 'name')
-            ->where([
-        'user_id' => $userId
-    ])
-        ->toArray();
+            ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
+            ->where(['user_id' => $userId])
+            ->toArray();
         $jobTimes = array_map(function ($job) {
             $start = new \DateTime($job->dateStartTime->format('Y-m-d H:i:s'));
             $end = clone $start;
@@ -171,8 +169,8 @@ class JobsController extends AppController
         if ($paymentStatus = $this->request->getQuery('payment_status')) {
             $conditions['Jobs.paymentStatus'] = $paymentStatus;
         }
-        if (!empty($queryParams['reference'])) {
-            $conditions['Jobs.reference LIKE'] = '%' . trim($queryParams['reference']) . '%';
+        if ($reference = $this->request->getQuery('reference')) {
+            $conditions['Jobs.reference LIKE'] = '%' . trim($reference) . '%';
         }
 
 
@@ -186,6 +184,7 @@ class JobsController extends AppController
         if (!empty($search)) {
             $query->where([
                 'OR' => [
+                    'Jobs.reference LIKE' => '%' . $search . '%',
                     'Jobs.title LIKE' => '%' . $search . '%',
                     'Jobs.location LIKE' => '%' . $search . '%',
                     'Jobs.notes LIKE' => '%' . $search . '%',
@@ -197,7 +196,7 @@ class JobsController extends AppController
         $jobs = $this->paginate($query);
 
         $clients = $this->Jobs->Clients
-            ->find('list', keyField: 'id', valueField: 'name')
+            ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
             ->where(['user_id' => $userId])
             ->toArray();
 
@@ -573,7 +572,7 @@ class JobsController extends AppController
 
         // client list for lookup
         $clients = $this->Jobs->Clients
-            ->find('list', keyField: 'id', valueField: 'name')
+            ->find('list', ['keyField' => 'id', 'valueField' => 'name'])
             ->where(['Clients.user_id'=>$userId])
             ->toArray();
 
