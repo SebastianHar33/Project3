@@ -31,19 +31,19 @@
 
                 <div class="section-heading text-center mb-5 position-relative">
                     <h6>| Book a Job</h6>
-                    <h2>Interpreter Booking Request</h2>
-                    <p>Please fill in the details and we'll get back to you.</p>
+                    <h2><?= $this->ContentBlock->text('booking-heading') ?></h2>
+                    <p><?= $this->ContentBlock->text('booking-subheading') ?></p>
                     <p>
-                        If you have any questions, feel free to contact us via the
-                        <?= $this->Html->link(
-                            'contact form here',
-                            [
-                                'controller' => 'Landing',
-                                'action' => 'index',
-                                'plugin' => false,
-                                '#' => 'contact'
-                            ]
-                        ) ?>.
+                        <?php
+                        $contactLink = $this->Url->build([
+                            'controller' => 'Landing',
+                            'action' => 'index',
+                            'plugin' => false,
+                            '#' => 'contact'
+                        ]);
+                        $rawHtml = $this->ContentBlock->html('booking-contact-text');
+                        echo str_replace('{{contact-link}}', $contactLink, $rawHtml);
+                        ?>
                     </p>
                 </div>
 

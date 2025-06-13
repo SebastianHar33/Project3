@@ -25,19 +25,19 @@
                 <div class="section-heading text-center mb-5">
 
                     <h6>| Book a Translation</h6>
-                    <h2>Translation Service Request</h2>
-                    <p>Please upload the documents you need translated and specify any deadlines.</p>
+                    <h2><?= $this->ContentBlock->text('translation-heading') ?></h2>
+                    <p><?= $this->ContentBlock->text('translation-subheading') ?></p>
                     <p>
-                        If you have any questions, feel free to contact us via the
-                        <?= $this->Html->link(
-                            'contact form here',
-                            [
-                                'controller' => 'Landing',
-                                'action' => 'index',
-                                'plugin' => false,
-                                '#' => 'contact'
-                            ]
-                        ) ?>.
+                        <?php
+                        $contactLink = $this->Url->build([
+                            'controller' => 'Landing',
+                            'action' => 'index',
+                            'plugin' => false,
+                            '#' => 'contact'
+                        ]);
+                        $rawHtml = $this->ContentBlock->html('translation-contact-text');
+                        echo str_replace('{{contact-link}}', $contactLink, $rawHtml);
+                        ?>
                     </p>
                 </div>
 
