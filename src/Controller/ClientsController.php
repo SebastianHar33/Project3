@@ -82,7 +82,7 @@ class ClientsController extends AppController
                     'AND' => [
                         'user_id' => $this->request->getSession()->read('Admin.User.id'),
                         ['OR' => [
-                            'name'  => $data['name'] ?? '',
+                            'name' => $data['name'] ?? '',
                             'email' => $data['email'] ?? '',
                             'phone' => $data['phone'] ?? ''
                         ]]
@@ -146,7 +146,7 @@ class ClientsController extends AppController
             'AND' => [
                 'user_id' => $this->request->getSession()->read('Admin.User.id'),
                 ['OR' => [
-                    'name'  => $data['name'] ?? '',
+                    'name' => $data['name'] ?? '',
                     'email' => $data['email'] ?? '',
                     'phone' => $data['phone'] ?? ''
                 ]]
@@ -170,7 +170,7 @@ class ClientsController extends AppController
             ->withType('application/json')
             ->withStringBody(json_encode([
                 'isDuplicate' => !empty($duplicateFields),
-                'fields'      => $duplicateFields
+                'fields' => $duplicateFields
             ]));
     }
 
@@ -217,7 +217,7 @@ class ClientsController extends AppController
             ])
             ->firstOrFail();
 
-         try {
+        try {
             if ($this->Clients->delete($client)) {
                 $this->Flash->success(__('The client has been deleted.'));
             } else {
@@ -235,6 +235,7 @@ class ClientsController extends AppController
             }
 
 
-        return $this->redirect(['action' => 'index']);
+            return $this->redirect(['action' => 'index']);
+        }
     }
 }
