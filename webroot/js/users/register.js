@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (validateForm()) {
                 // Execute reCAPTCHA validation
                 grecaptcha.ready(function() {
-                    grecaptcha.execute('6Ld1vBorAAAAAEvpOtccOkYWgCogTY8LhwDyM_jW', {action: 'register'}).then(function(token) {
+                    grecaptcha.execute('6LcrYkorAAAAAGuVA-68xz-TH6ldJ_3ujrYRa_fX', {action: 'register'}).then(function(token) {
                         // Set token value in the form
                         document.getElementById('g-recaptcha-response').value = token;
 
@@ -224,4 +224,4 @@ function updateStrengthMeter(strength) {
         strengthText.textContent = 'Hard';
         strengthText.style.color = '#27ae60';
     }
-} 
+}
