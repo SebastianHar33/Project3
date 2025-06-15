@@ -67,10 +67,7 @@
     <div class="container">
         <div class="row justify-content-between align-items-center text-center text-lg-start">
             <div class="col-lg-6 mb-3 mb-lg-0">
-                <p class="mb-0 small">
-                    &copy; <?= date('Y') ?> Tania Easyworks &nbsp;|&nbsp;
-                    Design by <a href="https://templatemo.com" target="_blank" rel="nofollow" class="text-white text-decoration-underline">TemplateMo</a>
-                </p>
+                <span><?= $this->ContentBlock->text('copyright-message'); ?></span>
             </div>
             <div class="col-lg-6 text-lg-end">
                 <ul class="list-inline mb-0 small">
@@ -88,6 +85,15 @@
 </footer>
 
 <style>
+    .header-area .main-nav .logo h1 {
+        white-space: nowrap;        /* Prevents wrapping */
+        text-overflow: ellipsis;    /* Adds "..." if too long */
+        max-width: 200px;           /* Adjust as needed */
+        font-size: 1.5rem;          /* Adjust size for balance */
+        margin: 0;
+        padding: 0;
+    }
+
     .header-area .main-nav .nav .booking-cta a {
         padding-right: 15px;
     }
