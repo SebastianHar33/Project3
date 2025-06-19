@@ -104,11 +104,12 @@ class ClientsController extends AppController
             }
 
             if (!empty($duplicateFields) && !$confirm) {
-                // Store duplicates in session so that a modal confirmation can be triggered.
+                $client = $this->Clients->patchEntity($client, $data);
                 $this->request->getSession()->write('DuplicateFields', $duplicateFields);
                 $this->set(compact('client', 'clientType'));
                 return;
             }
+
 
             // Patch the entity – including the new "type" field – and save.
             $client = $this->Clients->patchEntity($client, $data);
@@ -220,8 +221,11 @@ class ClientsController extends AppController
         try {
             if ($this->Clients->delete($client)) {
                 $this->Flash->success(__('The client has been deleted.'));
+                return $this->redirect(['action' => 'index']);
+
             } else {
                 $this->Flash->error(__('The client could not be deleted. Please, try again.'));
+                return $this->redirect(['action' => 'index']);
             }
         } catch (\Exception $e) {
             $errorMessage = $e->getMessage();

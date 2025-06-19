@@ -8,7 +8,7 @@ class ContactMailer extends Mailer
     public function contactSubmission($contact)
     {
         $this
-            ->setTo($contact->email)
+            ->setTo(['hello@thelanguagedesk.com.au' => 'The Language Desk'])
             ->setFrom('no-reply@thelanguagedesk.com.au')
             ->setReplyTo($contact->email)
             ->setSubject($contact->subject)

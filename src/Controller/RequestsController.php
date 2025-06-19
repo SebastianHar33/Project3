@@ -152,6 +152,7 @@ class RequestsController extends AppController
         $jobs = $jobsTable->find()
             ->where(['status IN' => ['pending', 'Upcoming', 'Pending']])
             ->where(['dateStartTime >=' => date('Y-m-d H:i:s')])
+            ->where(['duration >' => 0])
             ->all();
         $blockTimeArr = [];
         foreach ($jobs as $job) {
