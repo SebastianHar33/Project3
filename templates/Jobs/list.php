@@ -78,6 +78,7 @@
                         <th><?= __('Mode') ?></th>
                         <th><?= __('Client') ?></th>
                         <th><?= __('Job Value') ?></th>
+                        <th><?= __('Date')?></th>
                         <th><?= __('Status') ?></th>
                         <th><?= __('Payment') ?></th>
                         <th><?= __('Actions') ?></th>
@@ -96,6 +97,8 @@
                                     $<?= h($job->rate) ?>/hr
                                 <?php endif; ?>
                             </td>
+                            <td><?= h($job->dateStartTime ?? '-') ?></td>
+
                             <td><span class="badge badge-success"><?= h($job->status) ?></span></td>
                             <td><span class="badge badge-info"><?= h($job->paymentStatus ?: 'Billable') ?></span></td>
                             <td>

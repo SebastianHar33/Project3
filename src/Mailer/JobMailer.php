@@ -11,7 +11,7 @@ class JobMailer extends Mailer
 
         $this
             ->setTo($email)
-            ->setFrom(\Cake\Core\Configure::read('ContactEmail.from'))
+            ->setFrom(['hello@thelanguagedesk.com.au' => 'The Language Desk'])
             ->setSubject('Job Cancellation Notification')
             ->setEmailFormat('html')
             ->setViewVars([

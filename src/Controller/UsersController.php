@@ -237,8 +237,6 @@ class UsersController extends AppController
                     $errorMessages[] = $message;
                 }
             }
-            debug($user->getErrors());
-
             $this->Flash->error($errorMessages[0] ?? __('Registration failed. Please try again.'));
         }
 

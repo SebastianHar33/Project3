@@ -46,10 +46,12 @@
             <?= $this->Form->end() ?>
         </div>
         <div class="col-12 col-lg-3 text-lg-end">
-            <!-- Trigger Add Client Modal -->
-            <button type="button" class="btn btn-primary w-100 w-lg-auto h-100 shadow-sm" data-toggle="modal" data-target="#addClientModal">
-                <?= __('New Client') ?>
-            </button>
+            <?= $this->Html->link(
+                __('New Client'),
+                ['controller' => 'Clients', 'action' => 'add'],
+                ['class' => 'btn btn-primary w-100 w-lg-auto h-100 shadow-sm']
+            ) ?>
+
         </div>
     </div>
     <!-- End Search and New Client Button -->
@@ -284,14 +286,14 @@
                     <div class="form-group">
                         <label class="form-label"><?= __('Type') ?></label>
                         <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-                            <label class="btn btn-outline-primary flex-fill">
-                                <input type="radio" name="type" value="Agency" autocomplete="off" required>
-                                <?= __('Agency') ?>
-                            </label>
-                            <label class="btn btn-outline-primary flex-fill">
-                                <input type="radio" name="type" value="Private" autocomplete="off" required>
-                                <?= __('Private') ?>
-                            </label>
+                            <?= $this->Form->radio('type', [
+                                'Agency' => __('Agency'),
+                                'Private' => __('Private')
+                            ], [
+                                'label' => ['class' => 'btn btn-outline-primary flex-fill'],
+                                'div' => false,
+                                'required' => true
+                            ]) ?>
                         </div>
                     </div>
                 </fieldset>

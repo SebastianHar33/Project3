@@ -92,6 +92,13 @@ $(document).ready(function() {
             'method': 'post',
             'action': deleteUrl
         });
+
+        form.append($('<input>', {
+            type: 'hidden',
+            name: '_method',
+            value: 'DELETE'
+        }));
+
         // Append CSRF token from meta tag if available
         const csrfToken = $('meta[name="csrfToken"]').attr('content');
         if (csrfToken) {
