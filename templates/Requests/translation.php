@@ -41,6 +41,9 @@
                     </p>
                 </div>
 
+                <!-- Flash Messages -->
+                <?= $this->Flash->render() ?>
+
                 <div class="contact form content shadow-sm p-5 bg-white rounded">
                     <?= $this->Form->create($request, ['type' => 'file', 'id' => 'request-form']) ?>
                     <div class="row">

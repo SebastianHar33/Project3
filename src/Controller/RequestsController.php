@@ -413,15 +413,13 @@ class RequestsController extends AppController
                 ->find()
                 ->where(['email' => 'tania@u24s2119.iedev.org'])
                 ->first();
-
-            if ($user && !empty($data['date'])) {
+          
+            if (!empty($data['date'])) {
                 $requestedDate = (new DateTime($data['date']))->format('Y-m-d');
-
                 $isBlocked = $this->fetchTable('BlockedDays')->exists([
-                    'user_id' => $user->id,
+                    // 'user_id' => $user->id,
                     'blocked_on' => $requestedDate
                 ]);
-
                 if ($isBlocked) {
                     $this->Flash->error(__('The selected date is unavailable. Please choose another day.'));
                     return $this->redirect(['action' => 'translation']);
@@ -456,9 +454,9 @@ class RequestsController extends AppController
                     );
                 }
 
-                $adminEmail = Configure::read('ContactEmail.to', 'hello@thelanguagedesk.com.au');
-                $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
-                $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
+                // $adminEmail = Configure::read('ContactEmail.to', 'hello@thelanguagedesk.com.au');
+                // $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
+                // $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
 
                 $this->Flash->success(__('Your translation request has been submitted.'));
                 return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
