@@ -175,7 +175,7 @@ class RequestsController extends AppController
         $usersTable = $this->fetchTable('Users');
         $tania = $usersTable->find()
             ->select(['id'])
-            ->where(['email' => 'tania@u24s2119.iedev.org'])
+            ->where(['email' => 'tania@thelanguagedesk.com.au'])
             ->first();
 
         $blockedDatesArr = [];
@@ -414,13 +414,13 @@ class RequestsController extends AppController
 
             $user = $this->fetchTable('Users')
                 ->find()
-                ->where(['email' => 'tania@u24s2119.iedev.org'])
+                ->where(['email' => 'tania@thelanguagedesk.com.au'])
                 ->first();
-          
+
             if (!empty($data['date'])) {
                 $requestedDate = (new DateTime($data['date']))->format('Y-m-d');
                 $isBlocked = $this->fetchTable('BlockedDays')->exists([
-                    // 'user_id' => $user->id,
+                    'user_id' => $user->id,
                     'blocked_on' => $requestedDate
                 ]);
                 if ($isBlocked) {
@@ -457,9 +457,9 @@ class RequestsController extends AppController
                     );
                 }
 
-                // $adminEmail = Configure::read('ContactEmail.to', 'hello@thelanguagedesk.com.au');
-                // $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
-                // $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
+                $adminEmail = Configure::read('ContactEmail.to', 'hello@thelanguagedesk.com.au');
+                $this->getMailer('JobRequest')->send('translationConfirmation', [$request]);
+                $this->getMailer('JobRequest')->send('bookingNotification', [$request, $adminEmail]);
 
                 $this->Flash->success(__('Your translation request has been submitted.'));
                 return $this->redirect(['action' => 'success', '?' => ['reference' => $request->reference]]);
