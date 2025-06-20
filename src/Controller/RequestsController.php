@@ -315,6 +315,8 @@ class RequestsController extends AppController
                 });
 
             if (!$existingJobs->isEmpty()) {
+                $request->status = 'pending';
+                $this->Requests->save($request);
                 $this->Flash->error(__('Conflict detected: A job already exists during this time. Request not accepted.'));
                 return $this->redirect(['action' => 'index']);
             }

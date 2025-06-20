@@ -24,7 +24,7 @@
 
     <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/easyworks-logo-version-3.0.png') ?>?v=<?= time() ?>">
 
-    <title>EasyWorks - <?= $this->fetch('title') ?></title>
+    <title>The Language Desk</title>
 
     <!-- Custom fonts for this template -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
