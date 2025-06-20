@@ -5,6 +5,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const durationInput = document.getElementById('appointment-duration');
     const dateError = document.getElementById('date-error');
 
+    // Set current date and two weeks later
+    const now = new Date();
+    const twoWeeksLater = new Date();
+    twoWeeksLater.setDate(now.getDate() + 14);
+
+
     // Get blocked time slots
     const blockedTimes = blockedTimesArray || [];
     const blockedDates     = window.blockedDates || [];
@@ -19,11 +25,6 @@ document.addEventListener('DOMContentLoaded', function() {
         disable: blockedDates,
         onChange: validateDateTime
     });
-
-    // Set current date and two weeks later
-    const now = new Date();
-    const twoWeeksLater = new Date();
-    twoWeeksLater.setDate(now.getDate() + 14);
 
 
     // Format to HTML datetime-local format
