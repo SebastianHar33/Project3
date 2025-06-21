@@ -37,8 +37,9 @@
                 </select>
                 <select name="status" class="form-control" style="flex: 1;">
                     <option value=""><?= __('All Statuses') ?></option>
-                    <option value="pending" <?= $this->request->getQuery('status') === 'Pending' ? 'selected' : '' ?>>Pending</option>
-                    <option value="Accepted" <?= $this->request->getQuery('status') === 'Accepted' ? 'selected' : '' ?>>Accepted</option>
+                    <option value="pending" <?= strtolower($this->request->getQuery('status')) === 'pending' ? 'selected' : '' ?>>Pending</option>
+                    <option value="accepted" <?= strtolower($this->request->getQuery('status')) === 'accepted' ? 'selected' : '' ?>>Accepted</option>
+                    <option value="rejected" <?= strtolower($this->request->getQuery('status')) === 'rejected' ? 'selected' : '' ?>>Rejected</option>
                 </select>
                 <button class="btn btn-outline-primary" type="submit">
                     <i class="bi bi-search"></i>
@@ -48,13 +49,14 @@
             <?= $this->Form->end() ?>
         </div>
         <div class="col-12 col-lg-3 text-lg-end">
-            <?php if ($this->request->getQuery('status') === 'rejected'): ?>
+            <?php if (strtolower($this->request->getQuery('status')) === 'rejected'): ?>
                 <?= $this->Html->link('Show Active Requests', ['action' => 'index'], ['class' => 'btn btn-outline-primary w-100 w-lg-auto']) ?>
             <?php else: ?>
                 <?= $this->Html->link('Show Rejected Requests', ['action' => 'index', '?' => ['status' => 'rejected']], ['class' => 'btn btn-outline-danger w-100 w-lg-auto']) ?>
             <?php endif; ?>
         </div>
     </div>
+
 
 
     <div class="card">
@@ -72,7 +74,7 @@
                         <th><?= __('Status') ?></th>
                         <th><?= __('Mode') ?></th>
                         <th><?= __('Duration') ?></th>
-                        <th><?= __('Requested Date') ?></th>
+                        <th><?= __('Received Date') ?></th>
                         <th><?= __('Actions') ?></th>
                     </tr>
                     </thead>

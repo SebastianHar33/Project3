@@ -286,17 +286,23 @@ $(document).ready(function () {
         const $jobValue = $('#jobValue');
         const $durationHours = $('#durationHours');
         const $durationMinutes = $('#durationMinutes');
+        const $address = $('#location');
+        const $addressGroup = $address.closest('.form-group');
 
         if (mode === 'Translation') {
             $jobValue.prop('disabled', false).prop('required', true);
             $hourlyRate.prop('disabled', true).prop('required', false).val('');
             $durationHours.prop('disabled', true).prop('required', false).val('');
             $durationMinutes.prop('disabled', true).prop('required', false).val('');
+            $address.val('Home').prop('required', false);
+            $addressGroup.hide();
         } else {
             $jobValue.prop('disabled', true).prop('required', false).val('');
             $hourlyRate.prop('disabled', false).prop('required', true);
             $durationHours.prop('disabled', false).prop('required', true);
             $durationMinutes.prop('disabled', false).prop('required', false); // optional
+            $address.val('').prop('required', true);
+            $addressGroup.show();
         }
     }
     $('#job-title').on('change', handleJobModeChange);
