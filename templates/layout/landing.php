@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
 
     <title>The Language Desk</title>
-    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/easyworks-logo-version-3.0.png') ?>?v=<?= time() ?>">
+    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/favicon') ?>?v=<?= time() ?>">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 

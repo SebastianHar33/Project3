@@ -22,7 +22,7 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/easyworks-logo-version-3.0.png') ?>?v=<?= time() ?>">
+    <link rel="icon" type="image/png" href="<?= $this->Url->build('/img/favicon.png') ?>?v=<?= time() ?>">
 
     <title>The Language Desk</title>
 
